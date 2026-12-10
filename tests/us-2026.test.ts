@@ -224,11 +224,40 @@ describe("state handling", () => {
     expect(ca.warnings.some((w) => w.includes("California"))).toBe(true);
   });
   it("non-US countries throw instead of fabricating a result", () => {
-    // US, CA, GB, IE and AU are implemented; Singapore (SG) is still research-complete with its engine pending.
+    // US, CA, GB, IE, AU, SG, DE, FR and NL are implemented; Italy (IT) is still research-complete with its engine pending.
     const ie = calculatePaycheck({ countryCode: "IE", taxYear: 2026, filingStatus: "single", annualGross: 60000, frequency: "monthly" });
     expect(ie.country).toBe("IE");
     expect(ie.netAnnual).toBe(44924.68);
-    expect(() => calculatePaycheck({ countryCode: "SG", taxYear: 2026, filingStatus: "single", annualGross: 60000, frequency: "monthly" })).toThrow(/not implemented yet/);
+    const sg = calculatePaycheck({ countryCode: "SG", taxYear: 2026, filingStatus: "single", annualGross: 60000, frequency: "monthly", sgAge: 35 });
+    expect(sg.country).toBe("SG");
+    expect(sg.netAnnual).toBe(46960);
+    const de = calculatePaycheck({ countryCode: "DE", taxYear: 2026, filingStatus: "single", annualGross: 60000, frequency: "monthly" });
+    expect(de.country).toBe("DE");
+    expect(de.netAnnual).toBe(37561);
+    const fr = calculatePaycheck({ countryCode: "FR", taxYear: 2026, filingStatus: "single", annualGross: 45000, frequency: "monthly" });
+    expect(fr.country).toBe("FR");
+    expect(fr.netPerPeriod).toBe(2712.82);
+    const nl = calculatePaycheck({ countryCode: "NL", taxYear: 2026, filingStatus: "single", annualGross: 60000, frequency: "monthly" });
+    expect(nl.country).toBe("NL");
+    expect(nl.netAnnual).toBeCloseTo(44093.53, 2);
+    const it = calculatePaycheck({ countryCode: "IT", taxYear: 2026, filingStatus: "single", annualGross: 40000, frequency: "monthly" });
+    expect(it.country).toBe("IT");
+    expect(it.netAnnual).toBeCloseTo(27960.25, 2);
+    const es = calculatePaycheck({ countryCode: "ES", taxYear: 2026, filingStatus: "single", annualGross: 40000, frequency: "monthly" });
+    expect(es.country).toBe("ES");
+    expect(es.netAnnual).toBe(29655);
+    const inr = calculatePaycheck({ countryCode: "IN", taxYear: 2026, filingStatus: "single", annualGross: 1500000, frequency: "monthly", inBasicDaMonthly: 50000, inPtState: "other", inCustomPtMonthly: 200 });
+    expect(inr.country).toBe("IN");
+    expect(inr.netAnnual).toBe(1364100);
+    const jp = calculatePaycheck({ countryCode: "JP", taxYear: 2026, filingStatus: "single", annualGross: 5000000, frequency: "monthly" });
+    expect(jp.country).toBe("JP");
+    expect(jp.netAnnual).toBe(3932376);
+    const br = calculatePaycheck({ countryCode: "BR", taxYear: 2026, filingStatus: "single", annualGross: 60000, frequency: "monthly" });
+    expect(br.country).toBe("BR");
+    expect(br.netPerPeriod).toBe(4498.49); // R$ 5,000/month: INSS R$ 501.51, IRRF R$ 0 (reduction zeroes R$ 312.89)
+    const mx = calculatePaycheck({ countryCode: "MX", taxYear: 2026, filingStatus: "single", annualGross: 60000, frequency: "monthly" });
+    expect(mx.country).toBe("MX");
+    expect(mx.netPerPeriod).toBe(4873.73); // $5,000/month: ISR $282.17 fully covered by the $535.65 subsidio, IMSS $126.27
   });
   it("wrong tax year throws", () => {
     expect(() => calculatePaycheck({ countryCode: "US", taxYear: 2027, filingStatus: "single", annualGross: 60000, frequency: "biweekly" })).toThrow(/2026 only/);

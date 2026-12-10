@@ -106,6 +106,50 @@ export function formatAUD(value: number): string {
   }).format(value);
 }
 
+/** Indian digit grouping (lakh / crore), e.g. ₹13,64,100 — never Western grouping for INR. */
+export function formatINR(value: number): string {
+  return new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(value);
+}
+
+/** Yen has no cents — ¥3,932,376, never ¥3,932,376.00. */
+/** Format a Mexican peso amount (es-MX, $10,000.00). The $ sign is ambiguous — always label the amount MXN in the surrounding UI. */
+export function formatMXN(value: number): string {
+  return new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN" }).format(value);
+}
+
+export function formatJPY(value: number): string {
+  return new Intl.NumberFormat("ja-JP", {
+    style: "currency",
+    currency: "JPY",
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
+  }).format(value);
+}
+
+/** Brazilian real, pt-BR grouping: R$ 3.631,40 — never US grouping for BRL. */
+export function formatBRL(value: number): string {
+  return new Intl.NumberFormat("pt-BR", {
+    style: "currency",
+    currency: "BRL",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(value);
+}
+
+export function formatSGD(value: number): string {
+  return new Intl.NumberFormat("en-SG", {
+    style: "currency",
+    currency: "SGD",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(value);
+}
+
 export function formatUSD0(value: number): string {
   return new Intl.NumberFormat("en-US", {
     style: "currency",
