@@ -88,10 +88,53 @@ describe("withholding (Pub. 15-T Worksheet 1A) vs liability", () => {
     const withExtra = federalWithholding({ annualTaxableWages: 60000, status: "single", frequency: "biweekly", step4cExtraPerPeriod: 50 });
     close(withExtra.perPeriodWithholding, base.perPeriodWithholding + 50);
   });
-  it("Step 2 checked sets line 1g to $0 and flags the approximation", () => {
+  it("Step 2 checked sets line 1g to $0 and uses the exact Step-2 tables (no longer an approximation)", () => {
     const w = federalWithholding({ annualTaxableWages: 60000, status: "single", frequency: "biweekly", step2Checked: true });
     expect(w.adjustedAnnualWage).toBe(60000);
-    expect(w.step2Approximation).toBe(true);
+    expect(w.step2Approximation).toBe(false);
+    // Single Step-2 table, row $33,250–$60,900: $2,900 + 22% x ($60,000 − $33,250) = $8,785/yr.
+    expect(w.annualWithholding).toBe(8785);
+    close(w.perPeriodWithholding, 337.88);
+  });
+  it("Step 2 tables: MFJ $75,000 -> $7,670/yr; HoH $75,000 -> $10,495.50/yr", () => {
+    const mfj = federalWithholding({ annualTaxableWages: 75000, status: "married-joint", frequency: "biweekly", step2Checked: true });
+    expect(mfj.annualWithholding).toBe(7670);
+    close(mfj.perPeriodWithholding, 295);
+    const hoh = federalWithholding({ annualTaxableWages: 75000, status: "head-of-household", frequency: "biweekly", step2Checked: true });
+    expect(hoh.annualWithholding).toBe(10495.5);
+    close(hoh.perPeriodWithholding, 403.67);
+  });
+  it("Step 2 tables: single $200,000 -> $51,566.95/yr; MFJ $500,000 -> $140,125.25/yr", () => {
+    const single = federalWithholding({ annualTaxableWages: 200000, status: "single", frequency: "biweekly", step2Checked: true });
+    expect(single.annualWithholding).toBe(51566.95);
+    close(single.perPeriodWithholding, 1983.34);
+    const mfj = federalWithholding({ annualTaxableWages: 500000, status: "married-joint", frequency: "biweekly", step2Checked: true });
+    expect(mfj.annualWithholding).toBe(140125.25);
+  });
+  it("Step 2 tables use the IRS as-printed bases (single 32% base $20,512.00, 37% base $96,489.63)", () => {
+    // At adjusted wage $108,938 the printed 32% base applies exactly; arithmetic chaining would give $20,512.12.
+    const atBoundary = federalWithholding({ annualTaxableWages: 108938, status: "single", frequency: "biweekly", step2Checked: true });
+    expect(atBoundary.annualWithholding).toBe(20512);
+    const atTop = federalWithholding({ annualTaxableWages: 328350, status: "single", frequency: "biweekly", step2Checked: true });
+    expect(atTop.annualWithholding).toBe(96489.63);
+  });
+});
+
+describe("reconciliation 04 — #48 canonical values (no correction needed in code)", () => {
+  it("MFJ standard withholding thresholds are $422,850 / $531,750 (not $418,550 / $527,450)", () => {
+    expect(progressiveTax(422850, WITHHOLDING_BRACKETS_2026["married-joint"])).toBe(82048);
+    expect(progressiveTax(531750, WITHHOLDING_BRACKETS_2026["married-joint"])).toBe(116896);
+    expect(progressiveTax(420000, WITHHOLDING_BRACKETS_2026["married-joint"])).toBe(81364);
+  });
+  it("HoH standard withholding 24% base is $16,155 (not $16,154)", () => {
+    expect(progressiveTax(121250, WITHHOLDING_BRACKETS_2026["head-of-household"])).toBe(16155);
+  });
+  it("MFS 37% liability base is $103,291.75 (not $103,315.75)", () => {
+    expect(progressiveTax(384350, LIABILITY_BRACKETS_2026["married-separate"])).toBe(103291.75);
+  });
+  it("HoH liability 24% upper threshold is $201,750 (not $201,775)", () => {
+    expect(marginalRate(201750, LIABILITY_BRACKETS_2026["head-of-household"])).toBe(0.32);
+    expect(marginalRate(201700, LIABILITY_BRACKETS_2026["head-of-household"])).toBe(0.24);
   });
 });
 

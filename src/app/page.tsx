@@ -4,7 +4,7 @@ import PaycheckCalculator from "./calculators/paycheck/PaycheckCalculator";
 import { CalculatorDirectory } from "@/components/CalculatorDirectory";
 
 export const metadata: Metadata = {
-  title: "Paycheck & Take-Home Pay Calculators for 15 Countries — 2026 Rules",
+  title: "Paycheck & Take-Home Pay Calculators — 2026 Rules",
   description:
     "Work out your take-home pay with verified 2026 tax rules: US paycheck calculator with federal withholding, Social Security and Medicare, plus take-home pay calculators for Canada, UK, Ireland, Australia, Germany, France, India, Japan, Brazil, Mexico and more. Free, no sign-up.",
 };
@@ -24,7 +24,7 @@ const FAQS = [
   },
   {
     q: "Does Ceruv include state income tax?",
-    a: "For the US, only the nine states with no income tax are calculated at $0. Other states are not implemented yet — the calculator says so clearly instead of guessing a number. Federal tax, Social Security and Medicare are always included.",
+    a: "State tax is included for California, North Carolina, South Carolina, Indiana, Ohio, Virginia, Michigan, Maryland, Missouri and Oklahoma — each has its own Ceruv state paycheck calculator. The nine no-income-tax states (Alaska, Florida, Nevada, New Hampshire, South Dakota, Tennessee, Texas, Washington, Wyoming) are calculated at $0. Every other state, including New York, is not modelled yet — the calculator says so instead of guessing a number. Federal tax, Social Security and Medicare are always included.",
   },
   {
     q: "Is Quebec supported?",
@@ -45,7 +45,7 @@ const jsonLd = {
       url: "https://ceruv.com/",
       name: "Ceruv",
       description:
-        "Paycheck and take-home pay calculators for 15 countries, built on versioned 2026 tax rules with named official sources.",
+        "Paycheck and take-home pay calculators built on versioned 2026 tax rules with named official sources.",
       inLanguage: "en-US",
     },
     {
@@ -80,7 +80,7 @@ export default function Home() {
             <div className="max-w-[760px]">
               <p className="inline-flex items-center gap-2 rounded-full border border-white/15 px-3 py-2 text-[10px] font-bold uppercase tracking-[.19em] text-white/65">
                 <span className="h-1.5 w-1.5 rounded-full bg-[var(--green)]" />
-                15 countries · 2026 rules · Verified against official sources
+                2026 rules · Verified against official sources
               </p>
               <h1 className="mt-7 text-[clamp(3rem,7vw,5.4rem)] font-semibold leading-[.98] tracking-[-.075em]">
                 Know what your <span className="text-[var(--green)]">work</span> is worth.
@@ -101,7 +101,7 @@ export default function Home() {
                   href="#calculators"
                   className="rounded-full border border-white/20 px-6 py-4 text-sm font-semibold text-white/85 hover:bg-white/10"
                 >
-                  Explore all 20 calculators
+                  Explore all 35 calculators
                 </a>
               </div>
               <div className="mt-12 flex flex-wrap gap-x-7 gap-y-3 border-t border-white/15 pt-6 text-[11px] font-medium text-white/45">
@@ -140,7 +140,7 @@ export default function Home() {
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div>
               <p className="text-[10px] font-black uppercase tracking-[.22em] text-[var(--clay)]">
-                The calculator desk / 20 tools
+                The calculator desk / 35 tools
               </p>
               <h2 id="directory-heading" className="mt-4 max-w-[600px] text-4xl font-semibold leading-[1.04] tracking-[-.055em] md:text-5xl">
                 The right number starts with the right question.
@@ -197,7 +197,7 @@ export default function Home() {
                 Every country runs on a versioned rule dataset — <strong>us-2026.1</strong>,{" "}
                 <strong>ca-2026.1</strong>, <strong>gb-2026.1</strong> and twelve more — each checked against the
                 official source and tested against worked examples before it ships. When a rule is not verified, the
-                calculator says so instead of guessing: Quebec is not supported, most US states are not implemented
+                calculator says so instead of guessing: Quebec is not supported, most US states are not modelled
                 yet, and every limitation is listed on the{" "}
                 <Link href="/methodology" className="font-semibold text-[var(--ink)] underline underline-offset-2">
                   methodology page
