@@ -71,12 +71,12 @@ export default function SalaryHourlyCalculator() {
 
       {out ? (
         <>
-          <section className="mt-8 rounded-3xl bg-[var(--ink)] p-6 text-white md:p-8" aria-live="polite">
-            <p className="text-sm font-semibold text-white/60">{mode === "salary-to-hourly" ? "Equivalent hourly gross rate" : "Equivalent annual gross salary"}</p>
+          <section className="mt-8 rounded-3xl border border-[var(--line)] bg-white p-6 shadow-[0_18px_45px_rgba(23,35,31,.06)] md:p-8" aria-live="polite">
+            <p className="text-sm font-semibold text-[var(--muted)]">{mode === "salary-to-hourly" ? "Equivalent hourly gross rate" : "Equivalent annual gross salary"}</p>
             <p className="mt-2 text-5xl font-bold tracking-tight">
               {mode === "salary-to-hourly" ? `${formatUSD(out.hourly)} / hour` : formatUSD(out.annual)}
             </p>
-            <p className="mt-3 text-sm text-white/60">
+            <p className="mt-3 text-sm text-[var(--muted)]">
               Based on {out.annualHours.toLocaleString("en-US")} scheduled hours a year ({num(hours)} hours/week × {num(weeks)} weeks).
               {mode === "salary-to-hourly" ? ` Annual salary ${formatUSD(out.annual)}.` : ` Hourly rate ${formatUSD(out.hourly)}.`}
             </p>

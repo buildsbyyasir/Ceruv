@@ -14,7 +14,7 @@ const num = (raw: string, fallback = 0): number => {
   return Number.isFinite(n) && n >= 0 ? n : fallback;
 };
 
-export default function SingaporeTakeHomePayCalculator() {
+export default function SingaporeTakeHomePayCalculator({ embedded = false }: { embedded?: boolean } = {}) {
   const [monthlySalary, setMonthlySalary] = useState("5000");
   const [bonus, setBonus] = useState("0");
   const [age, setAge] = useState("35");
@@ -72,15 +72,19 @@ export default function SingaporeTakeHomePayCalculator() {
 
   return (
     <CalculatorShell
-      title="Singapore take-home pay calculator"
-      intro="Enter your monthly salary to see an estimated take-home pay for Year of Assessment 2026 (income earned in 2025) — IRAS income tax on your chargeable income and your CPF contributions, line by line. Singapore does NOT withhold income tax from your monthly pay: IRAS bills you the following year. So this calculator shows two numbers — what lands in your bank each month, and what to set aside for the tax bill."
-      breadcrumb="Singapore · Take-home pay · YA2026"
-      related={[
-        { href: "/calculators/australia-take-home-pay", name: "Australia take-home pay calculator" },
-        { href: "/calculators/uk-take-home-pay", name: "UK take-home pay calculator" },
-        { href: "/calculators/ireland-take-home-pay", name: "Ireland take-home pay calculator" },
-        { href: "/calculators/paycheck", name: "US paycheck calculator" },
-      ]}
+      embedded={embedded}
+      title={embedded ? undefined : "Singapore take-home pay calculator"}
+      intro={
+        embedded
+          ? undefined
+          : "Enter your monthly salary to see an estimated take-home pay for Year of Assessment 2026 (income earned in 2025) — IRAS income tax on your chargeable income and your CPF contributions, line by line. Singapore does NOT withhold income tax from your monthly pay: IRAS bills you the following year. So this calculator shows two numbers — what lands in your bank each month, and what to set aside for the tax bill."
+      }
+      breadcrumb={embedded ? undefined : "Singapore · Take-home pay · YA2026"}
+      related={
+        embedded
+          ? undefined
+          : [{ href: "/calculators", name: "All calculators" }]
+      }
     >
       <section className="mt-8 rounded-3xl border border-[var(--line)] bg-white p-6 md:p-8" aria-label="Take-home pay inputs">
         <div className="grid gap-5 sm:grid-cols-2">
@@ -125,53 +129,66 @@ export default function SingaporeTakeHomePayCalculator() {
 
       {result ? (
         <>
-          <section className="mt-8 rounded-3xl bg-[var(--ink)] p-6 text-white md:p-8" aria-live="polite">
-            <p className="text-sm font-semibold text-white/60">Tax is NOT withheld from your pay in Singapore — IRAS bills you next year</p>
+          <section className="mt-8 rounded-3xl border border-[var(--line)] bg-white p-6 shadow-[0_18px_45px_rgba(23,35,31,.06)] md:p-8" aria-live="polite">
+            <p className="text-sm font-semibold text-[var(--muted)]">Tax is NOT withheld from your pay in Singapore — IRAS bills you next year</p>
             <div className="mt-4 grid gap-6 md:grid-cols-2">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-white/50">In bank each {FREQUENCY_LABELS[freq].toLowerCase() === "monthly" ? "month" : "period"}</p>
+                <p className="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">In bank each {FREQUENCY_LABELS[freq].toLowerCase() === "monthly" ? "month" : "period"}</p>
                 <p className="mt-2 text-5xl font-bold tracking-tight">{formatSGD(result.inBankPerPeriod ?? result.netPerPeriod)}</p>
-                <p className="mt-2 text-sm text-white/60">Gross pay less your CPF share only. This is what your payslip actually pays you.</p>
+                <p className="mt-2 text-sm text-[var(--muted)]">Gross pay less your CPF share only. This is what your payslip actually pays you.</p>
               </div>
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-white/50">Set aside for tax · per {FREQUENCY_LABELS[freq].toLowerCase()}</p>
+                <p className="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">Set aside for tax · per {FREQUENCY_LABELS[freq].toLowerCase()}</p>
                 <p className="mt-2 text-5xl font-bold tracking-tight">{formatSGD(result.taxSetAsidePerPeriod ?? 0)}</p>
-                <p className="mt-2 text-sm text-white/60">Annual IRAS tax {formatSGD(result.annualFederalLiability)} ÷ {result.periodsPerYear} — put this aside so the bill next year does not surprise you.</p>
+                <p className="mt-2 text-sm text-[var(--muted)]">Annual IRAS tax {formatSGD(result.annualFederalLiability)} ÷ {result.periodsPerYear} — put this aside so the bill next year does not surprise you.</p>
               </div>
             </div>
-            <div className="mt-5 grid grid-cols-2 gap-4 border-t border-white/15 pt-5 text-sm md:grid-cols-4">
-              <div><p className="text-xs text-white/50">Gross per {FREQUENCY_LABELS[freq].toLowerCase()}</p><p className="mt-1 font-bold">{formatSGD(result.grossPerPeriod)}</p></div>
-              <div><p className="text-xs text-white/50">Net after CPF + tax, annual</p><p className="mt-1 font-bold">{formatSGD(result.netAnnual)}</p></div>
-              <div><p className="text-xs text-white/50">Marginal rate</p><p className="mt-1 font-bold">{formatPct(result.marginalRate)}</p></div>
-              <div><p className="text-xs text-white/50">Effective tax rate</p><p className="mt-1 font-bold">{formatPct(result.effectiveRate)}</p></div>
+            <div className="mt-5 grid grid-cols-2 gap-4 border-t border-[var(--line)] pt-5 text-sm md:grid-cols-4">
+              <div><p className="text-xs text-[var(--muted)]">Gross per {FREQUENCY_LABELS[freq].toLowerCase()}</p><p className="mt-1 font-bold">{formatSGD(result.grossPerPeriod)}</p></div>
+              <div><p className="text-xs text-[var(--muted)]">Net after CPF + tax, annual</p><p className="mt-1 font-bold">{formatSGD(result.netAnnual)}</p></div>
+              <div><p className="text-xs text-[var(--muted)]">Marginal rate</p><p className="mt-1 font-bold">{formatPct(result.marginalRate)}</p></div>
+              <div><p className="text-xs text-[var(--muted)]">Effective tax rate</p><p className="mt-1 font-bold">{formatPct(result.effectiveRate)}</p></div>
             </div>
           </section>
 
           <Breakdown lines={result.lines} netAnnual={result.netAnnual} netPerPeriod={result.netPerPeriod} periodLabel={FREQUENCY_LABELS[freq].toLowerCase()} format={formatSGD} />
 
-          <h2 className="mt-10 text-lg font-bold">Same salary, every pay frequency</h2>
-          <p className="mt-1 text-sm text-[var(--muted)]">Net here is after your CPF share and after setting aside the annual tax — the same annual total at every frequency. Remember: the tax part is not deducted from your payslip; it is what you should set aside for IRAS&apos;s bill next year.</p>
-          <FrequencyTable rows={freqRows} format={formatSGD} />
+          {embedded ? (
+            <p className="mt-5 text-sm leading-6 text-[var(--muted)]">
+              Dataset {result.datasetVersion} · Verified {result.verifiedAt}.{" "}
+              <a href="/calculators/singapore-take-home-pay" className="font-semibold text-[var(--ink)] underline underline-offset-2">
+                Open the full calculator
+              </a>
+            </p>
+          ) : (
+            <>
+              <h2 className="mt-10 text-lg font-bold">Same salary, every pay frequency</h2>
+              <p className="mt-1 text-sm text-[var(--muted)]">Net here is after your CPF share and after setting aside the annual tax — the same annual total at every frequency. Remember: the tax part is not deducted from your payslip; it is what you should set aside for IRAS&apos;s bill next year.</p>
+              <FrequencyTable rows={freqRows} format={formatSGD} />
 
-          <AssumptionsPanel
-            datasetVersion={result.datasetVersion}
-            verifiedAt={result.verifiedAt}
-            taxYear={2026}
-            sources={result.sources}
-            assumptions={result.assumptions}
-            exclusions={result.exclusions}
-            warnings={result.warnings}
-            footerNote="This is an estimate based on the rules above, not tax advice and not a guarantee of your actual pay. Your employer's payroll system, CPF status, reliefs and bonus can change the result. For an authoritative check, use IRAS myTax or the IRAS YA2026 income tax calculator."
-          />
+              <AssumptionsPanel
+                datasetVersion={result.datasetVersion}
+                verifiedAt={result.verifiedAt}
+                taxYear={2026}
+                sources={result.sources}
+                assumptions={result.assumptions}
+                exclusions={result.exclusions}
+                warnings={result.warnings}
+                footerNote="This is an estimate based on the rules above, not tax advice and not a guarantee of your actual pay. Your employer's payroll system, CPF status, reliefs and bonus can change the result. For an authoritative check, use IRAS myTax or the IRAS YA2026 income tax calculator."
+              />
+            </>
+          )}
         </>
       ) : (
         <p role="alert" className="mt-6 text-sm text-red-700">Enter a valid monthly salary above $0 and an age between 16 and 100 to see your estimated take-home pay. Monthly wages of $750 or less use phased CPF rates that are not modelled here.</p>
       )}
 
-      <section className="mt-10 text-sm leading-7 text-[var(--muted)]">
-        <h2 className="text-lg font-bold text-[var(--ink)]">How it works</h2>
-        <p className="mt-2">Singapore taxes the previous year&apos;s income in the Year of Assessment: YA2026 covers income earned in calendar 2025, filed between 1 March and 18 April 2026. Residents pay progressive rates on chargeable income — your assessable income less personal reliefs. The rates are 0% on the first $20,000, then 2% to $30,000, 3.5% to $40,000, 7% to $80,000, 11.5% to $120,000, 15% to $160,000, 18% to $200,000, 19% to $240,000, 19.5% to $280,000, 20% to $320,000, 22% to $500,000, 23% to $1,000,000 and 24% above. Your reliefs are Earned Income Relief ($1,000 below 55, $6,000 at 55–59, $8,000 at 60+), CPF Relief (your compulsory CPF contributions) and any other reliefs you enter — all capped at $80,000 a year in total. There is no personal income tax rebate for YA2026. Non-residents pay 15% flat or the resident rates, whichever is higher, with no personal reliefs; director&apos;s fees are 24% flat. Separately, CPF is deducted from your monthly pay: at age 55 and below, you pay 20% and your employer pays 17% on ordinary wages up to $8,000 a month, with total wages capped at $102,000 a year (your bonus counts as Additional Wages up to that ceiling). Older age bands pay lower rates. CPF is not tax — it goes into your CPF accounts. Overtime under the Employment Act is at least 1.5× the hourly basic rate — (12 × monthly basic salary) ÷ (52 × 44) — but only for Part IV-covered workers: non-workmen earning basic salary of $2,600 a month or less, and workmen at $4,500 a month or less. Above those salaries, and for managers and executives, overtime is contractual.</p>
-      </section>
+      {!embedded && (
+        <section className="mt-10 text-sm leading-7 text-[var(--muted)]">
+          <h2 className="text-lg font-bold text-[var(--ink)]">How it works</h2>
+          <p className="mt-2">Singapore taxes the previous year&apos;s income in the Year of Assessment: YA2026 covers income earned in calendar 2025, filed between 1 March and 18 April 2026. Residents pay progressive rates on chargeable income — your assessable income less personal reliefs. The rates are 0% on the first $20,000, then 2% to $30,000, 3.5% to $40,000, 7% to $80,000, 11.5% to $120,000, 15% to $160,000, 18% to $200,000, 19% to $240,000, 19.5% to $280,000, 20% to $320,000, 22% to $500,000, 23% to $1,000,000 and 24% above. Your reliefs are Earned Income Relief ($1,000 below 55, $6,000 at 55–59, $8,000 at 60+), CPF Relief (your compulsory CPF contributions) and any other reliefs you enter — all capped at $80,000 a year in total. There is no personal income tax rebate for YA2026. Non-residents pay 15% flat or the resident rates, whichever is higher, with no personal reliefs; director&apos;s fees are 24% flat. Separately, CPF is deducted from your monthly pay: at age 55 and below, you pay 20% and your employer pays 17% on ordinary wages up to $8,000 a month, with total wages capped at $102,000 a year (your bonus counts as Additional Wages up to that ceiling). Older age bands pay lower rates. CPF is not tax — it goes into your CPF accounts. Overtime under the Employment Act is at least 1.5× the hourly basic rate — (12 × monthly basic salary) ÷ (52 × 44) — but only for Part IV-covered workers: non-workmen earning basic salary of $2,600 a month or less, and workmen at $4,500 a month or less. Above those salaries, and for managers and executives, overtime is contractual.</p>
+        </section>
+      )}
     </CalculatorShell>
   );
 }

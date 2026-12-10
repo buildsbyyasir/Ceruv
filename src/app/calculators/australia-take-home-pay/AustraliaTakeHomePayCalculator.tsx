@@ -14,7 +14,7 @@ const num = (raw: string, fallback = 0): number => {
   return Number.isFinite(n) && n >= 0 ? n : fallback;
 };
 
-export default function AustraliaTakeHomePayCalculator() {
+export default function AustraliaTakeHomePayCalculator({ embedded = false }: { embedded?: boolean } = {}) {
   const [salary, setSalary] = useState("90000");
   const [freq, setFreq] = useState<Frequency>("fortnightly");
   const [residency, setResidency] = useState<AuResidency>("resident");
@@ -67,15 +67,19 @@ export default function AustraliaTakeHomePayCalculator() {
 
   return (
     <CalculatorShell
-      title="Australia take-home pay calculator"
-      intro="Enter your salary to see an estimated take-home pay for financial year 2025–26 — income tax, the Low Income Tax Offset, the Medicare levy and, if you have one, your HELP/HECS repayment, line by line. Fortnightly is the most common Australian pay frequency."
-      breadcrumb="Australia · Take-home pay · 2025–26"
-      related={[
-        { href: "/calculators/paycheck", name: "US paycheck calculator" },
-        { href: "/calculators/canada-paycheck", name: "Canada paycheck calculator" },
-        { href: "/calculators/uk-take-home-pay", name: "UK take-home pay calculator" },
-        { href: "/calculators/ireland-take-home-pay", name: "Ireland take-home pay calculator" },
-      ]}
+      embedded={embedded}
+      title={embedded ? undefined : "Australia take-home pay calculator"}
+      intro={
+        embedded
+          ? undefined
+          : "Enter your salary to see an estimated take-home pay for financial year 2025–26 — income tax, the Low Income Tax Offset, the Medicare levy and, if you have one, your HELP/HECS repayment, line by line. Fortnightly is the most common Australian pay frequency."
+      }
+      breadcrumb={embedded ? undefined : "Australia · Take-home pay · 2025–26"}
+      related={
+        embedded
+          ? undefined
+          : [{ href: "/calculators", name: "All calculators" }]
+      }
     >
       <section className="mt-8 rounded-3xl border border-[var(--line)] bg-white p-6 md:p-8" aria-label="Take-home pay inputs">
         <div className="grid gap-5 sm:grid-cols-2">
@@ -134,16 +138,16 @@ export default function AustraliaTakeHomePayCalculator() {
         </div>
       ) : result ? (
         <>
-          <section className="mt-8 rounded-3xl bg-[var(--ink)] p-6 text-white md:p-8" aria-live="polite">
-            <p className="text-sm font-semibold text-white/60">Estimated take-home pay · per {FREQUENCY_LABELS[freq].toLowerCase()}</p>
+          <section className="mt-8 rounded-3xl border border-[var(--line)] bg-white p-6 shadow-[0_18px_45px_rgba(23,35,31,.06)] md:p-8" aria-live="polite">
+            <p className="text-sm font-semibold text-[var(--muted)]">Estimated take-home pay · per {FREQUENCY_LABELS[freq].toLowerCase()}</p>
             <p className="mt-2 text-5xl font-bold tracking-tight">{formatAUD(result.netPerPeriod)}</p>
-            <div className="mt-5 grid grid-cols-2 gap-4 border-t border-white/15 pt-5 text-sm md:grid-cols-4">
-              <div><p className="text-xs text-white/50">Gross per payday</p><p className="mt-1 font-bold">{formatAUD(result.grossPerPeriod)}</p></div>
-              <div><p className="text-xs text-white/50">Take-home, annual</p><p className="mt-1 font-bold">{formatAUD(result.netAnnual)}</p></div>
-              <div><p className="text-xs text-white/50">Marginal rate</p><p className="mt-1 font-bold">{formatPct(result.marginalRate)}</p></div>
-              <div><p className="text-xs text-white/50">Effective tax + levy rate</p><p className="mt-1 font-bold">{formatPct(result.effectiveRate)}</p></div>
+            <div className="mt-5 grid grid-cols-2 gap-4 border-t border-[var(--line)] pt-5 text-sm md:grid-cols-4">
+              <div><p className="text-xs text-[var(--muted)]">Gross per payday</p><p className="mt-1 font-bold">{formatAUD(result.grossPerPeriod)}</p></div>
+              <div><p className="text-xs text-[var(--muted)]">Take-home, annual</p><p className="mt-1 font-bold">{formatAUD(result.netAnnual)}</p></div>
+              <div><p className="text-xs text-[var(--muted)]">Marginal rate</p><p className="mt-1 font-bold">{formatPct(result.marginalRate)}</p></div>
+              <div><p className="text-xs text-[var(--muted)]">Effective tax + levy rate</p><p className="mt-1 font-bold">{formatPct(result.effectiveRate)}</p></div>
             </div>
-            <p className="mt-4 text-xs leading-5 text-white/50">
+            <p className="mt-4 text-xs leading-5 text-[var(--muted)]">
               Financial year 2025–26 (1 July 2025 – 30 June 2026) · Annual income-tax liability (est.): {formatAUD(result.annualFederalLiability)} a year
               {result.superGuaranteeAnnual ? ` · Employer super (12%, not deducted): ${formatAUD(result.superGuaranteeAnnual)} a year` : ""}
             </p>
@@ -151,29 +155,42 @@ export default function AustraliaTakeHomePayCalculator() {
 
           <Breakdown lines={result.lines} netAnnual={result.netAnnual} netPerPeriod={result.netPerPeriod} periodLabel={FREQUENCY_LABELS[freq].toLowerCase()} format={formatAUD} />
 
-          <h2 className="mt-10 text-lg font-bold">Same salary, every pay frequency</h2>
-          <p className="mt-1 text-sm text-[var(--muted)]">These are the annual liability divided by the pay periods — the same annual total at every frequency. Your employer&apos;s PAYG withholding can differ from these figures; the annual return reconciles the difference.</p>
-          <FrequencyTable rows={freqRows} format={formatAUD} />
+          {embedded ? (
+            <p className="mt-5 text-sm leading-6 text-[var(--muted)]">
+              Dataset {result.datasetVersion} · Verified {result.verifiedAt}.{" "}
+              <a href="/calculators/australia-take-home-pay" className="font-semibold text-[var(--ink)] underline underline-offset-2">
+                Open the full calculator
+              </a>
+            </p>
+          ) : (
+            <>
+              <h2 className="mt-10 text-lg font-bold">Same salary, every pay frequency</h2>
+              <p className="mt-1 text-sm text-[var(--muted)]">These are the annual liability divided by the pay periods — the same annual total at every frequency. Your employer&apos;s PAYG withholding can differ from these figures; the annual return reconciles the difference.</p>
+              <FrequencyTable rows={freqRows} format={formatAUD} />
 
-          <AssumptionsPanel
-            datasetVersion={result.datasetVersion}
-            verifiedAt={result.verifiedAt}
-            taxYear={2025}
-            sources={result.sources}
-            assumptions={result.assumptions}
-            exclusions={result.exclusions}
-            warnings={result.warnings}
-            footerNote="This is an estimate based on the rules above, not tax advice and not a guarantee of your actual pay. Your employer's payroll system, salary sacrifice, deductions, private health cover and PAYG withholding can change the result. For an authoritative check, compare against your payslip or use the ATO's Tax Withheld Calculator."
-          />
+              <AssumptionsPanel
+                datasetVersion={result.datasetVersion}
+                verifiedAt={result.verifiedAt}
+                taxYear={2025}
+                sources={result.sources}
+                assumptions={result.assumptions}
+                exclusions={result.exclusions}
+                warnings={result.warnings}
+                footerNote="This is an estimate based on the rules above, not tax advice and not a guarantee of your actual pay. Your employer's payroll system, salary sacrifice, deductions, private health cover and PAYG withholding can change the result. For an authoritative check, compare against your payslip or use the ATO's Tax Withheld Calculator."
+              />
+            </>
+          )}
         </>
       ) : (
         <p role="alert" className="mt-6 text-sm text-red-700">Enter a valid salary above $0 to see your estimated take-home pay.</p>
       )}
 
-      <section className="mt-10 text-sm leading-7 text-[var(--muted)]">
-        <h2 className="text-lg font-bold text-[var(--ink)]">How it works</h2>
-        <p className="mt-2">Australia taxes the financial year&apos;s taxable income: your gross salary less deductions such as salary sacrifice. Residents pay nothing on the first $18,200, then 16% to $45,000, 30% to $135,000, 37% to $190,000 and 45% above. The Low Income Tax Offset ($700 up to $37,500, tapering to $0 at $66,667) is then subtracted from the tax bill. The Medicare levy is 2% of taxable income, with a shade-in for low incomes — a single person pays nothing up to $28,011 and the full 2% above $35,013; between the two, the levy is the smaller of 2% of income and 10% of income above $28,011. If you have a HELP/HECS debt, repayment uses the new marginal system from 2025–26: nothing up to $67,000 of repayment income, then 15% of the income above $67,000. Your employer also pays Super Guarantee of 12% of your ordinary-time earnings (up to $250,000 a year) into your super fund — that is on top of your pay, never deducted from it, so it is shown for information only. Per-pay figures here are the annual liability divided by the pay periods. Your employer withholds tax each payday using the ATO PAYG tables, which can differ — the annual return reconciles the difference. Overtime in Australia has no single statutory rate: it comes from your award, agreement or contract, usually 150% for the first 2 hours Monday to Saturday and 200% after that, with Sunday usually at 200%.</p>
-      </section>
+      {!embedded && (
+        <section className="mt-10 text-sm leading-7 text-[var(--muted)]">
+          <h2 className="text-lg font-bold text-[var(--ink)]">How it works</h2>
+          <p className="mt-2">Australia taxes the financial year&apos;s taxable income: your gross salary less deductions such as salary sacrifice. Residents pay nothing on the first $18,200, then 16% to $45,000, 30% to $135,000, 37% to $190,000 and 45% above. The Low Income Tax Offset ($700 up to $37,500, tapering to $0 at $66,667) is then subtracted from the tax bill. The Medicare levy is 2% of taxable income, with a shade-in for low incomes — a single person pays nothing up to $28,011 and the full 2% above $35,013; between the two, the levy is the smaller of 2% of income and 10% of income above $28,011. If you have a HELP/HECS debt, repayment uses the new marginal system from 2025–26: nothing up to $67,000 of repayment income, then 15% of the income above $67,000. Your employer also pays Super Guarantee of 12% of your ordinary-time earnings (up to $250,000 a year) into your super fund — that is on top of your pay, never deducted from it, so it is shown for information only. Per-pay figures here are the annual liability divided by the pay periods. Your employer withholds tax each payday using the ATO PAYG tables, which can differ — the annual return reconciles the difference. Overtime in Australia has no single statutory rate: it comes from your award, agreement or contract, usually 150% for the first 2 hours Monday to Saturday and 200% after that, with Sunday usually at 200%.</p>
+        </section>
+      )}
     </CalculatorShell>
   );
 }

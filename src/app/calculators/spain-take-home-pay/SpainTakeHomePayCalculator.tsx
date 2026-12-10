@@ -26,7 +26,7 @@ const num = (raw: string, fallback = 0): number => {
   return Number.isFinite(n) && n >= 0 ? n : fallback;
 };
 
-export default function SpainTakeHomePayCalculator() {
+export default function SpainTakeHomePayCalculator({ embedded = false }: { embedded?: boolean } = {}) {
   const [salary, setSalary] = useState("40000");
   const [salaryBasis, setSalaryBasis] = useState<"annual" | "monthly">("annual");
   const [ccaa, setCcaa] = useState<EsCcaa>("reference");
@@ -92,14 +92,19 @@ export default function SpainTakeHomePayCalculator() {
 
   return (
     <CalculatorShell
-      title="Spain take-home pay calculator"
-      intro="Enter your salario bruto and your autonomous community to see an estimated take-home pay (salario neto) for 2026: the IRPF state scale plus your community's autonomous scale, the mínimo personal y familiar, the art. 20 reduction, the DA 61ª low-income deduction, employee Social Security (6.50%) and — the step most calculators hide — the AEAT retención (what your employer actually withholds each month) next to the annual liability (what you owe on Renta), with the 14 pagas split explained, line by line, with official sources."
-      breadcrumb="Spain · Take-home pay · 2026"
-      related={[
-        { href: "/calculators/italy-take-home-pay", name: "Italy take-home pay calculator" },
-        { href: "/calculators/france-take-home-pay", name: "France take-home pay calculator" },
-        { href: "/calculators/germany-take-home-pay", name: "Germany take-home pay calculator" },
-      ]}
+      embedded={embedded}
+      title={embedded ? undefined : "Spain take-home pay calculator"}
+      intro={
+        embedded
+          ? undefined
+          : "Enter your salario bruto and your autonomous community to see an estimated take-home pay (salario neto) for 2026: the IRPF state scale plus your community's autonomous scale, the mínimo personal y familiar, the art. 20 reduction, the DA 61ª low-income deduction, employee Social Security (6.50%) and — the step most calculators hide — the AEAT retención (what your employer actually withholds each month) next to the annual liability (what you owe on Renta), with the 14 pagas split explained, line by line, with official sources."
+      }
+      breadcrumb={embedded ? undefined : "Spain · Take-home pay · 2026"}
+      related={
+        embedded
+          ? undefined
+          : [{ href: "/calculators", name: "All calculators" }]
+      }
     >
       <section className="mt-8 rounded-3xl border border-[var(--line)] bg-white p-6 md:p-8" aria-label="Take-home pay inputs">
         <div className="grid gap-5 sm:grid-cols-2">
@@ -162,16 +167,16 @@ export default function SpainTakeHomePayCalculator() {
 
       {result ? (
         <>
-          <section className="mt-8 rounded-3xl bg-[var(--ink)] p-6 text-white md:p-8" aria-live="polite">
-            <p className="text-sm font-semibold text-white/60">Estimated take-home pay (salario neto) · per {FREQUENCY_LABELS[freq].toLowerCase()} · average (annual ÷ {result.esPagas ?? 14} pagas)</p>
+          <section className="mt-8 rounded-3xl border border-[var(--line)] bg-white p-6 shadow-[0_18px_45px_rgba(23,35,31,.06)] md:p-8" aria-live="polite">
+            <p className="text-sm font-semibold text-[var(--muted)]">Estimated take-home pay (salario neto) · per {FREQUENCY_LABELS[freq].toLowerCase()} · average (annual ÷ {result.esPagas ?? 14} pagas)</p>
             <p className="mt-2 text-5xl font-bold tracking-tight">{formatEUR(result.netPerPeriod)}</p>
-            <div className="mt-5 grid grid-cols-2 gap-4 border-t border-white/15 pt-5 text-sm md:grid-cols-4">
-              <div><p className="text-xs text-white/50">Gross per paga</p><p className="mt-1 font-bold">{formatEUR(result.grossPerPeriod)}</p></div>
-              <div><p className="text-xs text-white/50">Take-home, annual</p><p className="mt-1 font-bold">{formatEUR(result.netAnnual)}</p></div>
-              <div><p className="text-xs text-white/50">IRPF, annual (Renta)</p><p className="mt-1 font-bold">{formatEUR(result.annualFederalLiability)}</p></div>
-              <div><p className="text-xs text-white/50">Marginal rate</p><p className="mt-1 font-bold">{formatPct(result.marginalRate)}</p></div>
+            <div className="mt-5 grid grid-cols-2 gap-4 border-t border-[var(--line)] pt-5 text-sm md:grid-cols-4">
+              <div><p className="text-xs text-[var(--muted)]">Gross per paga</p><p className="mt-1 font-bold">{formatEUR(result.grossPerPeriod)}</p></div>
+              <div><p className="text-xs text-[var(--muted)]">Take-home, annual</p><p className="mt-1 font-bold">{formatEUR(result.netAnnual)}</p></div>
+              <div><p className="text-xs text-[var(--muted)]">IRPF, annual (Renta)</p><p className="mt-1 font-bold">{formatEUR(result.annualFederalLiability)}</p></div>
+              <div><p className="text-xs text-[var(--muted)]">Marginal rate</p><p className="mt-1 font-bold">{formatPct(result.marginalRate)}</p></div>
             </div>
-            <p className="mt-4 text-xs leading-5 text-white/50">
+            <p className="mt-4 text-xs leading-5 text-[var(--muted)]">
               Calendar year 2026 · Base liquidable {formatEUR(result.esBaseLiquidableAnnual ?? 0)} · Social Security {formatEUR(result.esSsAnnual ?? 0)}/yr · Retención (tipo {formatPct(result.esWithholdingRate ?? 0)}) {formatEUR(result.esWithholdingAnnual ?? 0)}/yr withheld · {(result.esRefundOrPayableAnnual ?? 0) < 0 ? `Refund of ${formatEUR(Math.abs(result.esRefundOrPayableAnnual ?? 0))} on Renta` : (result.esRefundOrPayableAnnual ?? 0) > 0 ? `Extra ${formatEUR(result.esRefundOrPayableAnnual ?? 0)} to pay on Renta` : "Withholding matches the liability"}
               {(result.esPagas ?? 14) === 14 && result.esOrdinaryNetMonthly !== undefined && result.esExtraNetMonthly !== undefined ? ` · Ordinary month ${formatEUR(result.esOrdinaryNetMonthly)} · Extra-pay month ${formatEUR(result.esExtraNetMonthly)} (no Social Security)` : ""}
               {(result.esDa61Annual ?? 0) > 0 ? ` · DA 61ª deduction ${formatEUR(result.esDa61Annual ?? 0)}` : ""}
@@ -180,20 +185,31 @@ export default function SpainTakeHomePayCalculator() {
 
           <Breakdown lines={result.lines} netAnnual={result.netAnnual} netPerPeriod={result.netPerPeriod} periodLabel={FREQUENCY_LABELS[freq].toLowerCase()} format={formatEUR} />
 
-          <h2 className="mt-10 text-lg font-bold">Same salary, every pay frequency</h2>
-          <p className="mt-1 text-sm text-[var(--muted)]">Monthly figures are the annual net divided by the pagas (14 or 12) — an average. With 14 pagas your ordinary month is lower and the extra-pay months are higher, because the extra pays carry no Social Security but do carry withholding. The IRPF line is the annual liability; the retención line is what your employer actually withholds each month — the difference is settled on your Renta return in spring 2027.</p>
-          <FrequencyTable rows={freqRows} format={formatEUR} />
+          {embedded ? (
+            <p className="mt-5 text-sm leading-6 text-[var(--muted)]">
+              Dataset {result.datasetVersion} · Verified {result.verifiedAt}.{" "}
+              <a href="/calculators/spain-take-home-pay" className="font-semibold text-[var(--ink)] underline underline-offset-2">
+                Open the full calculator
+              </a>
+            </p>
+          ) : (
+            <>
+              <h2 className="mt-10 text-lg font-bold">Same salary, every pay frequency</h2>
+              <p className="mt-1 text-sm text-[var(--muted)]">Monthly figures are the annual net divided by the pagas (14 or 12) — an average. With 14 pagas your ordinary month is lower and the extra-pay months are higher, because the extra pays carry no Social Security but do carry withholding. The IRPF line is the annual liability; the retención line is what your employer actually withholds each month — the difference is settled on your Renta return in spring 2027.</p>
+              <FrequencyTable rows={freqRows} format={formatEUR} />
 
-          <AssumptionsPanel
-            datasetVersion={result.datasetVersion}
-            verifiedAt={result.verifiedAt}
-            taxYear={result.taxYear}
-            sources={result.sources}
-            assumptions={result.assumptions}
-            exclusions={result.exclusions}
-            warnings={result.warnings}
-            footerNote="This is an estimate based on the rules above, not tax advice and not a guarantee of your actual pay. Your employer's payroll system, convenio colectivo, pension plan and benefits can change the result. For an authoritative check, compare against your payslip (nómina) or the AEAT guidance."
-          />
+              <AssumptionsPanel
+                datasetVersion={result.datasetVersion}
+                verifiedAt={result.verifiedAt}
+                taxYear={result.taxYear}
+                sources={result.sources}
+                assumptions={result.assumptions}
+                exclusions={result.exclusions}
+                warnings={result.warnings}
+                footerNote="This is an estimate based on the rules above, not tax advice and not a guarantee of your actual pay. Your employer's payroll system, convenio colectivo, pension plan and benefits can change the result. For an authoritative check, compare against your payslip (nómina) or the AEAT guidance."
+              />
+            </>
+          )}
         </>
       ) : (
         <p role="alert" className="mt-6 text-sm leading-6 text-red-700">
@@ -201,13 +217,15 @@ export default function SpainTakeHomePayCalculator() {
         </p>
       )}
 
-      <section className="mt-10 text-sm leading-7 text-[var(--muted)]">
-        <h2 className="text-lg font-bold text-[var(--ink)]">How it works</h2>
-        <p className="mt-2">Spanish take-home pay is built in six steps. First, employee Social Security on the gross: 6.50% for indefinite contracts (contingencias comunes 4.70% + desempleo 1.55% + formación profesional 0.10% + MEI 0.15%), 6.55% for fixed-term contracts (desempleo 1.60%), on a monthly base of gross ÷ 12 — the prorrata of the pagas extraordinarias is always in the base, even when you are paid in 14 pagas — capped at €5,101.20 a month (€61,214.40 a year), with the solidaridad contribution (0.19% / 0.21% / 0.24%) on pay above the cap. FOGASA (0.20%) and AT/EP are employer-only and never in your total. Second, the rendimiento neto: gross minus Social Security minus €2,000 of otros gastos deducibles (art. 19.2.f). Third, the art. 20 reducción por rendimientos del trabajo: €7,302 when the net (before the €2,000) is up to €14,852, tapering to €0 at €19,747.50. Fourth, the base liquidable: rendimiento neto minus the art. 20 reduction.</p>
-        <p className="mt-3">Fifth, the cuota íntegra — and this is the step most calculators get wrong. The IRPF has two halves on the same base: the state scale (9.5% to €12,450, 12% to €20,200, 15% to €35,200, 18.5% to €60,000, 22.5% to €300,000, 24.5% above) and your community&apos;s autonomous scale. And the mínimo personal y familiar (€5,550, more with age and children; the communities raise it for their half — Madrid €5,956.65, Valencia €6,105) is NOT subtracted from the base: each half&apos;s scale is applied to the base, then the same scale applied to that half&apos;s mínimo is deducted from the cuota. Subtracting the mínimo from the base instead would understate the tax. Sixth, the DA 61ª low-income deduction: €590.89 when the gross is up to €17,094 (the SMI), tapering 0.2× the excess to €0 at €20,048.45 — so an SMI-only earner ends with €0 annual IRPF.</p>
-        <p className="mt-3">Then the part that decides what actually lands in your bank: the retención. Your employer withholds with the COMMON art. 101 scale (19% / 24% / 30% / 37% / 45% / 47%) in every community — not your community&apos;s scale — on the same base liquidable, less the same scale on the state mínimo. The tipo is the cuota de retención ÷ the annual salary, truncated to two decimals (19.3625% becomes 19.36%, never 19.37%). So a Madrid resident on €30,000 has €4,926.04 withheld during the year but owes only €4,598.02, and gets €328.02 back on Renta; a Cataluña resident on the same salary owes €4,958.75 and pays €32.71 more. With 14 pagas the ordinary month is gross ÷ 14 minus Social Security ÷ 12 minus withholding, and the extra-pay month is gross ÷ 14 minus withholding only — no Social Security, because it was already paid in the 12 ordinary months. The SMI case shows the same gap at the bottom: an SMI earner owes €0 of IRPF for the year but still sees about €42.12 of withholding on each paga, refunded in full on Renta.</p>
-        <p className="mt-3">Three Spanish traps this calculator handles explicitly. The mínimo: subtracting it from the base instead of applying the scale to it understates the tax by the difference between the two methods. The pagas: dividing the annual net by 14 and calling it the monthly pay hides that the ordinary month is lower and the extra months are higher — and that the extra pays carry no Social Security. And the CCAA scale: the reference scale (state = autonomous) is not any real community&apos;s result — with a €30,000 salary the IRPF is €4,598.02 in Madrid, €4,743.06 in the Comunitat Valenciana, €4,794.60 in Galicia, €4,862.45 in Andalucía and €4,958.75 in Cataluña, against €4,926.00 on the reference scale. País Vasco and Navarra are foral and are excluded entirely; the other ten common-regime communities are not offered because their 2026 scales were not verified.</p>
-      </section>
+      {!embedded && (
+        <section className="mt-10 text-sm leading-7 text-[var(--muted)]">
+          <h2 className="text-lg font-bold text-[var(--ink)]">How it works</h2>
+          <p className="mt-2">Spanish take-home pay is built in six steps. First, employee Social Security on the gross: 6.50% for indefinite contracts (contingencias comunes 4.70% + desempleo 1.55% + formación profesional 0.10% + MEI 0.15%), 6.55% for fixed-term contracts (desempleo 1.60%), on a monthly base of gross ÷ 12 — the prorrata of the pagas extraordinarias is always in the base, even when you are paid in 14 pagas — capped at €5,101.20 a month (€61,214.40 a year), with the solidaridad contribution (0.19% / 0.21% / 0.24%) on pay above the cap. FOGASA (0.20%) and AT/EP are employer-only and never in your total. Second, the rendimiento neto: gross minus Social Security minus €2,000 of otros gastos deducibles (art. 19.2.f). Third, the art. 20 reducción por rendimientos del trabajo: €7,302 when the net (before the €2,000) is up to €14,852, tapering to €0 at €19,747.50. Fourth, the base liquidable: rendimiento neto minus the art. 20 reduction.</p>
+          <p className="mt-3">Fifth, the cuota íntegra — and this is the step most calculators get wrong. The IRPF has two halves on the same base: the state scale (9.5% to €12,450, 12% to €20,200, 15% to €35,200, 18.5% to €60,000, 22.5% to €300,000, 24.5% above) and your community&apos;s autonomous scale. And the mínimo personal y familiar (€5,550, more with age and children; the communities raise it for their half — Madrid €5,956.65, Valencia €6,105) is NOT subtracted from the base: each half&apos;s scale is applied to the base, then the same scale applied to that half&apos;s mínimo is deducted from the cuota. Subtracting the mínimo from the base instead would understate the tax. Sixth, the DA 61ª low-income deduction: €590.89 when the gross is up to €17,094 (the SMI), tapering 0.2× the excess to €0 at €20,048.45 — so an SMI-only earner ends with €0 annual IRPF.</p>
+          <p className="mt-3">Then the part that decides what actually lands in your bank: the retención. Your employer withholds with the COMMON art. 101 scale (19% / 24% / 30% / 37% / 45% / 47%) in every community — not your community&apos;s scale — on the same base liquidable, less the same scale on the state mínimo. The tipo is the cuota de retención ÷ the annual salary, truncated to two decimals (19.3625% becomes 19.36%, never 19.37%). So a Madrid resident on €30,000 has €4,926.04 withheld during the year but owes only €4,598.02, and gets €328.02 back on Renta; a Cataluña resident on the same salary owes €4,958.75 and pays €32.71 more. With 14 pagas the ordinary month is gross ÷ 14 minus Social Security ÷ 12 minus withholding, and the extra-pay month is gross ÷ 14 minus withholding only — no Social Security, because it was already paid in the 12 ordinary months. The SMI case shows the same gap at the bottom: an SMI earner owes €0 of IRPF for the year but still sees about €42.12 of withholding on each paga, refunded in full on Renta.</p>
+          <p className="mt-3">Three Spanish traps this calculator handles explicitly. The mínimo: subtracting it from the base instead of applying the scale to it understates the tax by the difference between the two methods. The pagas: dividing the annual net by 14 and calling it the monthly pay hides that the ordinary month is lower and the extra months are higher — and that the extra pays carry no Social Security. And the CCAA scale: the reference scale (state = autonomous) is not any real community&apos;s result — with a €30,000 salary the IRPF is €4,598.02 in Madrid, €4,743.06 in the Comunitat Valenciana, €4,794.60 in Galicia, €4,862.45 in Andalucía and €4,958.75 in Cataluña, against €4,926.00 on the reference scale. País Vasco and Navarra are foral and are excluded entirely; the other ten common-regime communities are not offered because their 2026 scales were not verified.</p>
+        </section>
+      )}
     </CalculatorShell>
   );
 }

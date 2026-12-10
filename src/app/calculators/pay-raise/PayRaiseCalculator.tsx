@@ -88,16 +88,16 @@ export default function PayRaiseCalculator() {
 
       {out && out.curNet && out.nextNet ? (
         <>
-          <section className="mt-8 rounded-3xl bg-[var(--ink)] p-6 text-white md:p-8" aria-live="polite">
-            <p className="text-sm font-semibold text-white/60">New annual salary · {out.pct.toFixed(2)}% raise</p>
+          <section className="mt-8 rounded-3xl border border-[var(--line)] bg-white p-6 shadow-[0_18px_45px_rgba(23,35,31,.06)] md:p-8" aria-live="polite">
+            <p className="text-sm font-semibold text-[var(--muted)]">New annual salary · {out.pct.toFixed(2)}% raise</p>
             <p className="mt-2 text-5xl font-bold tracking-tight">{formatUSD(out.next)}</p>
-            <div className="mt-5 grid grid-cols-2 gap-4 border-t border-white/15 pt-5 text-sm md:grid-cols-4">
-              <div><p className="text-xs text-white/50">Gross increase / year</p><p className="mt-1 font-bold">{formatUSD(out.increase)}</p></div>
-              <div><p className="text-xs text-white/50">Gross increase / paycheck</p><p className="mt-1 font-bold">{formatUSD(out.increase / out.nextNet.periodsPerYear)}</p></div>
-              <div><p className="text-xs text-white/50">Take-home / paycheck, before</p><p className="mt-1 font-bold">{formatUSD(out.curNet.netPerPeriod)}</p></div>
-              <div><p className="text-xs text-white/50">Take-home / paycheck, after</p><p className="mt-1 font-bold">{formatUSD(out.nextNet.netPerPeriod)}</p></div>
+            <div className="mt-5 grid grid-cols-2 gap-4 border-t border-[var(--line)] pt-5 text-sm md:grid-cols-4">
+              <div><p className="text-xs text-[var(--muted)]">Gross increase / year</p><p className="mt-1 font-bold">{formatUSD(out.increase)}</p></div>
+              <div><p className="text-xs text-[var(--muted)]">Gross increase / paycheck</p><p className="mt-1 font-bold">{formatUSD(out.increase / out.nextNet.periodsPerYear)}</p></div>
+              <div><p className="text-xs text-[var(--muted)]">Take-home / paycheck, before</p><p className="mt-1 font-bold">{formatUSD(out.curNet.netPerPeriod)}</p></div>
+              <div><p className="text-xs text-[var(--muted)]">Take-home / paycheck, after</p><p className="mt-1 font-bold">{formatUSD(out.nextNet.netPerPeriod)}</p></div>
             </div>
-            <p className="mt-4 text-xs leading-5 text-white/50">
+            <p className="mt-4 text-xs leading-5 text-[var(--muted)]">
               Estimated take-home increase: {formatUSD(out.nextNet.netPerPeriod - out.curNet.netPerPeriod)} per paycheck, {formatUSD(out.nextNet.netAnnual - out.curNet.netAnnual)} a year. The take-home increase is smaller than the gross increase because the extra pay is taxed — a raise that crosses into a higher bracket is taxed at the higher rate only on the part above the threshold.
             </p>
           </section>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { COUNTRIES, type CountryCode } from "@/lib/geo";
 
 export type DirectoryEntry = {
   name: string;
@@ -65,7 +66,53 @@ export const DIRECTORY_GROUPS: DirectoryGroup[] = [
   },
 ];
 
-export const DIRECTORY_TOTAL = DIRECTORY_GROUPS.reduce((n, g) => n + g.entries.length, 0);
+/** Main calculator page for each country. */
+const COUNTRY_HREFS: Record<CountryCode, string> = {
+  US: "/calculators/paycheck",
+  CA: "/calculators/canada-paycheck",
+  GB: "/calculators/uk-take-home-pay",
+  IE: "/calculators/ireland-take-home-pay",
+  AU: "/calculators/australia-take-home-pay",
+  SG: "/calculators/singapore-take-home-pay",
+  DE: "/calculators/germany-take-home-pay",
+  FR: "/calculators/france-take-home-pay",
+  NL: "/calculators/netherlands-take-home-pay",
+  IT: "/calculators/italy-take-home-pay",
+  ES: "/calculators/spain-take-home-pay",
+  IN: "/calculators/india-take-home-pay",
+  JP: "/calculators/japan-take-home-pay",
+  BR: "/calculators/brazil-take-home-pay",
+  MX: "/calculators/mexico-take-home-pay",
+};
+
+function getCountryEntry(countryCode: CountryCode): DirectoryEntry {
+  const href = COUNTRY_HREFS[countryCode];
+  for (const group of DIRECTORY_GROUPS) {
+    const entry = group.entries.find((e) => e.href === href);
+    if (entry) return entry;
+  }
+  throw new Error(`No directory entry for country ${countryCode}`);
+}
+
+/**
+ * What a visitor from `countryCode` is shown. The US sees the six US
+ * tools; every other country sees only its own take-home calculator.
+ * Other countries' calculators are never listed.
+ */
+export function getScopedGroups(countryCode: CountryCode): DirectoryGroup[] {
+  if (countryCode === "US") {
+    return [DIRECTORY_GROUPS[0]];
+  }
+  const entry = getCountryEntry(countryCode);
+  return [
+    {
+      id: "country",
+      title: `Take-home pay — ${COUNTRIES[countryCode].name}`,
+      blurb: entry.desc,
+      entries: [entry],
+    },
+  ];
+}
 
 function CalculatorCard({ entry }: { entry: DirectoryEntry }) {
   return (
@@ -92,10 +139,10 @@ function CalculatorCard({ entry }: { entry: DirectoryEntry }) {
   );
 }
 
-export function CalculatorDirectory() {
+export function CalculatorDirectory({ countryCode }: { countryCode: CountryCode }) {
   return (
     <div>
-      {DIRECTORY_GROUPS.map((group) => (
+      {getScopedGroups(countryCode).map((group) => (
         <section key={group.id} id={group.id} aria-labelledby={`${group.id}-heading`} className="mt-12 first:mt-10">
           <div className="flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
             <div>

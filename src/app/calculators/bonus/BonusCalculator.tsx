@@ -75,10 +75,10 @@ export default function BonusCalculator() {
 
       {out ? (
         <>
-          <section className="mt-8 rounded-3xl bg-[var(--ink)] p-6 text-white md:p-8" aria-live="polite">
-            <p className="text-sm font-semibold text-white/60">What you actually owe on the bonus (annual liability)</p>
+          <section className="mt-8 rounded-3xl border border-[var(--line)] bg-white p-6 shadow-[0_18px_45px_rgba(23,35,31,.06)] md:p-8" aria-live="polite">
+            <p className="text-sm font-semibold text-[var(--muted)]">What you actually owe on the bonus (annual liability)</p>
             <p className="mt-2 text-5xl font-bold tracking-tight">{formatUSD(out.annualLiabilityOnBonus)}</p>
-            <p className="mt-3 text-sm leading-6 text-white/60">
+            <p className="mt-3 text-sm leading-6 text-[var(--muted)]">
               Withholding is only a prepayment. If more was withheld than you owe, the difference comes back when you file; if less, you owe the difference.
               Flat method withholds {formatUSD(out.flatFederal)} ({formatUSD(out.flatFederal - out.annualLiabilityOnBonus)} {out.flatFederal >= out.annualLiabilityOnBonus ? "more than you owe" : "less than you owe"}).
             </p>

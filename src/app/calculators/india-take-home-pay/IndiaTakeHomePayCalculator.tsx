@@ -26,7 +26,7 @@ const num = (raw: string, fallback = 0): number => {
   return Number.isFinite(n) && n >= 0 ? n : fallback;
 };
 
-export default function IndiaTakeHomePayCalculator() {
+export default function IndiaTakeHomePayCalculator({ embedded = false }: { embedded?: boolean } = {}) {
   const [salary, setSalary] = useState("1500000");
   const [salaryBasis, setSalaryBasis] = useState<"annual" | "monthly">("annual");
   const [regime, setRegime] = useState<InRegime>("new");
@@ -110,14 +110,19 @@ export default function IndiaTakeHomePayCalculator() {
 
   return (
     <CalculatorShell
-      title="India take-home pay calculator"
-      intro="Enter your gross salary (CTC salary, not the offer CTC) to see an estimated in-hand salary for FY 2025–26 (AY 2026–27): income tax under BOTH regimes side by side — the new regime (s.115BAC, default) with the ₹60,000 §87A rebate and marginal relief, and the old regime with the HRA exemption (Rule 2A), §80C and other Chapter VI-A deductions — plus surcharge with marginal relief, 4% cess, EPF 12% with the ₹25,000/month ceiling and the capped/full toggle, ESI 0.75% and professional tax for five verified states. The monthly tax figure is the annual liability ÷ 12 — an estimate of the TDS your employer deducts (s.192), not a statutory monthly table."
-      breadcrumb="India · Take-home pay · FY 2025–26"
-      related={[
-        { href: "/calculators/singapore-take-home-pay", name: "Singapore take-home pay calculator" },
-        { href: "/calculators/australia-take-home-pay", name: "Australia take-home pay calculator" },
-        { href: "/calculators/uk-take-home-pay", name: "UK take-home pay calculator" },
-      ]}
+      embedded={embedded}
+      title={embedded ? undefined : "India take-home pay calculator"}
+      intro={
+        embedded
+          ? undefined
+          : "Enter your gross salary (CTC salary, not the offer CTC) to see an estimated in-hand salary for FY 2025–26 (AY 2026–27): income tax under BOTH regimes side by side — the new regime (s.115BAC, default) with the ₹60,000 §87A rebate and marginal relief, and the old regime with the HRA exemption (Rule 2A), §80C and other Chapter VI-A deductions — plus surcharge with marginal relief, 4% cess, EPF 12% with the ₹25,000/month ceiling and the capped/full toggle, ESI 0.75% and professional tax for five verified states. The monthly tax figure is the annual liability ÷ 12 — an estimate of the TDS your employer deducts (s.192), not a statutory monthly table."
+      }
+      breadcrumb={embedded ? undefined : "India · Take-home pay · FY 2025–26"}
+      related={
+        embedded
+          ? undefined
+          : [{ href: "/calculators", name: "All calculators" }]
+      }
     >
       <section className="mt-8 rounded-3xl border border-[var(--line)] bg-white p-6 md:p-8" aria-label="Take-home pay inputs">
         <div className="grid gap-5 sm:grid-cols-2">
@@ -229,16 +234,16 @@ export default function IndiaTakeHomePayCalculator() {
 
       {result ? (
         <>
-          <section className="mt-8 rounded-3xl bg-[var(--ink)] p-6 text-white md:p-8" aria-live="polite">
-            <p className="text-sm font-semibold text-white/60">Estimated in-hand salary · per {FREQUENCY_LABELS[freq].toLowerCase()} · {regime === "new" ? "new regime" : "old regime"} · FY 2025–26</p>
+          <section className="mt-8 rounded-3xl border border-[var(--line)] bg-white p-6 shadow-[0_18px_45px_rgba(23,35,31,.06)] md:p-8" aria-live="polite">
+            <p className="text-sm font-semibold text-[var(--muted)]">Estimated in-hand salary · per {FREQUENCY_LABELS[freq].toLowerCase()} · {regime === "new" ? "new regime" : "old regime"} · FY 2025–26</p>
             <p className="mt-2 text-5xl font-bold tracking-tight">{formatINR(result.netPerPeriod)}</p>
-            <div className="mt-5 grid grid-cols-2 gap-4 border-t border-white/15 pt-5 text-sm md:grid-cols-4">
-              <div><p className="text-xs text-white/50">Gross per {FREQUENCY_LABELS[freq].toLowerCase()}</p><p className="mt-1 font-bold">{formatINR(result.grossPerPeriod)}</p></div>
-              <div><p className="text-xs text-white/50">In-hand, annual</p><p className="mt-1 font-bold">{formatINR(result.netAnnual)}</p></div>
-              <div><p className="text-xs text-white/50">Income tax, annual ({regime === "new" ? "new" : "old"})</p><p className="mt-1 font-bold">{formatINR(result.annualFederalLiability)}</p></div>
-              <div><p className="text-xs text-white/50">Marginal rate</p><p className="mt-1 font-bold">{formatPct(result.marginalRate)}</p></div>
+            <div className="mt-5 grid grid-cols-2 gap-4 border-t border-[var(--line)] pt-5 text-sm md:grid-cols-4">
+              <div><p className="text-xs text-[var(--muted)]">Gross per {FREQUENCY_LABELS[freq].toLowerCase()}</p><p className="mt-1 font-bold">{formatINR(result.grossPerPeriod)}</p></div>
+              <div><p className="text-xs text-[var(--muted)]">In-hand, annual</p><p className="mt-1 font-bold">{formatINR(result.netAnnual)}</p></div>
+              <div><p className="text-xs text-[var(--muted)]">Income tax, annual ({regime === "new" ? "new" : "old"})</p><p className="mt-1 font-bold">{formatINR(result.annualFederalLiability)}</p></div>
+              <div><p className="text-xs text-[var(--muted)]">Marginal rate</p><p className="mt-1 font-bold">{formatPct(result.marginalRate)}</p></div>
             </div>
-            <p className="mt-4 text-xs leading-5 text-white/50">
+            <p className="mt-4 text-xs leading-5 text-[var(--muted)]">
               {regime === "new" ? "New regime" : "Old regime"} tax {formatINR(result.annualFederalLiability)}/yr · {(result.inRegime === "new" ? result.inOldTaxAnnual : result.inNewTaxAnnual) !== undefined ? `${regime === "new" ? "Old regime" : "New regime"} would be ${formatINR(regime === "new" ? (result.inOldTaxAnnual ?? 0) : (result.inNewTaxAnnual ?? 0))}/yr — the ${result.inBetterRegime} regime leaves more in hand` : ""} · EPF {formatINR(result.inEpfAnnual ?? 0)}/yr · ESI {formatINR(result.inEsiAnnual ?? 0)}/yr · Professional tax {formatINR(result.inPtAnnual ?? 0)}/yr
               {(result.inSurchargeAnnual ?? 0) > 0 ? ` · Surcharge ${formatINR(result.inSurchargeAnnual ?? 0)}` : ""}
               {(result.inMarginalRelief87AAnnual ?? 0) > 0 ? ` · §87A marginal relief ${formatINR(result.inMarginalRelief87AAnnual ?? 0)}` : ""}
@@ -247,20 +252,31 @@ export default function IndiaTakeHomePayCalculator() {
 
           <Breakdown lines={result.lines} netAnnual={result.netAnnual} netPerPeriod={result.netPerPeriod} periodLabel={FREQUENCY_LABELS[freq].toLowerCase()} format={formatINR} />
 
-          <h2 className="mt-10 text-lg font-bold">Same salary, every pay frequency</h2>
-          <p className="mt-1 text-sm text-[var(--muted)]">Monthly figures are the annual net ÷ 12 — an average. Indian salary is monthly as standard; the weekly and fortnightly figures are the annual figures divided by the periods. The monthly tax figure is the annual liability ÷ 12 — an estimate of the TDS your employer deducts (s.192), not a statutory monthly table; the final liability is settled when you file your return.</p>
-          <FrequencyTable rows={freqRows} format={formatINR} />
+          {embedded ? (
+            <p className="mt-5 text-sm leading-6 text-[var(--muted)]">
+              Dataset {result.datasetVersion} · Verified {result.verifiedAt}.{" "}
+              <a href="/calculators/india-take-home-pay" className="font-semibold text-[var(--ink)] underline underline-offset-2">
+                Open the full calculator
+              </a>
+            </p>
+          ) : (
+            <>
+              <h2 className="mt-10 text-lg font-bold">Same salary, every pay frequency</h2>
+              <p className="mt-1 text-sm text-[var(--muted)]">Monthly figures are the annual net ÷ 12 — an average. Indian salary is monthly as standard; the weekly and fortnightly figures are the annual figures divided by the periods. The monthly tax figure is the annual liability ÷ 12 — an estimate of the TDS your employer deducts (s.192), not a statutory monthly table; the final liability is settled when you file your return.</p>
+              <FrequencyTable rows={freqRows} format={formatINR} />
 
-          <AssumptionsPanel
-            datasetVersion={result.datasetVersion}
-            verifiedAt={result.verifiedAt}
-            taxYear={result.taxYear}
-            sources={result.sources}
-            assumptions={result.assumptions}
-            exclusions={result.exclusions}
-            warnings={result.warnings}
-            footerNote="This is an estimate based on the rules above, not tax advice and not a guarantee of your actual pay. Your employer's payroll system, CTC structure, pension plan and benefits can change the result. For an authoritative check, compare against your payslip (Form 16) or the Income Tax Department's guidance."
-          />
+              <AssumptionsPanel
+                datasetVersion={result.datasetVersion}
+                verifiedAt={result.verifiedAt}
+                taxYear={result.taxYear}
+                sources={result.sources}
+                assumptions={result.assumptions}
+                exclusions={result.exclusions}
+                warnings={result.warnings}
+                footerNote="This is an estimate based on the rules above, not tax advice and not a guarantee of your actual pay. Your employer's payroll system, CTC structure, pension plan and benefits can change the result. For an authoritative check, compare against your payslip (Form 16) or the Income Tax Department's guidance."
+              />
+            </>
+          )}
         </>
       ) : (
         <p role="alert" className="mt-6 text-sm leading-6 text-red-700">
@@ -268,13 +284,15 @@ export default function IndiaTakeHomePayCalculator() {
         </p>
       )}
 
-      <section className="mt-10 text-sm leading-7 text-[var(--muted)]">
-        <h2 className="text-lg font-bold text-[var(--ink)]">How it works</h2>
-        <p className="mt-2">Indian in-hand salary is built in six steps. First, the gross salary you enter — the salary on your payslip, not the CTC: CTC also includes the employer&apos;s EPF, gratuity and other employer costs that never reach your payslip — plus any overtime pay (Factories Act 2× by default). Second, income tax under BOTH regimes, side by side. The new regime (s.115BAC, the default): taxable income is gross minus the ₹75,000 standard deduction; slabs nil to ₹4 lakh, 5% to ₹8 lakh, 10% to ₹12 lakh, 15% to ₹16 lakh, 20% to ₹20 lakh, 25% to ₹24 lakh, 30% above; a resident whose taxable income is ₹12 lakh or less gets the §87A rebate of up to ₹60,000, so the tax is nil — and just above ₹12 lakh, marginal relief caps the tax at the excess over ₹12 lakh (so ₹12.5 lakh of taxable income pays ₹50,000 of tax, not ₹67,500). The old regime (opt-in): taxable income is gross minus the ₹50,000 standard deduction, minus the HRA exemption, minus §80C (capped at ₹1,50,000) and other Chapter VI-A deductions; slabs nil to ₹2.5 lakh, 5% to ₹5 lakh, 20% to ₹10 lakh, 30% above (nil to ₹3 lakh for 60–79, nil to ₹5 lakh for 80+); the §87A rebate is up to ₹12,500 at taxable income up to ₹5 lakh, with no marginal relief.</p>
-        <p className="mt-3">Third, surcharge and cess. Surcharge is a percentage of the tax (not of the income) once total income crosses ₹50 lakh: 10% to ₹1 crore, 15% to ₹2 crore, 25% to ₹5 crore, and 25% above ₹5 crore in the new regime (capped) but 37% in the old regime — with marginal relief at each threshold, so the tax plus surcharge cannot exceed the tax at the threshold plus the excess income (at ₹51 lakh of taxable income the surcharge is cut from ₹1,11,000 to ₹70,000). Then the Health &amp; Education Cess: 4% of (tax + surcharge). Fourth, EPF: you pay 12% of your PF wages (basic + DA) — capped at the ₹25,000/month wage ceiling from 17 Sep 2026 (Notification S.O. 5109(E)), or on your full basic + DA if your employer contributes that way; the toggle matters, because the two give ₹3,000/month and ₹6,000/month on a ₹50,000 basic. Your employer pays another 12% (8.33% to EPS, capped at the ceiling, + 3.67% to EPF) on top of your pay — never deducted from it.</p>
-        <p className="mt-3">Fifth, ESI: 0.75% of your gross wages — but only when you are covered, which means a monthly gross of ₹21,000 or less (₹25,000 for persons with disability). The ceiling is a coverage test, not a cap on the base: a covered employee contributes on full gross wages, and above the ceiling the contribution is ₹0. Your employer pays 3.25% on top. Sixth, professional tax: a state levy, capped at ₹2,500 a year per person, with different slabs in every state — Maharashtra charges men nothing to ₹7,500/month, ₹175 to ₹10,000 and ₹200/month (₹300 in February) above, while women pay nothing to ₹25,000/month; Karnataka charges nothing below ₹25,000/month and ₹200/month (₹300 in February) from ₹25,000; West Bengal has five bands from ₹110 to ₹200 a month; Telangana charges ₹150 to ₹20,000 and ₹200 above; Delhi charges nothing. A flat ₹200/month is wrong for many states — which is why the calculator asks for your state.</p>
-        <p className="mt-3">Three Indian traps this calculator handles explicitly. The EPF ceiling: it rose from ₹15,000 to ₹25,000 a month on 17 Sep 2026, and many calculators still use the old ceiling — or assume full-basic contributions without saying so. The §87A marginal relief: just above ₹12 lakh of taxable income, the tax is capped at the excess over ₹12 lakh — without it, a ₹12.5 lakh income would be taxed ₹67,500 instead of ₹50,000. And the regime comparison: the new regime wins for most salaried people without large deductions, but the old regime can win when the HRA exemption, §80C, §80D, home-loan interest and NPS add up — the calculator always shows both figures, so you can see the crossover instead of guessing. TDS is your employer&apos;s monthly estimate of the annual tax (s.192) — the monthly figure here is the annual liability ÷ 12, and the final liability is settled when you file your return.</p>
-      </section>
+      {!embedded && (
+        <section className="mt-10 text-sm leading-7 text-[var(--muted)]">
+          <h2 className="text-lg font-bold text-[var(--ink)]">How it works</h2>
+          <p className="mt-2">Indian in-hand salary is built in six steps. First, the gross salary you enter — the salary on your payslip, not the CTC: CTC also includes the employer&apos;s EPF, gratuity and other employer costs that never reach your payslip — plus any overtime pay (Factories Act 2× by default). Second, income tax under BOTH regimes, side by side. The new regime (s.115BAC, the default): taxable income is gross minus the ₹75,000 standard deduction; slabs nil to ₹4 lakh, 5% to ₹8 lakh, 10% to ₹12 lakh, 15% to ₹16 lakh, 20% to ₹20 lakh, 25% to ₹24 lakh, 30% above; a resident whose taxable income is ₹12 lakh or less gets the §87A rebate of up to ₹60,000, so the tax is nil — and just above ₹12 lakh, marginal relief caps the tax at the excess over ₹12 lakh (so ₹12.5 lakh of taxable income pays ₹50,000 of tax, not ₹67,500). The old regime (opt-in): taxable income is gross minus the ₹50,000 standard deduction, minus the HRA exemption, minus §80C (capped at ₹1,50,000) and other Chapter VI-A deductions; slabs nil to ₹2.5 lakh, 5% to ₹5 lakh, 20% to ₹10 lakh, 30% above (nil to ₹3 lakh for 60–79, nil to ₹5 lakh for 80+); the §87A rebate is up to ₹12,500 at taxable income up to ₹5 lakh, with no marginal relief.</p>
+          <p className="mt-3">Third, surcharge and cess. Surcharge is a percentage of the tax (not of the income) once total income crosses ₹50 lakh: 10% to ₹1 crore, 15% to ₹2 crore, 25% to ₹5 crore, and 25% above ₹5 crore in the new regime (capped) but 37% in the old regime — with marginal relief at each threshold, so the tax plus surcharge cannot exceed the tax at the threshold plus the excess income (at ₹51 lakh of taxable income the surcharge is cut from ₹1,11,000 to ₹70,000). Then the Health &amp; Education Cess: 4% of (tax + surcharge). Fourth, EPF: you pay 12% of your PF wages (basic + DA) — capped at the ₹25,000/month wage ceiling from 17 Sep 2026 (Notification S.O. 5109(E)), or on your full basic + DA if your employer contributes that way; the toggle matters, because the two give ₹3,000/month and ₹6,000/month on a ₹50,000 basic. Your employer pays another 12% (8.33% to EPS, capped at the ceiling, + 3.67% to EPF) on top of your pay — never deducted from it.</p>
+          <p className="mt-3">Fifth, ESI: 0.75% of your gross wages — but only when you are covered, which means a monthly gross of ₹21,000 or less (₹25,000 for persons with disability). The ceiling is a coverage test, not a cap on the base: a covered employee contributes on full gross wages, and above the ceiling the contribution is ₹0. Your employer pays 3.25% on top. Sixth, professional tax: a state levy, capped at ₹2,500 a year per person, with different slabs in every state — Maharashtra charges men nothing to ₹7,500/month, ₹175 to ₹10,000 and ₹200/month (₹300 in February) above, while women pay nothing to ₹25,000/month; Karnataka charges nothing below ₹25,000/month and ₹200/month (₹300 in February) from ₹25,000; West Bengal has five bands from ₹110 to ₹200 a month; Telangana charges ₹150 to ₹20,000 and ₹200 above; Delhi charges nothing. A flat ₹200/month is wrong for many states — which is why the calculator asks for your state.</p>
+          <p className="mt-3">Three Indian traps this calculator handles explicitly. The EPF ceiling: it rose from ₹15,000 to ₹25,000 a month on 17 Sep 2026, and many calculators still use the old ceiling — or assume full-basic contributions without saying so. The §87A marginal relief: just above ₹12 lakh of taxable income, the tax is capped at the excess over ₹12 lakh — without it, a ₹12.5 lakh income would be taxed ₹67,500 instead of ₹50,000. And the regime comparison: the new regime wins for most salaried people without large deductions, but the old regime can win when the HRA exemption, §80C, §80D, home-loan interest and NPS add up — the calculator always shows both figures, so you can see the crossover instead of guessing. TDS is your employer&apos;s monthly estimate of the annual tax (s.192) — the monthly figure here is the annual liability ÷ 12, and the final liability is settled when you file your return.</p>
+        </section>
+      )}
     </CalculatorShell>
   );
 }

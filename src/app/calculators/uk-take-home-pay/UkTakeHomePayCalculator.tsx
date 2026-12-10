@@ -15,7 +15,7 @@ const num = (raw: string, fallback = 0): number => {
   return Number.isFinite(n) && n >= 0 ? n : fallback;
 };
 
-export default function UkTakeHomePayCalculator() {
+export default function UkTakeHomePayCalculator({ embedded = false }: { embedded?: boolean } = {}) {
   const [salary, setSalary] = useState("45000");
   const [freq, setFreq] = useState<Frequency>("monthly");
   const [nation, setNation] = useState<GbNation>("england");
@@ -76,14 +76,19 @@ export default function UkTakeHomePayCalculator() {
 
   return (
     <CalculatorShell
-      title="UK take-home pay calculator"
-      intro="Enter your salary and tax code to see an estimated take-home pay for 2026/27 — Income Tax (PAYE) for England, Wales, Northern Ireland or Scotland, Class 1 National Insurance, student loan repayment and workplace pension, line by line."
-      breadcrumb="United Kingdom · Take-home pay · 2026/27"
-      related={[
-        { href: "/calculators/paycheck", name: "US paycheck calculator" },
-        { href: "/calculators/canada-paycheck", name: "Canada paycheck calculator" },
-        { href: "/calculators/overtime", name: "Overtime calculator" },
-      ]}
+      embedded={embedded}
+      title={embedded ? undefined : "UK take-home pay calculator"}
+      intro={
+        embedded
+          ? undefined
+          : "Enter your salary and tax code to see an estimated take-home pay for 2026/27 — Income Tax (PAYE) for England, Wales, Northern Ireland or Scotland, Class 1 National Insurance, student loan repayment and workplace pension, line by line."
+      }
+      breadcrumb={embedded ? undefined : "United Kingdom · Take-home pay · 2026/27"}
+      related={
+        embedded
+          ? undefined
+          : [{ href: "/calculators", name: "All calculators" }]
+      }
     >
       <section className="mt-8 rounded-3xl border border-[var(--line)] bg-white p-6 md:p-8" aria-label="Take-home pay inputs">
         <div className="grid gap-5 sm:grid-cols-2">
@@ -143,16 +148,16 @@ export default function UkTakeHomePayCalculator() {
 
       {result ? (
         <>
-          <section className="mt-8 rounded-3xl bg-[var(--ink)] p-6 text-white md:p-8" aria-live="polite">
-            <p className="text-sm font-semibold text-white/60">Estimated take-home pay · per {FREQUENCY_LABELS[freq].toLowerCase()}</p>
+          <section className="mt-8 rounded-3xl border border-[var(--line)] bg-white p-6 shadow-[0_18px_45px_rgba(23,35,31,.06)] md:p-8" aria-live="polite">
+            <p className="text-sm font-semibold text-[var(--muted)]">Estimated take-home pay · per {FREQUENCY_LABELS[freq].toLowerCase()}</p>
             <p className="mt-2 text-5xl font-bold tracking-tight">{formatGBP(result.netPerPeriod)}</p>
-            <div className="mt-5 grid grid-cols-2 gap-4 border-t border-white/15 pt-5 text-sm md:grid-cols-4">
-              <div><p className="text-xs text-white/50">Gross per payday</p><p className="mt-1 font-bold">{formatGBP(result.grossPerPeriod)}</p></div>
-              <div><p className="text-xs text-white/50">Take-home, annual</p><p className="mt-1 font-bold">{formatGBP(result.netAnnual)}</p></div>
-              <div><p className="text-xs text-white/50">Marginal rate</p><p className="mt-1 font-bold">{formatPct(result.marginalRate)}</p></div>
-              <div><p className="text-xs text-white/50">Effective tax + NI rate</p><p className="mt-1 font-bold">{formatPct(result.effectiveRate)}</p></div>
+            <div className="mt-5 grid grid-cols-2 gap-4 border-t border-[var(--line)] pt-5 text-sm md:grid-cols-4">
+              <div><p className="text-xs text-[var(--muted)]">Gross per payday</p><p className="mt-1 font-bold">{formatGBP(result.grossPerPeriod)}</p></div>
+              <div><p className="text-xs text-[var(--muted)]">Take-home, annual</p><p className="mt-1 font-bold">{formatGBP(result.netAnnual)}</p></div>
+              <div><p className="text-xs text-[var(--muted)]">Marginal rate</p><p className="mt-1 font-bold">{formatPct(result.marginalRate)}</p></div>
+              <div><p className="text-xs text-[var(--muted)]">Effective tax + NI rate</p><p className="mt-1 font-bold">{formatPct(result.effectiveRate)}</p></div>
             </div>
-            <p className="mt-4 text-xs leading-5 text-white/50">
+            <p className="mt-4 text-xs leading-5 text-[var(--muted)]">
               Tax year 2026/27 (6 April 2026 – 5 April 2027) · Income Tax (est.): {formatGBP(result.annualFederalLiability)} a year
               {nation === "scotland" ? " · Scottish bands apply — the same salary in England would pay less tax." : ""}
             </p>
@@ -160,29 +165,42 @@ export default function UkTakeHomePayCalculator() {
 
           <Breakdown lines={result.lines} netAnnual={result.netAnnual} netPerPeriod={result.netPerPeriod} periodLabel={FREQUENCY_LABELS[freq].toLowerCase()} format={formatGBP} />
 
-          <h2 className="mt-10 text-lg font-bold">Same salary, every pay frequency</h2>
-          <p className="mt-1 text-sm text-[var(--muted)]">National Insurance is worked out per payday, so the annual total can differ by a few pounds between frequencies — that is how HMRC works it out, not an error.</p>
-          <FrequencyTable rows={freqRows} format={formatGBP} />
+          {embedded ? (
+            <p className="mt-5 text-sm leading-6 text-[var(--muted)]">
+              Dataset {result.datasetVersion} · Verified {result.verifiedAt}.{" "}
+              <a href="/calculators/uk-take-home-pay" className="font-semibold text-[var(--ink)] underline underline-offset-2">
+                Open the full calculator
+              </a>
+            </p>
+          ) : (
+            <>
+              <h2 className="mt-10 text-lg font-bold">Same salary, every pay frequency</h2>
+              <p className="mt-1 text-sm text-[var(--muted)]">National Insurance is worked out per payday, so the annual total can differ by a few pounds between frequencies — that is how HMRC works it out, not an error.</p>
+              <FrequencyTable rows={freqRows} format={formatGBP} />
 
-          <AssumptionsPanel
-            datasetVersion={result.datasetVersion}
-            verifiedAt={result.verifiedAt}
-            taxYear={result.taxYear}
-            sources={result.sources}
-            assumptions={result.assumptions}
-            exclusions={result.exclusions}
-            warnings={result.warnings}
-            footerNote="This is an estimate based on the rules above, not tax advice and not a guarantee of your actual pay. Your employer's payroll system, benefits, tax code and pension arrangement can change the result. For an authoritative check, compare against your payslip or use HMRC's PAYE tools on GOV.UK."
-          />
+              <AssumptionsPanel
+                datasetVersion={result.datasetVersion}
+                verifiedAt={result.verifiedAt}
+                taxYear={result.taxYear}
+                sources={result.sources}
+                assumptions={result.assumptions}
+                exclusions={result.exclusions}
+                warnings={result.warnings}
+                footerNote="This is an estimate based on the rules above, not tax advice and not a guarantee of your actual pay. Your employer's payroll system, benefits, tax code and pension arrangement can change the result. For an authoritative check, compare against your payslip or use HMRC's PAYE tools on GOV.UK."
+              />
+            </>
+          )}
         </>
       ) : (
         <p role="alert" className="mt-6 text-sm text-red-700">Enter a valid salary above £0 and a standard tax code (for example 1257L or S1257L) to see your estimated take-home pay.</p>
       )}
 
-      <section className="mt-10 text-sm leading-7 text-[var(--muted)]">
-        <h2 className="text-lg font-bold text-[var(--ink)]">How it works</h2>
-        <p className="mt-2">Income Tax is cumulative across the tax year: your Personal Allowance (£12,570 on code 1257L, tapered by £1 for every £2 of income over £100,000, down to £0 at £125,140) is taken off your salary, and the rest is taxed through the bands — 20% / 40% / 45% in England, Wales and Northern Ireland, or 19% / 20% / 21% / 42% / 45% / 48% in Scotland. National Insurance is different: it is worked out on each payday on its own (Class 1, Category A — 8% above the Primary Threshold up to the Upper Earnings Limit, 2% above), so a bonus payday pays more NI that month. That is why the annual NI figure can differ by a few pounds from 8% of your annual pay above £12,570 — for example, £45,000 paid monthly gives £2,593.92 of NI, not £2,594.40. Student loan repayment is 9% of pay above your plan threshold (6% above £21,000 for a Postgraduate Loan) and does not reduce your tax or NI. Overtime in the UK has no statutory premium — the rate is whatever your contract says, so it is not assumed here; overtime pay is taxed as ordinary pay.</p>
-      </section>
+      {!embedded && (
+        <section className="mt-10 text-sm leading-7 text-[var(--muted)]">
+          <h2 className="text-lg font-bold text-[var(--ink)]">How it works</h2>
+          <p className="mt-2">Income Tax is cumulative across the tax year: your Personal Allowance (£12,570 on code 1257L, tapered by £1 for every £2 of income over £100,000, down to £0 at £125,140) is taken off your salary, and the rest is taxed through the bands — 20% / 40% / 45% in England, Wales and Northern Ireland, or 19% / 20% / 21% / 42% / 45% / 48% in Scotland. National Insurance is different: it is worked out on each payday on its own (Class 1, Category A — 8% above the Primary Threshold up to the Upper Earnings Limit, 2% above), so a bonus payday pays more NI that month. That is why the annual NI figure can differ by a few pounds from 8% of your annual pay above £12,570 — for example, £45,000 paid monthly gives £2,593.92 of NI, not £2,594.40. Student loan repayment is 9% of pay above your plan threshold (6% above £21,000 for a Postgraduate Loan) and does not reduce your tax or NI. Overtime in the UK has no statutory premium — the rate is whatever your contract says, so it is not assumed here; overtime pay is taxed as ordinary pay.</p>
+        </section>
+      )}
     </CalculatorShell>
   );
 }

@@ -77,17 +77,17 @@ export default function HourlyPayCalculator() {
 
       {out ? (
         <>
-          <section className="mt-8 rounded-3xl bg-[var(--ink)] p-6 text-white md:p-8" aria-live="polite">
-            <p className="text-sm font-semibold text-white/60">Gross pay · per week</p>
+          <section className="mt-8 rounded-3xl border border-[var(--line)] bg-white p-6 shadow-[0_18px_45px_rgba(23,35,31,.06)] md:p-8" aria-live="polite">
+            <p className="text-sm font-semibold text-[var(--muted)]">Gross pay · per week</p>
             <p className="mt-2 text-5xl font-bold tracking-tight">{formatUSD(out.weekly)}</p>
-            <div className="mt-5 grid grid-cols-2 gap-4 border-t border-white/15 pt-5 text-sm md:grid-cols-4">
-              <div><p className="text-xs text-white/50">Regular ({out.regularHours}h)</p><p className="mt-1 font-bold">{formatUSD(out.ot.regularPay)}</p></div>
-              <div><p className="text-xs text-white/50">Overtime ({out.otHours}h at 1.5×)</p><p className="mt-1 font-bold">{formatUSD(out.ot.overtimePay)}</p></div>
-              <div><p className="text-xs text-white/50">Tips / second rate</p><p className="mt-1 font-bold">{formatUSD(out.tipsWeekly + out.second)}</p></div>
-              <div><p className="text-xs text-white/50">Annual gross</p><p className="mt-1 font-bold">{formatUSD(out.annual)}</p></div>
+            <div className="mt-5 grid grid-cols-2 gap-4 border-t border-[var(--line)] pt-5 text-sm md:grid-cols-4">
+              <div><p className="text-xs text-[var(--muted)]">Regular ({out.regularHours}h)</p><p className="mt-1 font-bold">{formatUSD(out.ot.regularPay)}</p></div>
+              <div><p className="text-xs text-[var(--muted)]">Overtime ({out.otHours}h at 1.5×)</p><p className="mt-1 font-bold">{formatUSD(out.ot.overtimePay)}</p></div>
+              <div><p className="text-xs text-[var(--muted)]">Tips / second rate</p><p className="mt-1 font-bold">{formatUSD(out.tipsWeekly + out.second)}</p></div>
+              <div><p className="text-xs text-[var(--muted)]">Annual gross</p><p className="mt-1 font-bold">{formatUSD(out.annual)}</p></div>
             </div>
             {out.otHours > 0 && (
-              <p className="mt-4 text-xs leading-5 text-white/50">
+              <p className="mt-4 text-xs leading-5 text-[var(--muted)]">
                 Qualified overtime premium (the “half” that counts for the 2025–2028 overtime deduction): {formatUSD(out.ot.qualifiedPremiumWeekly)} a week, {formatUSD(out.ot.qualifiedPremiumWeekly * out.weeks)} a year. It is a deduction claimed at filing — see the overtime calculator.
               </p>
             )}

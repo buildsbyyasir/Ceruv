@@ -14,7 +14,7 @@ const num = (raw: string, fallback = 0): number => {
   return Number.isFinite(n) && n >= 0 ? n : fallback;
 };
 
-export default function CanadaPaycheckCalculator() {
+export default function CanadaPaycheckCalculator({ embedded = false }: { embedded?: boolean } = {}) {
   const [salary, setSalary] = useState("60000");
   const [freq, setFreq] = useState<Frequency>("biweekly");
   const [province, setProvince] = useState("ON");
@@ -69,14 +69,19 @@ export default function CanadaPaycheckCalculator() {
 
   return (
     <CalculatorShell
-      title="Canada paycheck calculator"
-      intro="Enter your salary and TD1 details to see an estimated take-home paycheque for 2026 — federal tax (CRA T4127), Ontario tax where applicable, CPP and CPP2, and EI, line by line."
-      breadcrumb="Canada · Take-home pay"
-      related={[
-        { href: "/calculators/paycheck", name: "US paycheck calculator" },
-        { href: "/calculators/hourly-pay", name: "Hourly pay calculator" },
-        { href: "/calculators/overtime", name: "Overtime calculator" },
-      ]}
+      embedded={embedded}
+      title={embedded ? undefined : "Canada paycheck calculator"}
+      intro={
+        embedded
+          ? undefined
+          : "Enter your salary and TD1 details to see an estimated take-home paycheque for 2026 — federal tax (CRA T4127), Ontario tax where applicable, CPP and CPP2, and EI, line by line."
+      }
+      breadcrumb={embedded ? undefined : "Canada · Take-home pay"}
+      related={
+        embedded
+          ? undefined
+          : [{ href: "/calculators", name: "All calculators" }]
+      }
     >
       <p className="mt-4 max-w-2xl text-sm leading-6 text-[var(--muted)]" lang="fr">
         Résumé en français : ce calculateur estime votre paie nette pour 2026 (impôt fédéral et, en Ontario, impôt provincial, RPC et assurance-emploi). Une interface entièrement en français est prévue — pour l&apos;instant, seul ce résumé est offert en français.
@@ -129,16 +134,16 @@ export default function CanadaPaycheckCalculator() {
         </div>
       ) : result ? (
         <>
-          <section className="mt-8 rounded-3xl bg-[var(--ink)] p-6 text-white md:p-8" aria-live="polite">
-            <p className="text-sm font-semibold text-white/60">Estimated take-home pay · per {FREQUENCY_LABELS[freq].toLowerCase()}</p>
+          <section className="mt-8 rounded-3xl border border-[var(--line)] bg-white p-6 shadow-[0_18px_45px_rgba(23,35,31,.06)] md:p-8" aria-live="polite">
+            <p className="text-sm font-semibold text-[var(--muted)]">Estimated take-home pay · per {FREQUENCY_LABELS[freq].toLowerCase()}</p>
             <p className="mt-2 text-5xl font-bold tracking-tight">{formatCAD(result.netPerPeriod)}</p>
-            <div className="mt-5 grid grid-cols-2 gap-4 border-t border-white/15 pt-5 text-sm md:grid-cols-4">
-              <div><p className="text-xs text-white/50">Gross per paycheque</p><p className="mt-1 font-bold">{formatCAD(result.grossPerPeriod)}</p></div>
-              <div><p className="text-xs text-white/50">Take-home, annual</p><p className="mt-1 font-bold">{formatCAD(result.netAnnual)}</p></div>
-              <div><p className="text-xs text-white/50">Marginal tax rate</p><p className="mt-1 font-bold">{formatPct(result.marginalRate)}</p></div>
-              <div><p className="text-xs text-white/50">Effective tax rate</p><p className="mt-1 font-bold">{formatPct(result.effectiveRate)}</p></div>
+            <div className="mt-5 grid grid-cols-2 gap-4 border-t border-[var(--line)] pt-5 text-sm md:grid-cols-4">
+              <div><p className="text-xs text-[var(--muted)]">Gross per paycheque</p><p className="mt-1 font-bold">{formatCAD(result.grossPerPeriod)}</p></div>
+              <div><p className="text-xs text-[var(--muted)]">Take-home, annual</p><p className="mt-1 font-bold">{formatCAD(result.netAnnual)}</p></div>
+              <div><p className="text-xs text-[var(--muted)]">Marginal tax rate</p><p className="mt-1 font-bold">{formatPct(result.marginalRate)}</p></div>
+              <div><p className="text-xs text-[var(--muted)]">Effective tax rate</p><p className="mt-1 font-bold">{formatPct(result.effectiveRate)}</p></div>
             </div>
-            <p className="mt-4 text-xs leading-5 text-white/50">
+            <p className="mt-4 text-xs leading-5 text-[var(--muted)]">
               Annual federal tax (est.): {formatCAD(result.annualFederalLiability)} · Withheld over the year (est.): {formatCAD(result.annualWithholding)}
               {result.cppCapPaycheck ? ` · CPP cap reached in paycheque #${result.cppCapPaycheck}.` : " · CPP cap not reached this year."}
               {result.cpp2CapPaycheck ? ` CPP2 cap in paycheque #${result.cpp2CapPaycheck}.` : ""}
@@ -148,29 +153,42 @@ export default function CanadaPaycheckCalculator() {
 
           <Breakdown lines={result.lines} netAnnual={result.netAnnual} netPerPeriod={result.netPerPeriod} periodLabel={FREQUENCY_LABELS[freq].toLowerCase()} />
 
-          <h2 className="mt-10 text-lg font-bold">Same salary, every pay frequency</h2>
-          <p className="mt-1 text-sm text-[var(--muted)]">Biweekly pay means 26 paycheques — in some years you get three paycheques in a month.</p>
-          <FrequencyTable rows={freqRows} />
+          {embedded ? (
+            <p className="mt-5 text-sm leading-6 text-[var(--muted)]">
+              Dataset {result.datasetVersion} · Verified {result.verifiedAt}.{" "}
+              <a href="/calculators/canada-paycheck" className="font-semibold text-[var(--ink)] underline underline-offset-2">
+                Open the full calculator
+              </a>
+            </p>
+          ) : (
+            <>
+              <h2 className="mt-10 text-lg font-bold">Same salary, every pay frequency</h2>
+              <p className="mt-1 text-sm text-[var(--muted)]">Biweekly pay means 26 paycheques — in some years you get three paycheques in a month.</p>
+              <FrequencyTable rows={freqRows} />
 
-          <AssumptionsPanel
-            datasetVersion={result.datasetVersion}
-            verifiedAt={result.verifiedAt}
-            taxYear={result.taxYear}
-            sources={result.sources}
-            assumptions={result.assumptions}
-            exclusions={result.exclusions}
-            warnings={result.warnings}
-            footerNote="This is an estimate based on the rules above, not tax advice and not a guarantee of your actual paycheque. Your employer's payroll system, benefits, province of employment and TD1 can change the result. For an authoritative withholding check, use CRA's Payroll Deductions Online Calculator (PDOC) at canada.ca/pdoc."
-          />
+              <AssumptionsPanel
+                datasetVersion={result.datasetVersion}
+                verifiedAt={result.verifiedAt}
+                taxYear={result.taxYear}
+                sources={result.sources}
+                assumptions={result.assumptions}
+                exclusions={result.exclusions}
+                warnings={result.warnings}
+                footerNote="This is an estimate based on the rules above, not tax advice and not a guarantee of your actual paycheque. Your employer's payroll system, benefits, province of employment and TD1 can change the result. For an authoritative withholding check, use CRA's Payroll Deductions Online Calculator (PDOC) at canada.ca/pdoc."
+              />
+            </>
+          )}
         </>
       ) : (
         <p role="alert" className="mt-6 text-sm text-red-700">Enter a valid salary above $0 to see your estimated take-home pay.</p>
       )}
 
-      <section className="mt-10 text-sm leading-7 text-[var(--muted)]">
-        <h2 className="text-lg font-bold text-[var(--ink)]">How it works</h2>
-        <p className="mt-2">Your gross pay is split by pay frequency. Federal withholding follows the CRA T4127 formula: your annual pay is reduced by the enhanced CPP (first additional + CPP2) and any RRSP to give the annualized taxable income A, then tax is R × A − K minus non-refundable credits at 14% (basic personal amount $16,452, Canada employment amount $1,501, base CPP and EI), divided back into paycheques. CPP is 5.95% on pensionable earnings to $74,600 (maximum $4,230.45), plus CPP2 at 4% on earnings $74,600–$85,000 (maximum $416); EI is 1.63% on insurable earnings to $68,900 (maximum $1,123.07) — both stop once their caps are reached, so later paycheques are larger. In Ontario, provincial tax adds the 5.05%–13.16% brackets, a surtax (20% over $5,818 of basic tax, plus 36% over $7,446), the Ontario Health Premium (to $900) and the tax reduction. Overtime pay is ordinary employment income in Canada — there is no Canadian equivalent of the US &ldquo;no tax on overtime&rdquo; deduction. Ontario overtime is 1.5× over 44 hours a week; the federal threshold (federally regulated industries) is 40 hours.</p>
-      </section>
+      {!embedded && (
+        <section className="mt-10 text-sm leading-7 text-[var(--muted)]">
+          <h2 className="text-lg font-bold text-[var(--ink)]">How it works</h2>
+          <p className="mt-2">Your gross pay is split by pay frequency. Federal withholding follows the CRA T4127 formula: your annual pay is reduced by the enhanced CPP (first additional + CPP2) and any RRSP to give the annualized taxable income A, then tax is R × A − K minus non-refundable credits at 14% (basic personal amount $16,452, Canada employment amount $1,501, base CPP and EI), divided back into paycheques. CPP is 5.95% on pensionable earnings to $74,600 (maximum $4,230.45), plus CPP2 at 4% on earnings $74,600–$85,000 (maximum $416); EI is 1.63% on insurable earnings to $68,900 (maximum $1,123.07) — both stop once their caps are reached, so later paycheques are larger. In Ontario, provincial tax adds the 5.05%–13.16% brackets, a surtax (20% over $5,818 of basic tax, plus 36% over $7,446), the Ontario Health Premium (to $900) and the tax reduction. Overtime pay is ordinary employment income in Canada — there is no Canadian equivalent of the US &ldquo;no tax on overtime&rdquo; deduction. Ontario overtime is 1.5× over 44 hours a week; the federal threshold (federally regulated industries) is 40 hours.</p>
+        </section>
+      )}
     </CalculatorShell>
   );
 }

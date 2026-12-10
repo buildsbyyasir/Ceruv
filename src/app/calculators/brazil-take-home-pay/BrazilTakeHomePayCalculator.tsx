@@ -16,7 +16,7 @@ const num = (raw: string, fallback = 0): number => {
   return Number.isFinite(n) && n >= 0 ? n : fallback;
 };
 
-export default function BrazilTakeHomePayCalculator() {
+export default function BrazilTakeHomePayCalculator({ embedded = false }: { embedded?: boolean } = {}) {
   const [salary, setSalary] = useState("6000");
   const [dependants, setDependants] = useState("0");
   const [alimony, setAlimony] = useState("0");
@@ -71,14 +71,19 @@ export default function BrazilTakeHomePayCalculator() {
 
   return (
     <CalculatorShell
-      title="Brazil take-home pay calculator"
-      intro="Enter your monthly gross salary (salário bruto) to see an estimated Brazilian take-home pay (salário líquido) for calendar 2026: progressive INSS to the R$ 8,475.55 ceiling, monthly IRRF with the R$ 607.20 simplified discount or your legal deductions (whichever is larger) and the Lei 15.270/2025 reduction — computed on the gross salary, as Receita Federal's own published examples confirm — FGTS at 8% shown as an employer deposit (never a deduction), the 13th salary (décimo terceiro) with its two instalments, the vacation month (salary + 1/3), and banded overtime (+50%, double on Sundays and holidays, +20% at night). The annual view is 11 monthly nets + the vacation month + the 13th — never '12 × monthly', which understates CLT pay."
-      breadcrumb="Brazil · Take-home pay · Calendar 2026"
-      related={[
-        { href: "/calculators/overtime", name: "Overtime calculator" },
-        { href: "/calculators/spain-take-home-pay", name: "Spain take-home pay calculator" },
-        { href: "/calculators/japan-take-home-pay", name: "Japan take-home pay calculator" },
-      ]}
+      embedded={embedded}
+      title={embedded ? undefined : "Brazil take-home pay calculator"}
+      intro={
+        embedded
+          ? undefined
+          : "Enter your monthly gross salary (salário bruto) to see an estimated Brazilian take-home pay (salário líquido) for calendar 2026: progressive INSS to the R$ 8,475.55 ceiling, monthly IRRF with the R$ 607.20 simplified discount or your legal deductions (whichever is larger) and the Lei 15.270/2025 reduction — computed on the gross salary, as Receita Federal's own published examples confirm — FGTS at 8% shown as an employer deposit (never a deduction), the 13th salary (décimo terceiro) with its two instalments, the vacation month (salary + 1/3), and banded overtime (+50%, double on Sundays and holidays, +20% at night). The annual view is 11 monthly nets + the vacation month + the 13th — never '12 × monthly', which understates CLT pay."
+      }
+      breadcrumb={embedded ? undefined : "Brazil · Take-home pay · Calendar 2026"}
+      related={
+        embedded
+          ? undefined
+          : [{ href: "/calculators", name: "All calculators" }]
+      }
     >
       <section className="mt-8 rounded-3xl border border-[var(--line)] bg-white p-6 md:p-8" aria-label="Take-home pay inputs">
         <div className="grid gap-5 sm:grid-cols-2">
@@ -139,16 +144,16 @@ export default function BrazilTakeHomePayCalculator() {
 
       {result ? (
         <>
-          <section className="mt-8 rounded-3xl bg-[var(--ink)] p-6 text-white md:p-8" aria-live="polite">
-            <p className="text-sm font-semibold text-white/60">Estimated take-home pay (salário líquido) · per month · calendar 2026 · CLT</p>
+          <section className="mt-8 rounded-3xl border border-[var(--line)] bg-white p-6 shadow-[0_18px_45px_rgba(23,35,31,.06)] md:p-8" aria-live="polite">
+            <p className="text-sm font-semibold text-[var(--muted)]">Estimated take-home pay (salário líquido) · per month · calendar 2026 · CLT</p>
             <p className="mt-2 text-5xl font-bold tracking-tight">{formatBRL(result.netPerPeriod)}</p>
-            <div className="mt-5 grid grid-cols-2 gap-4 border-t border-white/15 pt-5 text-sm md:grid-cols-4">
-              <div><p className="text-xs text-white/50">Gross per month</p><p className="mt-1 font-bold">{formatBRL(result.grossPerPeriod)}</p></div>
-              <div><p className="text-xs text-white/50">Take-home, annual</p><p className="mt-1 font-bold">{formatBRL(result.netAnnual)}</p></div>
-              <div><p className="text-xs text-white/50">INSS, annual</p><p className="mt-1 font-bold">{formatBRL(result.brInssAnnual ?? 0)}</p></div>
-              <div><p className="text-xs text-white/50">Marginal IRRF rate</p><p className="mt-1 font-bold">{formatPct(result.marginalRate)}</p></div>
+            <div className="mt-5 grid grid-cols-2 gap-4 border-t border-[var(--line)] pt-5 text-sm md:grid-cols-4">
+              <div><p className="text-xs text-[var(--muted)]">Gross per month</p><p className="mt-1 font-bold">{formatBRL(result.grossPerPeriod)}</p></div>
+              <div><p className="text-xs text-[var(--muted)]">Take-home, annual</p><p className="mt-1 font-bold">{formatBRL(result.netAnnual)}</p></div>
+              <div><p className="text-xs text-[var(--muted)]">INSS, annual</p><p className="mt-1 font-bold">{formatBRL(result.brInssAnnual ?? 0)}</p></div>
+              <div><p className="text-xs text-[var(--muted)]">Marginal IRRF rate</p><p className="mt-1 font-bold">{formatPct(result.marginalRate)}</p></div>
             </div>
-            <p className="mt-4 text-xs leading-5 text-white/50">
+            <p className="mt-4 text-xs leading-5 text-[var(--muted)]">
               IRRF {formatBRL(result.brIrrfAnnual ?? 0)}/yr (after Lei 15.270 reduction {formatBRL(result.brIrrfReductionAnnual ?? 0)}/yr) · FGTS {formatBRL(result.brFgtsAnnual ?? 0)}/yr — employer deposit, never deducted · 13th net {formatBRL(result.brThirteenthNetAnnual ?? 0)}/yr (1st instalment {formatBRL(result.brThirteenthFirstInstalment ?? 0)}, 2nd {formatBRL(result.brThirteenthSecondInstalment ?? 0)}) · Vacation month net {formatBRL(result.brVacationNetAnnual ?? 0)}
               {(result.brOtPayAnnual ?? 0) > 0 ? ` · Overtime pay ${formatBRL(result.brOtPayAnnual ?? 0)}/yr (hourly ${formatBRL((result.brMonthlySalary ?? 0) / (result.brDivisor ?? 220))}, divisor ${result.brDivisor ?? 220})` : ""}
             </p>
@@ -156,16 +161,27 @@ export default function BrazilTakeHomePayCalculator() {
 
           <Breakdown lines={result.lines} netAnnual={result.netAnnual} netPerPeriod={result.netPerPeriod} periodLabel="month" format={formatBRL} />
 
-          <AssumptionsPanel
-            datasetVersion={result.datasetVersion}
-            verifiedAt={result.verifiedAt}
-            taxYear={result.taxYear}
-            sources={result.sources}
-            assumptions={result.assumptions}
-            exclusions={result.exclusions}
-            warnings={result.warnings}
-            footerNote="This is an estimate based on the rules above, not tax or legal advice and not a guarantee of your actual pay. Your employer's payroll system, collective agreement and benefits can change the result. For an authoritative check, compare against your holerite (payslip) or Receita Federal's guidance."
-          />
+          {embedded ? (
+            <p className="mt-5 text-sm leading-6 text-[var(--muted)]">
+              Dataset {result.datasetVersion} · Verified {result.verifiedAt}.{" "}
+              <a href="/calculators/brazil-take-home-pay" className="font-semibold text-[var(--ink)] underline underline-offset-2">
+                Open the full calculator
+              </a>
+            </p>
+          ) : (
+            <>
+              <AssumptionsPanel
+                datasetVersion={result.datasetVersion}
+                verifiedAt={result.verifiedAt}
+                taxYear={result.taxYear}
+                sources={result.sources}
+                assumptions={result.assumptions}
+                exclusions={result.exclusions}
+                warnings={result.warnings}
+                footerNote="This is an estimate based on the rules above, not tax or legal advice and not a guarantee of your actual pay. Your employer's payroll system, collective agreement and benefits can change the result. For an authoritative check, compare against your holerite (payslip) or Receita Federal's guidance."
+              />
+            </>
+          )}
         </>
       ) : (
         <p role="alert" className="mt-6 text-sm leading-6 text-red-700">
@@ -173,14 +189,16 @@ export default function BrazilTakeHomePayCalculator() {
         </p>
       )}
 
-      <section className="mt-10 text-sm leading-7 text-[var(--muted)]">
-        <h2 className="text-lg font-bold text-[var(--ink)]">How it works</h2>
-        <p className="mt-2">Brazilian take-home pay (salário líquido) is built in seven steps. First, the monthly gross: your salary plus any overtime pay. The hourly rate is the monthly salary ÷ 220 for a 44-hour week (÷ 210 in December 2026 — see below); overtime pays at least +50% on the normal rate (Constitution art. 7º, XVI), Sundays and holidays worked without time off in lieu pay double, night work (22:00–05:00) adds +20%, stacking so night overtime is ×1.7, and your collective agreement may set a higher percentage. Habitual overtime also earns a DSR reflex (descanso semanal remunerado): overtime ÷ working days × Sundays and holidays in the month — an estimate, because the exact DSR depends on the month&apos;s calendar.</p>
-        <p className="mt-3">Second, INSS (employee social security), progressive by bracket on the monthly gross: 7.5% to R$ 1,621.00, 9% to R$ 2,902.84, 12% to R$ 4,354.27, 14% to the R$ 8,475.55 ceiling — a maximum of R$ 988.09 a month. Each rate applies only to the slice in that band (the official &quot;parcela a deduzir&quot; shortcut gives the same figures). The 13th salary&apos;s INSS is calculated separately on the 13th, not added to December&apos;s salary for banding. Third, IRRF (income tax withheld at source): the base is the gross minus the larger of the legal deductions (INSS + R$ 189.59 per dependant + court-ordered alimony) or the R$ 607.20 simplified discount — never both. The tax is base × rate − parcela a deduzir (7.5% above R$ 2,428.80, 15%, 22.5%, 27.5% above R$ 4,664.68). Fourth, the Lei 15.270/2025 reduction, applied after the table: the tax is zeroed up to a gross of R$ 5,000 a month, then the reduction falls linearly — R$ 978,62 − 0,133145 × gross — to zero at R$ 7,350.</p>
-        <p className="mt-3">The reduction is the trap most calculators get wrong, so it is worth stating plainly: it is computed on the GROSS SALARY, not on the post-deduction tax base. Receita Federal&apos;s own published examples prove it — Example 4 (R$ 6,000 salary) computes the reduction as 978,62 − 0,133145 × R$ 6.000,00 = R$ 179,75 even though the tax base in that example is R$ 5.350,40, and Example 5 states the table uses the salary value, &quot;e não o da base de cálculo&quot;. Using the base instead would give R$ 299,68 on a R$ 6,000 salary — R$ 119,93 too much reduction. Fifth, FGTS: 8% of gross, deposited by the EMPLOYER in your linked FGTS account — it is never deducted from your net pay, and any calculator that subtracts it is wrong.</p>
-        <p className="mt-3">Sixth, the 13th salary (décimo terceiro): one extra monthly salary for a full year worked (1/12 per month worked, a month counting if ≥15 days were worked). The first instalment — 50% of the gross, with no deductions — is paid by 30 November; the second instalment, the remainder less INSS and IRRF calculated separately on the full 13th, is paid by 20 December (in 2026 the 20th is a Sunday, so Friday 18 December). Seventh, the vacation month: after 12 months you get 30 days of vacation plus a 1/3 salary bonus, taxed in its own month. The annual view is therefore 11 monthly nets + the vacation-month net + the 13th net — a &quot;12 × monthly&quot; annual figure understates CLT pay by a full month plus a third, and this calculator never presents it as the annual figure.</p>
-        <p className="mt-3">One 2026 change to know about: Emenda Constitucional 141/2026, regulated by Decreto 13.173/2026, cuts the maximum working week from 44 to 42 hours from 16 December 2026 (and to 40 hours from 16 December 2027), without any salary reduction — so the hourly divisor moves from 220 to 210 (and later 200), which makes overtime more expensive. This calculator is date-aware: overtime in January–November 2026 uses divisor 220, December 2026 uses 210, with a warning that the 42-hour rule applies only from 16 December, so December overtime priced at 210 for the whole month is an approximation. The Supreme Court&apos;s liminar (12 November 2026) transition rule is not modelled, and its Plenary had not confirmed the liminar when this was written.</p>
-      </section>
+      {!embedded && (
+        <section className="mt-10 text-sm leading-7 text-[var(--muted)]">
+          <h2 className="text-lg font-bold text-[var(--ink)]">How it works</h2>
+          <p className="mt-2">Brazilian take-home pay (salário líquido) is built in seven steps. First, the monthly gross: your salary plus any overtime pay. The hourly rate is the monthly salary ÷ 220 for a 44-hour week (÷ 210 in December 2026 — see below); overtime pays at least +50% on the normal rate (Constitution art. 7º, XVI), Sundays and holidays worked without time off in lieu pay double, night work (22:00–05:00) adds +20%, stacking so night overtime is ×1.7, and your collective agreement may set a higher percentage. Habitual overtime also earns a DSR reflex (descanso semanal remunerado): overtime ÷ working days × Sundays and holidays in the month — an estimate, because the exact DSR depends on the month&apos;s calendar.</p>
+          <p className="mt-3">Second, INSS (employee social security), progressive by bracket on the monthly gross: 7.5% to R$ 1,621.00, 9% to R$ 2,902.84, 12% to R$ 4,354.27, 14% to the R$ 8,475.55 ceiling — a maximum of R$ 988.09 a month. Each rate applies only to the slice in that band (the official &quot;parcela a deduzir&quot; shortcut gives the same figures). The 13th salary&apos;s INSS is calculated separately on the 13th, not added to December&apos;s salary for banding. Third, IRRF (income tax withheld at source): the base is the gross minus the larger of the legal deductions (INSS + R$ 189.59 per dependant + court-ordered alimony) or the R$ 607.20 simplified discount — never both. The tax is base × rate − parcela a deduzir (7.5% above R$ 2,428.80, 15%, 22.5%, 27.5% above R$ 4,664.68). Fourth, the Lei 15.270/2025 reduction, applied after the table: the tax is zeroed up to a gross of R$ 5,000 a month, then the reduction falls linearly — R$ 978,62 − 0,133145 × gross — to zero at R$ 7,350.</p>
+          <p className="mt-3">The reduction is the trap most calculators get wrong, so it is worth stating plainly: it is computed on the GROSS SALARY, not on the post-deduction tax base. Receita Federal&apos;s own published examples prove it — Example 4 (R$ 6,000 salary) computes the reduction as 978,62 − 0,133145 × R$ 6.000,00 = R$ 179,75 even though the tax base in that example is R$ 5.350,40, and Example 5 states the table uses the salary value, &quot;e não o da base de cálculo&quot;. Using the base instead would give R$ 299,68 on a R$ 6,000 salary — R$ 119,93 too much reduction. Fifth, FGTS: 8% of gross, deposited by the EMPLOYER in your linked FGTS account — it is never deducted from your net pay, and any calculator that subtracts it is wrong.</p>
+          <p className="mt-3">Sixth, the 13th salary (décimo terceiro): one extra monthly salary for a full year worked (1/12 per month worked, a month counting if ≥15 days were worked). The first instalment — 50% of the gross, with no deductions — is paid by 30 November; the second instalment, the remainder less INSS and IRRF calculated separately on the full 13th, is paid by 20 December (in 2026 the 20th is a Sunday, so Friday 18 December). Seventh, the vacation month: after 12 months you get 30 days of vacation plus a 1/3 salary bonus, taxed in its own month. The annual view is therefore 11 monthly nets + the vacation-month net + the 13th net — a &quot;12 × monthly&quot; annual figure understates CLT pay by a full month plus a third, and this calculator never presents it as the annual figure.</p>
+          <p className="mt-3">One 2026 change to know about: Emenda Constitucional 141/2026, regulated by Decreto 13.173/2026, cuts the maximum working week from 44 to 42 hours from 16 December 2026 (and to 40 hours from 16 December 2027), without any salary reduction — so the hourly divisor moves from 220 to 210 (and later 200), which makes overtime more expensive. This calculator is date-aware: overtime in January–November 2026 uses divisor 220, December 2026 uses 210, with a warning that the 42-hour rule applies only from 16 December, so December overtime priced at 210 for the whole month is an approximation. The Supreme Court&apos;s liminar (12 November 2026) transition rule is not modelled, and its Plenary had not confirmed the liminar when this was written.</p>
+        </section>
+      )}
     </CalculatorShell>
   );
 }

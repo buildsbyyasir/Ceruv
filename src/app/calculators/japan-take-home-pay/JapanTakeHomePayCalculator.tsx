@@ -15,7 +15,7 @@ const num = (raw: string, fallback = 0): number => {
   return Number.isFinite(n) && n >= 0 ? n : fallback;
 };
 
-export default function JapanTakeHomePayCalculator() {
+export default function JapanTakeHomePayCalculator({ embedded = false }: { embedded?: boolean } = {}) {
   const [salary, setSalary] = useState("5000000");
   const [salaryBasis, setSalaryBasis] = useState<"annual" | "monthly">("annual");
   const [resident, setResident] = useState<"resident" | "non-resident">("resident");
@@ -94,14 +94,19 @@ export default function JapanTakeHomePayCalculator() {
 
   return (
     <CalculatorShell
-      title="Japan take-home pay calculator"
-      intro="Enter your annual salary (nenshū) to see an estimated Japanese take-home pay (tedori) for calendar 2026: national income tax (shotokuzei) 5–45% + the 2.1% reconstruction surtax, the employment income deduction (minimum ¥740,000) and the basic deduction (¥1,040,000 at total income up to ¥4.89 million), resident tax (jūminzei) at a flat 10% on the prior year's income — ¥0 in your first year — social insurance (shakai hoken: Kyōkai Kenpo health, child levy, pension, care and employment insurance) and banded overtime (+25%, +50% beyond 60 hours a month, +35% on rest days, +25% at night). The monthly tax figure is the annual liability ÷ 12 — your employer withholds by the NTA withholding tables and settles the difference at the December year-end adjustment (nenmatsu chōsei)."
-      breadcrumb="Japan · Take-home pay · Calendar 2026"
-      related={[
-        { href: "/calculators/india-take-home-pay", name: "India take-home pay calculator" },
-        { href: "/calculators/singapore-take-home-pay", name: "Singapore take-home pay calculator" },
-        { href: "/calculators/australia-take-home-pay", name: "Australia take-home pay calculator" },
-      ]}
+      embedded={embedded}
+      title={embedded ? undefined : "Japan take-home pay calculator"}
+      intro={
+        embedded
+          ? undefined
+          : "Enter your annual salary (nenshū) to see an estimated Japanese take-home pay (tedori) for calendar 2026: national income tax (shotokuzei) 5–45% + the 2.1% reconstruction surtax, the employment income deduction (minimum ¥740,000) and the basic deduction (¥1,040,000 at total income up to ¥4.89 million), resident tax (jūminzei) at a flat 10% on the prior year's income — ¥0 in your first year — social insurance (shakai hoken: Kyōkai Kenpo health, child levy, pension, care and employment insurance) and banded overtime (+25%, +50% beyond 60 hours a month, +35% on rest days, +25% at night). The monthly tax figure is the annual liability ÷ 12 — your employer withholds by the NTA withholding tables and settles the difference at the December year-end adjustment (nenmatsu chōsei)."
+      }
+      breadcrumb={embedded ? undefined : "Japan · Take-home pay · Calendar 2026"}
+      related={
+        embedded
+          ? undefined
+          : [{ href: "/calculators", name: "All calculators" }]
+      }
     >
       <section className="mt-8 rounded-3xl border border-[var(--line)] bg-white p-6 md:p-8" aria-label="Take-home pay inputs">
         <div className="grid gap-5 sm:grid-cols-2">
@@ -187,16 +192,16 @@ export default function JapanTakeHomePayCalculator() {
 
       {result ? (
         <>
-          <section className="mt-8 rounded-3xl bg-[var(--ink)] p-6 text-white md:p-8" aria-live="polite">
-            <p className="text-sm font-semibold text-white/60">Estimated take-home pay (tedori) · per {FREQUENCY_LABELS[freq].toLowerCase()} · calendar 2026 · {isResident ? (firstYear === "yes" ? "resident, first year (no resident tax)" : "resident") : "non-resident (flat 20.42%)"}</p>
+          <section className="mt-8 rounded-3xl border border-[var(--line)] bg-white p-6 shadow-[0_18px_45px_rgba(23,35,31,.06)] md:p-8" aria-live="polite">
+            <p className="text-sm font-semibold text-[var(--muted)]">Estimated take-home pay (tedori) · per {FREQUENCY_LABELS[freq].toLowerCase()} · calendar 2026 · {isResident ? (firstYear === "yes" ? "resident, first year (no resident tax)" : "resident") : "non-resident (flat 20.42%)"}</p>
             <p className="mt-2 text-5xl font-bold tracking-tight">{formatJPY(result.netPerPeriod)}</p>
-            <div className="mt-5 grid grid-cols-2 gap-4 border-t border-white/15 pt-5 text-sm md:grid-cols-4">
-              <div><p className="text-xs text-white/50">Gross per {FREQUENCY_LABELS[freq].toLowerCase()}</p><p className="mt-1 font-bold">{formatJPY(result.grossPerPeriod)}</p></div>
-              <div><p className="text-xs text-white/50">Take-home, annual</p><p className="mt-1 font-bold">{formatJPY(result.netAnnual)}</p></div>
-              <div><p className="text-xs text-white/50">National income tax, annual</p><p className="mt-1 font-bold">{formatJPY(result.annualFederalLiability)}</p></div>
-              <div><p className="text-xs text-white/50">Marginal rate</p><p className="mt-1 font-bold">{formatPct(result.marginalRate)}</p></div>
+            <div className="mt-5 grid grid-cols-2 gap-4 border-t border-[var(--line)] pt-5 text-sm md:grid-cols-4">
+              <div><p className="text-xs text-[var(--muted)]">Gross per {FREQUENCY_LABELS[freq].toLowerCase()}</p><p className="mt-1 font-bold">{formatJPY(result.grossPerPeriod)}</p></div>
+              <div><p className="text-xs text-[var(--muted)]">Take-home, annual</p><p className="mt-1 font-bold">{formatJPY(result.netAnnual)}</p></div>
+              <div><p className="text-xs text-[var(--muted)]">National income tax, annual</p><p className="mt-1 font-bold">{formatJPY(result.annualFederalLiability)}</p></div>
+              <div><p className="text-xs text-[var(--muted)]">Marginal rate</p><p className="mt-1 font-bold">{formatPct(result.marginalRate)}</p></div>
             </div>
-            <p className="mt-4 text-xs leading-5 text-white/50">
+            <p className="mt-4 text-xs leading-5 text-[var(--muted)]">
               National income tax {formatJPY(result.jpIncomeTaxAnnual ?? 0)}/yr{(result.jpSurtaxAnnual ?? 0) > 0 ? ` + reconstruction surtax ${formatJPY(result.jpSurtaxAnnual ?? 0)}/yr` : ""} · Resident tax {formatJPY(result.jpResidentTaxAnnual ?? 0)}/yr · Social insurance {formatJPY(result.jpSiAnnual ?? 0)}/yr · Employer social insurance {formatJPY(result.jpSiEmployerAnnual ?? 0)}/yr (on top of your pay, never deducted)
               {(result.jpBonusAnnual ?? 0) > 0 ? ` · Bonus ${formatJPY(result.jpBonusAnnual ?? 0)}/yr` : ""}
               {(result.jpOtPayAnnual ?? 0) > 0 ? ` · Overtime pay ${formatJPY(result.jpOtPayAnnual ?? 0)}/yr` : ""}
@@ -205,20 +210,31 @@ export default function JapanTakeHomePayCalculator() {
 
           <Breakdown lines={result.lines} netAnnual={result.netAnnual} netPerPeriod={result.netPerPeriod} periodLabel={FREQUENCY_LABELS[freq].toLowerCase()} format={formatJPY} />
 
-          <h2 className="mt-10 text-lg font-bold">Same salary, every pay frequency</h2>
-          <p className="mt-1 text-sm text-[var(--muted)]">Monthly figures are the annual net ÷ 12 — an average. Japanese salary is monthly as standard (12 equal payments + bonus); the weekly and fortnightly figures are the annual figures divided by the periods. The monthly tax figure is the annual liability ÷ 12 — your employer withholds by the NTA withholding tables and settles the difference at the December year-end adjustment (nenmatsu chōsei); the final liability is settled then, or when you file your return.</p>
-          <FrequencyTable rows={freqRows} format={formatJPY} />
+          {embedded ? (
+            <p className="mt-5 text-sm leading-6 text-[var(--muted)]">
+              Dataset {result.datasetVersion} · Verified {result.verifiedAt}.{" "}
+              <a href="/calculators/japan-take-home-pay" className="font-semibold text-[var(--ink)] underline underline-offset-2">
+                Open the full calculator
+              </a>
+            </p>
+          ) : (
+            <>
+              <h2 className="mt-10 text-lg font-bold">Same salary, every pay frequency</h2>
+              <p className="mt-1 text-sm text-[var(--muted)]">Monthly figures are the annual net ÷ 12 — an average. Japanese salary is monthly as standard (12 equal payments + bonus); the weekly and fortnightly figures are the annual figures divided by the periods. The monthly tax figure is the annual liability ÷ 12 — your employer withholds by the NTA withholding tables and settles the difference at the December year-end adjustment (nenmatsu chōsei); the final liability is settled then, or when you file your return.</p>
+              <FrequencyTable rows={freqRows} format={formatJPY} />
 
-          <AssumptionsPanel
-            datasetVersion={result.datasetVersion}
-            verifiedAt={result.verifiedAt}
-            taxYear={result.taxYear}
-            sources={result.sources}
-            assumptions={result.assumptions}
-            exclusions={result.exclusions}
-            warnings={result.warnings}
-            footerNote="This is an estimate based on the rules above, not tax advice and not a guarantee of your actual pay. Your employer's payroll system, health insurance union, pension plan and benefits can change the result. For an authoritative check, compare against your payslip (kyūyo meisai) or the National Tax Agency's guidance."
-          />
+              <AssumptionsPanel
+                datasetVersion={result.datasetVersion}
+                verifiedAt={result.verifiedAt}
+                taxYear={result.taxYear}
+                sources={result.sources}
+                assumptions={result.assumptions}
+                exclusions={result.exclusions}
+                warnings={result.warnings}
+                footerNote="This is an estimate based on the rules above, not tax advice and not a guarantee of your actual pay. Your employer's payroll system, health insurance union, pension plan and benefits can change the result. For an authoritative check, compare against your payslip (kyūyo meisai) or the National Tax Agency's guidance."
+              />
+            </>
+          )}
         </>
       ) : (
         <p role="alert" className="mt-6 text-sm leading-6 text-red-700">
@@ -226,13 +242,15 @@ export default function JapanTakeHomePayCalculator() {
         </p>
       )}
 
-      <section className="mt-10 text-sm leading-7 text-[var(--muted)]">
-        <h2 className="text-lg font-bold text-[var(--ink)]">How it works</h2>
-        <p className="mt-2">Japanese take-home pay (tedori) is built in five steps. First, the gross: your annual salary (nenshū) plus any bonus (shōyo, typically twice a year, summer and winter) plus overtime pay at the banded statutory premiums — overtime up to 60 hours a month at 125% of the normal hourly rate, beyond 60 hours at 150%, statutory rest-day work at 135%, night work (22:00–05:00) at 125%, stacking so overtime at night is 150%. Second, social insurance (shakai hoken): health insurance (kenkō hoken) at the Kyōkai Kenpo rate for your workplace prefecture — Tokyo 9.85% in FY2026, so you pay 4.925% — plus the child &amp; childcare support levy (0.115% from April 2026), employees&apos; pension (kōsei nenkin, 9.15%) and employment insurance (koyō hoken, 0.5%), which together are 14.69% of pay in Tokyo under 40; at ages 40–64, care insurance (kaigo hoken, 0.81%) is added, making 15.50%. Your employer pays roughly the same again on top of your pay, plus a 0.36% child-rearing contribution.</p>
-        <p className="mt-3">Third, national income tax (shotokuzei). Employment income is the gross minus the employment income deduction (kyūyo shotoku kōjo) — minimum ¥740,000 in 2026 and 2027, up from ¥650,000. Taxable income is employment income minus your social-insurance premiums (deductible in full) minus the basic deduction (kiso kōjo) — ¥1,040,000 in 2026 and 2027 at total income up to ¥4.89 million, so a salary of ¥1,780,000 or less pays no national income tax — rounded down to the nearest ¥1,000. The tax is then worked out by the NTA quick-calculation table (5% to ¥1,949,000, 10% to ¥3,299,000, 20% to ¥6,949,000, 23% to ¥8,999,000, 33% to ¥17,999,000, 40% to ¥39,999,000, 45% above), plus the reconstruction surtax of 2.1% of the tax. This is the annual liability: your employer withholds monthly by the NTA withholding tables and settles the difference at the December year-end adjustment (nenmatsu chōsei) — and because the 2026 deduction increases only took effect on 1 December 2026, January–November withholding used the old figures, so the difference comes back in December.</p>
-        <p className="mt-3">Fourth, resident tax (jūminzei): a flat 10% of a taxable base worked out with the resident-tax basic deduction (¥430,000, not the ¥1,040,000 national one), minus the adjustment deduction (chōsei kōjo) plus a per-capita levy of about ¥5,000 a year. The adjustment deduction is 5% of a FIXED statutory ¥50,000 difference between the two sets of personal deductions — not the actual 2026 difference of ¥610,000 — so for a single person with no dependents it is ¥2,500 at almost any salary. Resident tax is charged on the prior year&apos;s income and payable June to May, so a first-year employee pays ¥0 in year 1 — the single biggest surprise for new arrivals, worth roughly ¥170,000–¥240,000 a year at typical salaries. Fifth, take-home is gross minus social insurance, national tax and resident tax.</p>
-        <p className="mt-3">Three Japanese traps this calculator handles explicitly. The standard monthly remuneration: social-insurance premiums are charged on SMR grades, not on exact pay — this engine approximates SMR by your actual monthly pay and says so, rather than silently presenting grade-based premiums. The first-year resident-tax trap: most calculators either ignore resident tax or charge it in year 1 — both are wrong. And the prefecture trap: the health insurance rate is set by the prefecture where your workplace is (Tokyo 9.85%, Osaka 10.13%, Hokkaidō 10.28%, Niigata 9.21%, Saga 10.55% in FY2026) — a national average rate is wrong for most people, and health insurance unions set their own rates entirely. Non-residents are a separate mode: a flat 20.42% withholding on salary (NTA No.12006), no deductions, no resident tax — never the resident rates.</p>
-      </section>
+      {!embedded && (
+        <section className="mt-10 text-sm leading-7 text-[var(--muted)]">
+          <h2 className="text-lg font-bold text-[var(--ink)]">How it works</h2>
+          <p className="mt-2">Japanese take-home pay (tedori) is built in five steps. First, the gross: your annual salary (nenshū) plus any bonus (shōyo, typically twice a year, summer and winter) plus overtime pay at the banded statutory premiums — overtime up to 60 hours a month at 125% of the normal hourly rate, beyond 60 hours at 150%, statutory rest-day work at 135%, night work (22:00–05:00) at 125%, stacking so overtime at night is 150%. Second, social insurance (shakai hoken): health insurance (kenkō hoken) at the Kyōkai Kenpo rate for your workplace prefecture — Tokyo 9.85% in FY2026, so you pay 4.925% — plus the child &amp; childcare support levy (0.115% from April 2026), employees&apos; pension (kōsei nenkin, 9.15%) and employment insurance (koyō hoken, 0.5%), which together are 14.69% of pay in Tokyo under 40; at ages 40–64, care insurance (kaigo hoken, 0.81%) is added, making 15.50%. Your employer pays roughly the same again on top of your pay, plus a 0.36% child-rearing contribution.</p>
+          <p className="mt-3">Third, national income tax (shotokuzei). Employment income is the gross minus the employment income deduction (kyūyo shotoku kōjo) — minimum ¥740,000 in 2026 and 2027, up from ¥650,000. Taxable income is employment income minus your social-insurance premiums (deductible in full) minus the basic deduction (kiso kōjo) — ¥1,040,000 in 2026 and 2027 at total income up to ¥4.89 million, so a salary of ¥1,780,000 or less pays no national income tax — rounded down to the nearest ¥1,000. The tax is then worked out by the NTA quick-calculation table (5% to ¥1,949,000, 10% to ¥3,299,000, 20% to ¥6,949,000, 23% to ¥8,999,000, 33% to ¥17,999,000, 40% to ¥39,999,000, 45% above), plus the reconstruction surtax of 2.1% of the tax. This is the annual liability: your employer withholds monthly by the NTA withholding tables and settles the difference at the December year-end adjustment (nenmatsu chōsei) — and because the 2026 deduction increases only took effect on 1 December 2026, January–November withholding used the old figures, so the difference comes back in December.</p>
+          <p className="mt-3">Fourth, resident tax (jūminzei): a flat 10% of a taxable base worked out with the resident-tax basic deduction (¥430,000, not the ¥1,040,000 national one), minus the adjustment deduction (chōsei kōjo) plus a per-capita levy of about ¥5,000 a year. The adjustment deduction is 5% of a FIXED statutory ¥50,000 difference between the two sets of personal deductions — not the actual 2026 difference of ¥610,000 — so for a single person with no dependents it is ¥2,500 at almost any salary. Resident tax is charged on the prior year&apos;s income and payable June to May, so a first-year employee pays ¥0 in year 1 — the single biggest surprise for new arrivals, worth roughly ¥170,000–¥240,000 a year at typical salaries. Fifth, take-home is gross minus social insurance, national tax and resident tax.</p>
+          <p className="mt-3">Three Japanese traps this calculator handles explicitly. The standard monthly remuneration: social-insurance premiums are charged on SMR grades, not on exact pay — this engine approximates SMR by your actual monthly pay and says so, rather than silently presenting grade-based premiums. The first-year resident-tax trap: most calculators either ignore resident tax or charge it in year 1 — both are wrong. And the prefecture trap: the health insurance rate is set by the prefecture where your workplace is (Tokyo 9.85%, Osaka 10.13%, Hokkaidō 10.28%, Niigata 9.21%, Saga 10.55% in FY2026) — a national average rate is wrong for most people, and health insurance unions set their own rates entirely. Non-residents are a separate mode: a flat 20.42% withholding on salary (NTA No.12006), no deductions, no resident tax — never the resident rates.</p>
+        </section>
+      )}
     </CalculatorShell>
   );
 }
