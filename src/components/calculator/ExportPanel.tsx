@@ -263,6 +263,17 @@ export function ExportPanel(props: ExportPanelProps) {
     setStatus("SVG downloaded");
   }
 
+  function handleDownloadCsv(): void {
+    const csvCell = (value: string): string =>
+      /[",\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
+    const csv = ["Label,Value", ...lines.map((line) => `${csvCell(line.label)},${csvCell(line.value)}`)].join(
+      "\r\n",
+    );
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    downloadBlob(blob, `${safeFilename(filename)}.csv`);
+    setStatus("CSV downloaded");
+  }
+
   function handlePrint(): void {
     const printWindow = window.open("", "_blank", "width=800,height=600");
     if (!printWindow) {
@@ -331,6 +342,9 @@ export function ExportPanel(props: ExportPanelProps) {
         </button>
         <button type="button" className={buttonClass} onClick={handleDownloadSvg}>
           Download SVG
+        </button>
+        <button type="button" className={buttonClass} onClick={handleDownloadCsv}>
+          Export CSV
         </button>
         <button type="button" className={buttonClass} onClick={handlePrint}>
           Print / Save as PDF

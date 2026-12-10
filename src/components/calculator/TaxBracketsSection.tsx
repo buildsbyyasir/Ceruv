@@ -1,0 +1,77 @@
+"use client";
+
+import { useState } from "react";
+import { formatUSD0 } from "@/lib/money";
+import { STANDARD_DEDUCTIONS_2026, type FilingStatus } from "@/lib/tax/us-2026";
+
+/**
+ * 2026 federal income-tax brackets — display rows computed in
+ * @/lib/tax/brackets-display from the verified Rev. Proc. 2025-32 data.
+ */
+import { bracketRows } from "@/lib/tax/brackets-display";
+
+const TABS: { value: FilingStatus; label: string }[] = [
+  { value: "single", label: "Single" },
+  { value: "married-joint", label: "Married Filing Jointly" },
+  { value: "head-of-household", label: "Head of Household" },
+];
+
+export function TaxBracketsSection() {
+  const [status, setStatus] = useState<FilingStatus>("single");
+  const rows = bracketRows(status);
+  return (
+    <div>
+      <div className="flex flex-wrap justify-center gap-2" role="tablist" aria-label="Filing status">
+        {TABS.map((t) => (
+          <button
+            key={t.value}
+            type="button"
+            role="tab"
+            aria-selected={status === t.value}
+            onClick={() => setStatus(t.value)}
+            className={
+              status === t.value
+                ? "rounded-full bg-[var(--ink)] px-4 py-2 text-sm font-bold text-white"
+                : "rounded-full border border-[var(--line)] bg-white px-4 py-2 text-sm font-semibold text-[var(--ink)] hover:border-[var(--brand-blue)]"
+            }
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+      <div className="mx-auto mt-8 max-w-[860px] overflow-x-auto rounded-[20px] border border-[var(--line)] bg-white">
+        <table className="w-full min-w-[640px] text-left text-sm">
+          <thead>
+            <tr className="border-b border-[var(--line)] bg-[#fafbfc]">
+              <th scope="col" className="px-5 py-3 font-bold">
+                Tax Rate
+              </th>
+              <th scope="col" className="px-5 py-3 font-bold">
+                Taxable Income Range
+              </th>
+              <th scope="col" className="px-5 py-3 font-bold">
+                Estimated Tax Owed
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.rangeLabel} className="border-b border-[var(--line)] last:border-b-0">
+                <td className="px-5 py-3 font-bold tabular-nums">{Math.round(r.rate * 100)}%</td>
+                <td className="px-5 py-3 tabular-nums">{r.rangeLabel}</td>
+                <td className="px-5 py-3 tabular-nums">{r.formula}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="mx-auto mt-4 max-w-[860px] text-center text-xs leading-5 text-[var(--muted)]">
+        2026 federal brackets on taxable income (IRS Rev. Proc. 2025-32 §4.01). Standard deduction: Single{" "}
+        {formatUSD0(STANDARD_DEDUCTIONS_2026.single)}, Married Filing Jointly{" "}
+        {formatUSD0(STANDARD_DEDUCTIONS_2026["married-joint"])}, Head of Household{" "}
+        {formatUSD0(STANDARD_DEDUCTIONS_2026["head-of-household"])}. Brackets apply to 2026 income; your
+        withholding per paycheck is figured separately under IRS Pub. 15-T.
+      </p>
+    </div>
+  );
+}
