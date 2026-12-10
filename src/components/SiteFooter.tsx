@@ -8,6 +8,8 @@ const CALCULATORS = [
   { href: "/calculators/overtime", name: "Overtime Calculator" },
   { href: "/calculators/pay-raise", name: "Pay Raise Calculator" },
   { href: "/calculators/bonus", name: "Bonus Calculator" },
+  { href: "/calculators/compare", name: "Compare Job Offers" },
+  { href: "/tax-rates", name: "Tax Rates & Brackets" },
   { href: "/calculators", name: "All 35 calculators" },
 ];
 

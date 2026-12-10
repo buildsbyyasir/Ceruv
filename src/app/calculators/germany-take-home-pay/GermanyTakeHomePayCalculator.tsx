@@ -4,9 +4,10 @@ import { useMemo, useState } from "react";
 import { formatEUR, formatPct, FREQUENCY_LABELS, type Frequency } from "@/lib/money";
 import { calculatePaycheck, type PaycheckResult } from "@/lib/tax/engine";
 import { DE_STEUERKLASSE_LABELS, type DeChurchLand, type DeSteuerklasse } from "@/lib/tax/de-2026";
-import { CalculatorShell, Field, inputClass, selectClass } from "@/components/calculator/CalculatorShell";
+import { CalculatorShell, Field, GradientBanner, cardClass, cardTitleClass, columnTitleClass, inputClass, selectClass } from "@/components/calculator/CalculatorShell";
 import { Breakdown, FrequencyTable } from "@/components/calculator/Breakdown";
 import { AssumptionsPanel } from "@/components/calculator/AssumptionsPanel";
+import { ExportPanel } from "@/components/calculator/ExportPanel";
 
 const FREQUENCIES: Frequency[] = ["monthly", "weekly"];
 const STEUERKLASSEN: DeSteuerklasse[] = ["I", "II", "III", "IV", "V", "VI"];
@@ -91,8 +92,12 @@ export default function GermanyTakeHomePayCalculator() {
         { href: "/calculators/australia-take-home-pay", name: "Australia take-home pay calculator" },
       ]}
     >
-      <section className="mt-8 rounded-3xl border border-[var(--line)] bg-white p-6 md:p-8" aria-label="Take-home pay inputs">
-        <div className="grid gap-5 sm:grid-cols-2">
+      <div className="mt-8 grid items-start gap-6 lg:grid-cols-[1fr_1.1fr]">
+        <div>
+          <h2 className={columnTitleClass}>Pay &amp; Tax Inputs</h2>
+          <section className={`mt-4 ${cardClass} p-6`} aria-label="Take-home pay inputs">
+            <h3 className={cardTitleClass}>Enter Your Salary &amp; Details</h3>
+            <div className="mt-5 grid gap-5 sm:grid-cols-2">
           <Field label="Annual salary — Brutto (EUR)" htmlFor="salary">
             <input id="salary" inputMode="decimal" value={salary} onChange={(e) => setSalary(e.target.value)} className={inputClass} />
           </Field>
@@ -140,29 +145,74 @@ export default function GermanyTakeHomePayCalculator() {
             </Field>
           )}
         </div>
-      </section>
-
-      {result ? (
-        <>
-          <section className="mt-8 rounded-3xl bg-[var(--ink)] p-6 text-white md:p-8" aria-live="polite">
-            <p className="text-sm font-semibold text-white/60">Estimated take-home pay (Netto) · per {FREQUENCY_LABELS[freq].toLowerCase()}</p>
-            <p className="mt-2 text-5xl font-bold tracking-tight">{formatEUR(result.netPerPeriod)}</p>
-            <div className="mt-5 grid grid-cols-2 gap-4 border-t border-white/15 pt-5 text-sm md:grid-cols-4">
-              <div><p className="text-xs text-white/50">Gross per payday</p><p className="mt-1 font-bold">{formatEUR(result.grossPerPeriod)}</p></div>
-              <div><p className="text-xs text-white/50">Take-home, annual</p><p className="mt-1 font-bold">{formatEUR(result.netAnnual)}</p></div>
-              <div><p className="text-xs text-white/50">Marginal rate</p><p className="mt-1 font-bold">{formatPct(result.marginalRate)}</p></div>
-              <div><p className="text-xs text-white/50">Effective tax + SV rate</p><p className="mt-1 font-bold">{formatPct(result.effectiveRate)}</p></div>
-            </div>
-            <p className="mt-4 text-xs leading-5 text-white/50">
-              Calendar year 2026 · Lohnsteuer (est.): {formatEUR(result.deLohnsteuerAnnual ?? 0)} a year
-              {result.deMidijob ? " · Midijob (Übergangsbereich) — reduced social-insurance bases apply, see below." : ""}
-            </p>
           </section>
+        </div>
+        <div id="calculator-results">
+          <h2 className={columnTitleClass}>Calculation Results &amp; Breakdown</h2>
+          {result ? (
+        <>
+          <div className={`mt-4 ${cardClass} p-6`}>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h3 className={cardTitleClass}>Earnings Breakdown</h3>
+              <span className="rounded-full bg-[#f4f6fa] px-3 py-1 text-xs font-semibold text-[#4b5563]">Per {FREQUENCY_LABELS[freq]}</span>
+            </div>
+            <div className="mt-4">
+              <GradientBanner
+                label={`Estimated take-home pay (Netto) · per ${FREQUENCY_LABELS[freq].toLowerCase()}`}
+                value={formatEUR(result.netPerPeriod)}
+                secondary={{ label: "Take-home, annual", value: formatEUR(result.netAnnual) }}
+                stats={[
+                  { label: "Gross per payday", value: formatEUR(result.grossPerPeriod) },
+                  { label: "Marginal rate", value: formatPct(result.marginalRate) },
+                  { label: "Effective tax + SV rate", value: formatPct(result.effectiveRate) },
+                  { label: "Lohnsteuer (est.), annual", value: formatEUR(result.deLohnsteuerAnnual ?? 0) },
+                ]}
+                footnote={
+                  <>
+                    Calendar year 2026 · Lohnsteuer (est.): {formatEUR(result.deLohnsteuerAnnual ?? 0)} a year
+                    {result.deMidijob ? " · Midijob (Übergangsbereich) — reduced social-insurance bases apply, see below." : ""}
+                  </>
+                }
+              />
+            </div>
+            <Breakdown lines={result.lines} netAnnual={result.netAnnual} netPerPeriod={result.netPerPeriod} periodLabel={FREQUENCY_LABELS[freq].toLowerCase()} format={formatEUR} plain />
+            <div className="mt-6 border-t border-[#e6eaf0] pt-5">
+              <ExportPanel
+                bare
+                hideLines
+                title="Germany Take-Home Pay Calculator"
+                filename="ceruv-germany-take-home-pay-result"
+                lines={[
+                  { label: "Annual gross salary (EUR)", value: formatEUR(num(salary)) },
+                  { label: "Steuerklasse (tax class)", value: DE_STEUERKLASSE_LABELS[steuerklasse] },
+                  { label: "Church tax", value: churchTax ? `Yes (${churchLand})` : "No" },
+                  { label: "Children under 25", value: children },
+                  { label: "Pay frequency", value: FREQUENCY_LABELS[freq] },
+                  { label: "Gross per period", value: formatEUR(result.grossPerPeriod) },
+                  { label: "Net per period", value: formatEUR(result.netPerPeriod) },
+                  { label: "Net, annual", value: formatEUR(result.netAnnual) },
+                  { label: "Lohnsteuer (est.), annual", value: formatEUR(result.deLohnsteuerAnnual ?? 0) },
+                  { label: "Marginal rate", value: formatPct(result.marginalRate) },
+                  { label: "Effective tax + SV rate", value: formatPct(result.effectiveRate) },
+                ]}
+                url="https://ceruv.com/calculators/germany-take-home-pay"
+              />
+            </div>
+          </div>
 
-          <Breakdown lines={result.lines} netAnnual={result.netAnnual} netPerPeriod={result.netPerPeriod} periodLabel={FREQUENCY_LABELS[freq].toLowerCase()} format={formatEUR} />
+        </>
+      ) : (
+        <p role="alert" className="mt-4 text-sm leading-6 text-red-700">
+          {error ?? "Enter a valid salary above €0 to see your estimated take-home pay."}
+        </p>
+      )}
+        </div>
+      </div>
 
-          <h2 className="mt-10 text-lg font-bold">Same salary, every pay frequency</h2>
-          <p className="mt-1 text-sm text-[var(--muted)]">Monthly figures are the annual PAP amounts divided by 12 — a payroll run computes the monthly Lohnsteuer directly from the monthly zvE, so a payslip can differ by a few euros over the year.</p>
+      {result && (
+        <>
+          <h2 className="mt-10 text-2xl font-bold text-[#0f1524]">Same salary, every pay frequency</h2>
+          <p className="mt-1 text-sm text-[#4b5563]">Monthly figures are the annual PAP amounts divided by 12 — a payroll run computes the monthly Lohnsteuer directly from the monthly zvE, so a payslip can differ by a few euros over the year.</p>
           <FrequencyTable rows={freqRows} format={formatEUR} />
 
           <AssumptionsPanel
@@ -176,17 +226,23 @@ export default function GermanyTakeHomePayCalculator() {
             footerNote="This is an estimate based on the rules above, not tax advice and not a guarantee of your actual pay. Your employer's payroll system, benefits and tax class can change the result. For an authoritative check, compare against your payslip or use the BMF online calculator (bmf-steuerrechner.de)."
           />
         </>
-      ) : (
-        <p role="alert" className="mt-6 text-sm leading-6 text-red-700">
-          {error ?? "Enter a valid salary above €0 to see your estimated take-home pay."}
-        </p>
       )}
 
-      <section className="mt-10 text-sm leading-7 text-[var(--muted)]">
-        <h2 className="text-lg font-bold text-[var(--ink)]">How it works</h2>
-        <p className="mt-2">German wage tax is not the §32a tariff applied to your gross pay. Your employer&apos;s payroll follows the BMF Programmablaufplan (PAP): gross pay minus the €1,230 Arbeitnehmer-Pauschbetrag, the €36 Sonderausgaben-Pauschbetrag and the Vorsorgepauschale gives the zvE (zu versteuerndes Einkommen), and the §32a tariff is applied to that. The Vorsorgepauschale is not your actual social insurance — its health part uses the reduced KV rate of 7.0% (not the 7.3% you actually pay) plus half the Zusatzbeitrag and your care-insurance rate, and the unemployment part is only added when the total stays within €1,900. That is why the BMF&apos;s printed table (Anlage 2) gives a higher Lohnsteuer than the machine PAP: the tables ignore the childless care-insurance surcharge inside the Vorsorgepauschale. On €60,000 in Steuerklasse I the machine PAP gives €9,389 of Lohnsteuer and €37,561 net a year; the table gives €9,514. This calculator implements the machine PAP.</p>
+      <section className="mt-10" aria-label="How the Germany take-home pay calculator works">
+        <h2 className="text-2xl font-bold text-[#0f1524]">How it works</h2>
+        <p className="mt-3 text-sm leading-7 text-[#4b5563]">German wage tax is not the §32a tariff applied to your gross pay. Your employer&apos;s payroll follows the BMF Programmablaufplan (PAP): gross pay minus the €1,230 Arbeitnehmer-Pauschbetrag, the €36 Sonderausgaben-Pauschbetrag and the Vorsorgepauschale gives the zvE (zu versteuerndes Einkommen), and the §32a tariff is applied to that. The Vorsorgepauschale is not your actual social insurance — its health part uses the reduced KV rate of 7.0% (not the 7.3% you actually pay) plus half the Zusatzbeitrag and your care-insurance rate, and the unemployment part is only added when the total stays within €1,900. That is why the BMF&apos;s printed table (Anlage 2) gives a higher Lohnsteuer than the machine PAP: the tables ignore the childless care-insurance surcharge inside the Vorsorgepauschale. On €60,000 in Steuerklasse I the machine PAP gives €9,389 of Lohnsteuer and €37,561 net a year; the table gives €9,514. This calculator implements the machine PAP.</p>
         <p className="mt-3">Your Steuerklasse changes the tariff, not the rates: Kl. I, II and IV use the Grundtarif (nothing up to the €12,348 Grundfreibetrag, then 14% rising to 24%, 42% and 45%); Kl. III uses the Splittingtarif (twice the tax on half your zvE — so a married earner in Kl. III pays much less withholding, and their spouse in Kl. V pays correspondingly more, with no Grundfreibetrag at all); Kl. VI, for a second job, uses a separate formula that this calculator does not implement yet. The Solidaritätszuschlag is 5.5% of your Lohnsteuer, but only when the Lohnsteuer is above €20,350 (€40,700 in Kl. III), with a Gleitzone that softens the jump. Church tax, if you pay it, is 8% of the Lohnsteuer in Bayern and Baden-Württemberg and 9% elsewhere — and both Soli and church tax are computed on a fictitious Lohnsteuer that deducts the Kinderfreibetrag (€4,878 per child per parent) from your zvE first.</p>
         <p className="mt-3">Social insurance is four separate branches with two ceilings: pension (RV, 9.3%) and unemployment (AV, 1.3%) stop at €101,400 a year; health (KV, 7.3% plus half your fund&apos;s Zusatzbeitrag) and care (PV, 1.8% with children, 2.4% childless from age 23, less per extra child under 25) stop at €69,750 a year. Above the €77,400 Jahresarbeitsentgeltgrenze you may choose private health insurance instead — that is not modelled here. If your monthly pay is €603 or less you are in a Minijob, a separate regime this calculator does not cover; between €603.01 and €2,000 a month you are in a Midijob (Übergangsbereich), where social insurance is charged on reduced bases (factor F 2026 = 0.6619) so the employee share starts near zero and rises to the regular split at €2,000. There is no statutory overtime premium in Germany — the rate is whatever your contract or Tarifvertrag says — and no statutory 13th month.</p>
+      </section>
+
+      <section className="mt-10" aria-label="Frequently asked questions">
+        <h2 className="text-2xl font-bold text-[#0f1524]">Frequently asked questions</h2>
+        <div className="mt-4 space-y-5 text-sm leading-7 text-[#4b5563]">
+          <div><h3 className="font-bold text-[#0f1524]">What is the solidarity surcharge (Solidaritätszuschlag)?</h3><p>The surcharge is 5.5% of your income tax, but only above the exemption limit — €19,950 a year for a single person (tax class I). Only high earners pay it.</p></div>
+          <div><h3 className="font-bold text-[#0f1524]">How is church tax worked out?</h3><p>Church tax is 8% of your income tax in Bavaria and Baden-Württemberg, and 9% elsewhere, capped at 3.5% of your income.</p></div>
+          <div><h3 className="font-bold text-[#0f1524]">What are the social insurance limits?</h3><p>Health and nursing-care insurance (KV/PV) is capped at €66,150 a year; pension and unemployment insurance (RV/ALV) at €96,600 a year in the West and €94,800 in the East. Above the caps, no further contributions are due.</p></div>
+          <div><h3 className="font-bold text-[#0f1524]">Why is tax class 1 the default?</h3><p>Class 1 is for unmarried people with no children. Classes 3/5 and 4/4 are for married couples; class 6 is for a second job.</p></div>
+        </div>
       </section>
     </CalculatorShell>
   );

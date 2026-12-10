@@ -5,10 +5,11 @@ import { useRouter } from "next/navigation";
 import { formatPct, formatUSD, FREQUENCY_LABELS, type Frequency } from "@/lib/money";
 import type { FilingStatus } from "@/lib/tax/us-2026";
 import { calculateMichiganPaycheck, MI_DATASET, type MichiganCity, type MichiganCityResidency } from "@/lib/tax/us-states-b";
-import { CalculatorShell, Field, inputClass, selectClass } from "@/components/calculator/CalculatorShell";
+import { CalculatorShell, Field, inputClass, selectClass, GradientBanner, VisualBreakdownBar, SEGMENT_COLORS, cardClass, cardTitleClass, columnTitleClass, primaryButtonClass, scrollToResults, secondaryButtonClass } from "@/components/calculator/CalculatorShell";
 import { Breakdown } from "@/components/calculator/Breakdown";
 import { AssumptionsPanel } from "@/components/calculator/AssumptionsPanel";
 import { ExportPanel } from "@/components/calculator/ExportPanel";
+import { FaqAccordion } from "@/components/calculator/FaqAccordion";
 
 const FREQUENCIES: Frequency[] = ["weekly", "biweekly", "semimonthly", "monthly"];
 const TIER_A_STATES = [
@@ -77,9 +78,26 @@ export default function MichiganPaycheckCalculator() {
 
   const hourlyBelowFederal = payType === "hourly" && num(hourlyRate) > 0 && num(hourlyRate) < 7.25;
 
+  const resetForm = () => {
+    setPayType("salary");
+    setSalary("72000");
+    setHourlyRate("28");
+    setRegHours("40");
+    setOtHours("0");
+    setFreq("biweekly");
+    setStatus("single");
+    setDependents("0");
+    setPreTax("0");
+    setPostTax("0");
+    setCity("none");
+    setResidency("resident");
+  };
+
   return (
     <CalculatorShell
       title="Michigan Paycheck Calculator"
+      heading="Michigan Paycheck Calculator"
+      badge="100% Free • No Account Required • Verified Michigan 2026 Rules"
       intro="See your 2026 take-home pay after federal tax, Michigan's flat 4.25% income tax, FICA — and Detroit or Grand Rapids city tax, if it applies to you."
       breadcrumb="Michigan paycheck"
       related={[
@@ -92,8 +110,12 @@ export default function MichiganPaycheckCalculator() {
         { href: "/calculators/bonus", name: "Bonus calculator" },
       ]}
     >
-      <section className="mt-8 rounded-3xl border border-[var(--line)] bg-white p-6 shadow-sm md:p-8" aria-label="Michigan paycheck inputs">
-        <div className="grid gap-5 sm:grid-cols-2">
+      <div className="mt-8 grid items-start gap-6 lg:grid-cols-[1fr_1.1fr]">
+      <div>
+        <h2 className={columnTitleClass}>Pay &amp; Hours Input</h2>
+        <section className={`mt-4 ${cardClass} p-6`} aria-label="Michigan paycheck inputs">
+          <h3 className={cardTitleClass}>Enter Your Michigan Pay Details</h3>
+        <div className="mt-5 grid gap-5 sm:grid-cols-2">
           <Field label="Change state" htmlFor="state-select" hint="You're viewing the Michigan calculator. Pick another state to open its calculator.">
             <select id="state-select" value="/calculators/michigan-paycheck" onChange={(e) => router.push(e.target.value)} className={selectClass}>
               {TIER_A_STATES.map((s) => (
@@ -162,45 +184,79 @@ export default function MichiganPaycheckCalculator() {
             </Field>
           )}
         </div>
-      </section>
-
+          <div className="mt-6 flex flex-wrap gap-3">
+            <button type="button" className={primaryButtonClass} onClick={scrollToResults}>
+              Calculate Take-Home Pay
+            </button>
+            <button type="button" className={secondaryButtonClass} onClick={resetForm}>
+              Reset Form
+            </button>
+          </div>
+        </section>
+      </div>
+      <div id="calculator-results">
+        <h2 className={columnTitleClass}>Calculation Results &amp; Breakdown</h2>
       {hourlyBelowFederal && (
-        <p role="alert" className="mt-6 text-sm text-red-700">Hourly rate is below the federal minimum wage of $7.25/hour.</p>
+        <p role="alert" className="mt-4 text-sm text-red-700">Hourly rate is below the federal minimum wage of $7.25/hour.</p>
       )}
-
       {result ? (
-        <>
-          <section className="mt-8 rounded-3xl bg-[var(--ink)] p-6 text-white md:p-8" aria-live="polite">
-            <p className="text-sm font-semibold text-white/60">Estimated take-home pay · per {FREQUENCY_LABELS[freq].toLowerCase()}</p>
-            <p className="mt-2 text-5xl font-bold tracking-tight">{formatUSD(result.netPerPeriod)}</p>
-            <div className="mt-5 grid grid-cols-2 gap-4 border-t border-white/15 pt-5 text-sm md:grid-cols-4">
-              <div><p className="text-xs text-white/50">Gross per paycheck</p><p className="mt-1 font-bold">{formatUSD(result.grossPerPeriod)}</p></div>
-              <div><p className="text-xs text-white/50">Take-home, annual</p><p className="mt-1 font-bold">{formatUSD(result.netAnnual)}</p></div>
-              <div><p className="text-xs text-white/50">Monthly take-home</p><p className="mt-1 font-bold">{formatUSD(result.netAnnual / 12)}</p></div>
-              <div><p className="text-xs text-white/50">Effective tax rate</p><p className="mt-1 font-bold">{formatPct(result.effectiveRate)}</p></div>
+        <div className={`mt-4 ${cardClass} p-6`}>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h3 className={cardTitleClass}>Earnings Breakdown</h3>
+            <span className="rounded-full bg-[#f4f6fa] px-3 py-1 text-xs font-semibold text-[#4b5563]">{FREQUENCY_LABELS[freq]} Summary</span>
+          </div>
+          <div className="mt-4">
+            <GradientBanner
+              label={<>Estimated take-home pay · per {FREQUENCY_LABELS[freq].toLowerCase()}</>}
+              value={<>{formatUSD(result.netPerPeriod)}</>}
+              stats={[
+                { label: <>Gross per paycheck</>, value: <>{formatUSD(result.grossPerPeriod)}</> },
+                { label: <>Take-home, annual</>, value: <>{formatUSD(result.netAnnual)}</> },
+                { label: <>Monthly take-home</>, value: <>{formatUSD(result.netAnnual / 12)}</> },
+                { label: <>Effective tax rate</>, value: <>{formatPct(result.effectiveRate)}</> },
+              ]}
+              footnote={<>Marginal federal rate {formatPct(result.marginalFederalRate)} · Michigan rate 4.25% flat · Annual federal tax liability (est.) {formatUSD(result.federalLiabilityAnnual)} · Withheld over the year (est.) {formatUSD(result.federalWithholdingAnnual)}</>}
+            />
+
+            <Breakdown plain lines={result.lines} netAnnual={result.netAnnual} netPerPeriod={result.netPerPeriod} periodLabel={FREQUENCY_LABELS[freq].toLowerCase()} />
+            <VisualBreakdownBar
+              title="Visual Breakdown"
+              rightLabel="Net Take-Home"
+              rightValue={formatUSD(result.netAnnual)}
+              segments={[
+                { label: "Take-home", value: result.netAnnual, color: SEGMENT_COLORS.indigo, display: formatUSD(result.netAnnual) },
+                { label: "Taxes", value: result.lines.filter((l) => l.kind === "tax").reduce((n, l) => n + l.amountAnnual, 0), color: SEGMENT_COLORS.rose, display: formatUSD(result.lines.filter((l) => l.kind === "tax").reduce((n, l) => n + l.amountAnnual, 0)) },
+                { label: "Deductions", value: result.lines.filter((l) => l.kind === "deduction").reduce((n, l) => n + l.amountAnnual, 0), color: SEGMENT_COLORS.amber, display: formatUSD(result.lines.filter((l) => l.kind === "deduction").reduce((n, l) => n + l.amountAnnual, 0)) },
+              ]}
+            />
+
+            <div className="mt-6 border-t border-[#e6eaf0] pt-5">
+              <ExportPanel
+                bare
+                hideLines
+                title="Michigan Paycheck Calculator — Ceruv (2026)"
+                filename="ceruv-michigan-paycheck-2026"
+                lines={exportLines}
+                url="https://ceruv.com/calculators/michigan-paycheck"
+              />
             </div>
-            <p className="mt-4 text-xs leading-5 text-white/50">
-              Marginal federal rate {formatPct(result.marginalFederalRate)} · Michigan rate 4.25% flat ·
-              Annual federal tax liability (est.) {formatUSD(result.federalLiabilityAnnual)} · Withheld over the year (est.) {formatUSD(result.federalWithholdingAnnual)}
-            </p>
-          </section>
+          </div>
+        </div>
+      ) : (
+        <p role="alert" className="mt-4 text-sm text-red-700">Enter a valid pay amount above $0 (and up to $10,000,000 annualised) to see your estimated take-home pay.</p>
+      )}
+      </div>
+      </div>
 
-          <Breakdown lines={result.lines} netAnnual={result.netAnnual} netPerPeriod={result.netPerPeriod} periodLabel={FREQUENCY_LABELS[freq].toLowerCase()} />
-
-          <ExportPanel
-            title="Michigan Paycheck Calculator — Ceruv (2026)"
-            filename="ceruv-michigan-paycheck-2026"
-            lines={exportLines}
-            url="https://ceruv.com/calculators/michigan-paycheck"
-          />
-
-          <section className="mt-6 rounded-2xl border border-[var(--line)] bg-white p-5 text-sm leading-6 shadow-sm" aria-label="Estimated withholding">
-            <h2 className="font-bold">Estimated withholding — what your paycheck may actually show</h2>
-            <p className="mt-2 text-[var(--muted)]">
+      {result && (
+        <>
+          <section className={`mt-6 ${cardClass} p-5 text-sm leading-6`} aria-label="Estimated withholding">
+            <h2 className="font-bold text-[#0f1524]">Estimated withholding — what your paycheck may actually show</h2>
+            <p className="mt-2 text-[#4b5563]">
               Federal withholding (IRS Pub. 15-T Worksheet 1A) {formatUSD(result.federalWithholdingPerPeriod)} per paycheck · Michigan withholding
               (Form 446 direct percentage) {formatUSD(result.stateWithholdingPerPeriod ?? 0)} per paycheck · Social Security {formatUSD(result.socialSecurityPerPeriod)} ·
               Medicare {formatUSD(result.medicarePerPeriod)}.
-              Estimated withheld take-home: <strong>{formatUSD(
+              Estimated withheld take-home: <strong className="text-[#0f1524]">{formatUSD(
                 result.grossPerPeriod -
                   (result.federalWithholdingPerPeriod +
                     (result.stateWithholdingPerPeriod ?? 0) +
@@ -212,35 +268,11 @@ export default function MichiganPaycheckCalculator() {
                     (result.cityTaxAnnual > 0 ? Math.round((result.cityTaxAnnual / result.periods) * 100) / 100 : 0)),
               )}</strong> per paycheck.
             </p>
-            <p className="mt-2 text-xs leading-5 text-[var(--muted)]">
+            <p className="mt-2 text-xs leading-5 text-[#4b5563]">
               Withholding is your employer&apos;s per-paycheck estimate — it is not your final tax. Michigan withholding is a direct percentage:
               4.25% of pay after the $5,900-per-exemption allowance, prorated by pay period. If no MI-W4 is on file, the employer withholds with zero
               exemptions. The federal line in the main result is the annual liability divided by pay periods, not the Pub. 15-T withholding above.
             </p>
-          </section>
-
-          <section className="mt-10 text-sm leading-7 text-[var(--muted)]">
-            <h2 className="text-lg font-bold text-[var(--ink)]">How it works</h2>
-            <p className="mt-2">
-              Michigan is a flat-rate state: one rate, 4.25%, on your federal adjusted gross income minus the personal exemption ($5,900 per person —
-              yourself, your spouse on a joint return, and each dependent). Michigan has no standard deduction of its own. Federal tax uses the 2026
-              brackets on taxable income after the federal standard deduction. Social Security (6.2%) stops at $184,500 of wages for the year; Medicare
-              (1.45%) applies to all wages. Detroit and Grand Rapids levy a city income tax on top — Detroit 2.4% for residents and 1.2% for
-              nonresidents who work in the city, Grand Rapids 1.5% and 0.75%. City tax is administered by the Michigan Department of Treasury.
-            </p>
-            <h2 className="mt-8 text-lg font-bold text-[var(--ink)]">Worked example</h2>
-            <p className="mt-2">
-              Single, $72,000 salary, biweekly, no city tax: federal tax $7,010.00 a year ($269.62 per paycheck), Social Security $171.69, Medicare
-              $40.15, Michigan tax $108.05 — take-home $2,179.72 per paycheck. A Detroit resident earning $28 an hour with 5 overtime hours a week
-              ($69,160 a year) pays a further $31.64 a week in Detroit city tax, taking home $1,022.12 a week instead of $1,053.76.
-            </p>
-            <h2 className="mt-8 text-lg font-bold text-[var(--ink)]">Frequently asked questions</h2>
-            <div className="mt-2 space-y-4">
-              <div><p className="font-bold text-[var(--ink)]">Is Michigan tax really a flat rate?</p><p>Yes — 4.25% for tax year 2026, confirmed by the Michigan Department of Treasury letter of 15 April 2026. There are no graduated Michigan brackets.</p></div>
-              <div><p className="font-bold text-[var(--ink)]">What is the $5,900 exemption?</p><p>The Michigan personal exemption: $5,900 per person for 2026. It is corroborated from Treasury Form 446 — the michigan.gov page returned HTTP 403 when the verification pass tried to read it directly, so it is labelled corroborated, not directly verified, until a direct re-read is done.</p></div>
-              <div><p className="font-bold text-[var(--ink)]">Do I owe Detroit city tax?</p><p>Only if you live in Detroit (2.4%) or work in Detroit as a nonresident (1.2%). The same idea applies in Grand Rapids (1.5% / 0.75%). City tax is optional on this page and off by default — it never applies unless you select a city.</p></div>
-              <div><p className="font-bold text-[var(--ink)]">Does Michigan have a state disability tax?</p><p>No. Michigan has no separate state Social Security or disability payroll tax on wages in this calculator.</p></div>
-            </div>
           </section>
 
           <AssumptionsPanel
@@ -264,9 +296,36 @@ export default function MichiganPaycheckCalculator() {
             warnings={result.warnings}
           />
         </>
-      ) : (
-        <p role="alert" className="mt-6 text-sm text-red-700">Enter a valid pay amount above $0 (and up to $10,000,000 annualised) to see your estimated take-home pay.</p>
       )}
+
+      <section className="mt-10 text-sm leading-7 text-[var(--muted)]">
+        <h2 className="text-lg font-bold text-[var(--ink)]">How it works</h2>
+        <p className="mt-2">
+          Michigan is a flat-rate state: one rate, 4.25%, on your federal adjusted gross income minus the personal exemption ($5,900 per person —
+          yourself, your spouse on a joint return, and each dependent). Michigan has no standard deduction of its own. Federal tax uses the 2026
+          brackets on taxable income after the federal standard deduction. Social Security (6.2%) stops at $184,500 of wages for the year; Medicare
+          (1.45%) applies to all wages. Detroit and Grand Rapids levy a city income tax on top — Detroit 2.4% for residents and 1.2% for
+          nonresidents who work in the city, Grand Rapids 1.5% and 0.75%. City tax is administered by the Michigan Department of Treasury.
+        </p>
+        <h2 className="mt-8 text-lg font-bold text-[var(--ink)]">Worked example</h2>
+        <p className="mt-2">
+          Single, $72,000 salary, biweekly, no city tax: federal tax $7,010.00 a year ($269.62 per paycheck), Social Security $171.69, Medicare
+          $40.15, Michigan tax $108.05 — take-home $2,179.72 per paycheck. A Detroit resident earning $28 an hour with 5 overtime hours a week
+          ($69,160 a year) pays a further $31.64 a week in Detroit city tax, taking home $1,022.12 a week instead of $1,053.76.
+        </p>
+      </section>
+
+      <section className="mt-12" aria-label="Frequently asked questions">
+        <h2 className="text-2xl font-bold text-[#0f1524]">Frequently Asked Questions</h2>
+        <FaqAccordion
+          items={[
+            { q: "Is Michigan tax really a flat rate?", a: "Yes — 4.25% for tax year 2026, confirmed by the Michigan Department of Treasury letter of 15 April 2026. There are no graduated Michigan brackets." },
+            { q: "What is the $5,900 exemption?", a: "The Michigan personal exemption: $5,900 per person for 2026. It is corroborated from Treasury Form 446 — the michigan.gov page returned HTTP 403 when the verification pass tried to read it directly, so it is labelled corroborated, not directly verified, until a direct re-read is done." },
+            { q: "Do I owe Detroit city tax?", a: "Only if you live in Detroit (2.4%) or work in Detroit as a nonresident (1.2%). The same idea applies in Grand Rapids (1.5% / 0.75%). City tax is optional on this page and off by default — it never applies unless you select a city." },
+            { q: "Does Michigan have a state disability tax?", a: "No. Michigan has no separate state Social Security or disability payroll tax on wages in this calculator." },
+          ]}
+        />
+      </section>
 
       <p className="mt-8 text-xs leading-5 text-[var(--muted)]">
         Tax year 2026 — figures verified 10 Dec 2026. Dataset {MI_DATASET.version}. The $5,900 Michigan personal exemption and the $600 Detroit

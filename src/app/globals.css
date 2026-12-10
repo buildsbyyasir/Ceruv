@@ -79,3 +79,64 @@
     outline-offset: 3px;
   }
 }
+
+/**
+ * Shared directory-page utilities (used by the /calculators directory and
+ * its cards). They live in `@layer components` — never unlayered — so
+ * Tailwind utilities (later layer) can still override them, and the
+ * `@layer base` anchor fix above keeps gradient-button text white.
+ */
+@layer components {
+  /* Primary gradient CTA — indigo → violet, always white text. */
+  .btn-gradient {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 0.5rem;
+    background: linear-gradient(90deg, #4f46e5, #7c3aed);
+    color: #ffffff;
+    font-weight: 700;
+    box-shadow: 0 8px 20px rgba(79, 70, 229, 0.35);
+    transition: opacity 0.2s ease;
+  }
+  .btn-gradient:hover {
+    opacity: 0.92;
+  }
+  /* White card — soft border/shadow, ~14px radius. */
+  .card-white {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+    box-shadow: 0 1px 2px rgba(15, 21, 36, 0.04);
+  }
+  /* Lavender pill badge — indigo text on #E4E9FD. */
+  .pill-badge {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 9999px;
+    background: #e4e9fd;
+    color: #4f46e5;
+    font-weight: 700;
+  }
+  /* Filter pill — inactive white, active white pill with shadow + ink text
+     (matches the homepage suite tabs and the directory screenshot). */
+  .filter-tab {
+    border: 1px solid var(--line);
+    border-radius: 9999px;
+    background: #ffffff;
+    color: var(--ink-soft);
+    font-weight: 600;
+    transition: all 0.15s ease;
+  }
+  .filter-tab:hover {
+    border-color: var(--brand-blue);
+    color: var(--brand-blue);
+  }
+  .filter-tab[aria-pressed="true"] {
+    border-color: var(--line);
+    background: #ffffff;
+    color: var(--ink);
+    box-shadow: 0 1px 4px rgba(15, 21, 36, 0.12);
+  }
+}

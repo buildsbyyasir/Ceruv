@@ -8,8 +8,8 @@ import { CalculatorSearch } from "./CalculatorSearch";
 const NAV = [
   { href: "/", label: "Home" },
   { href: "/calculators", label: "Calculators" },
-  { href: "/#compare", label: "Compare Offers" },
-  { href: "/#tax-brackets", label: "Tax Rates" },
+  { href: "/calculators/compare", label: "Compare Offers" },
+  { href: "/tax-rates", label: "Tax Rates" },
   { href: "/guides", label: "Guides" },
   { href: "/#faq", label: "FAQ" },
 ];
@@ -45,7 +45,17 @@ export function SiteHeader() {
             aria-label={open ? "Close menu" : "Open menu"}
             onClick={() => setOpen((v) => !v)}
           >
-            <span aria-hidden="true" className="text-xl leading-none">{open ? "×" : "☰"}</span>
+            <span aria-hidden="true" className="flex items-center justify-center">
+              {open ? (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="h-5 w-5">
+                  <path d="M18 6 6 18M6 6l12 12" />
+                </svg>
+              ) : (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="h-5 w-5">
+                  <path d="M4 7h16M4 12h16M4 17h16" />
+                </svg>
+              )}
+            </span>
           </button>
         </div>
       </div>

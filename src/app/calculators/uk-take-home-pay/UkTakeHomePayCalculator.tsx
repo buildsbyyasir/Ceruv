@@ -4,9 +4,10 @@ import { useMemo, useState } from "react";
 import { formatGBP, formatPct, FREQUENCY_LABELS, type Frequency } from "@/lib/money";
 import { calculatePaycheck, type PaycheckResult } from "@/lib/tax/engine";
 import { GB_NATION_LABELS, PENSION_ARRANGEMENT_LABELS, type GbNation, type PensionArrangement, type StudentLoanPlan } from "@/lib/tax/gb-2026";
-import { CalculatorShell, Field, inputClass, selectClass } from "@/components/calculator/CalculatorShell";
+import { CalculatorShell, Field, GradientBanner, cardClass, cardTitleClass, columnTitleClass, inputClass, primaryButtonClass, scrollToResults, selectClass } from "@/components/calculator/CalculatorShell";
 import { Breakdown, FrequencyTable } from "@/components/calculator/Breakdown";
 import { AssumptionsPanel } from "@/components/calculator/AssumptionsPanel";
+import { ExportPanel } from "@/components/calculator/ExportPanel";
 
 const FREQUENCIES: Frequency[] = ["weekly", "fortnightly", "four-weekly", "monthly"];
 const NATIONS: GbNation[] = ["england", "wales", "northern-ireland", "scotland"];
@@ -85,8 +86,12 @@ export default function UkTakeHomePayCalculator() {
         { href: "/calculators/overtime", name: "Overtime calculator" },
       ]}
     >
-      <section className="mt-8 rounded-3xl border border-[var(--line)] bg-white p-6 md:p-8" aria-label="Take-home pay inputs">
-        <div className="grid gap-5 sm:grid-cols-2">
+      <div className="mt-8 grid items-start gap-6 lg:grid-cols-[1fr_1.1fr]">
+        <div>
+          <h2 className={columnTitleClass}>Pay &amp; Tax Inputs</h2>
+          <section className={`mt-4 ${cardClass} p-6`} aria-label="Take-home pay inputs">
+            <h3 className={cardTitleClass}>Enter Your Salary &amp; Details</h3>
+            <div className="mt-5 grid gap-5 sm:grid-cols-2">
           <Field label="Annual salary (GBP)" htmlFor="salary">
             <input id="salary" inputMode="decimal" value={salary} onChange={(e) => setSalary(e.target.value)} className={inputClass} />
           </Field>
@@ -139,29 +144,76 @@ export default function UkTakeHomePayCalculator() {
             </>
           )}
         </div>
-      </section>
-
-      {result ? (
-        <>
-          <section className="mt-8 rounded-3xl bg-[var(--ink)] p-6 text-white md:p-8" aria-live="polite">
-            <p className="text-sm font-semibold text-white/60">Estimated take-home pay · per {FREQUENCY_LABELS[freq].toLowerCase()}</p>
-            <p className="mt-2 text-5xl font-bold tracking-tight">{formatGBP(result.netPerPeriod)}</p>
-            <div className="mt-5 grid grid-cols-2 gap-4 border-t border-white/15 pt-5 text-sm md:grid-cols-4">
-              <div><p className="text-xs text-white/50">Gross per payday</p><p className="mt-1 font-bold">{formatGBP(result.grossPerPeriod)}</p></div>
-              <div><p className="text-xs text-white/50">Take-home, annual</p><p className="mt-1 font-bold">{formatGBP(result.netAnnual)}</p></div>
-              <div><p className="text-xs text-white/50">Marginal rate</p><p className="mt-1 font-bold">{formatPct(result.marginalRate)}</p></div>
-              <div><p className="text-xs text-white/50">Effective tax + NI rate</p><p className="mt-1 font-bold">{formatPct(result.effectiveRate)}</p></div>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <button type="button" className={primaryButtonClass} onClick={scrollToResults}>
+                Calculate Take-Home Pay
+              </button>
             </div>
-            <p className="mt-4 text-xs leading-5 text-white/50">
-              Tax year 2026/27 (6 April 2026 – 5 April 2027) · Income Tax (est.): {formatGBP(result.annualFederalLiability)} a year
-              {nation === "scotland" ? " · Scottish bands apply — the same salary in England would pay less tax." : ""}
-            </p>
           </section>
+        </div>
+        <div id="calculator-results">
+          <h2 className={columnTitleClass}>Calculation Results &amp; Breakdown</h2>
+          {result ? (
+        <>
+          <div className={`mt-4 ${cardClass} p-6`}>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h3 className={cardTitleClass}>Earnings Breakdown</h3>
+              <span className="rounded-full bg-[#f4f6fa] px-3 py-1 text-xs font-semibold text-[#4b5563]">Per {FREQUENCY_LABELS[freq]}</span>
+            </div>
+            <div className="mt-4">
+              <GradientBanner
+                label={`Estimated take-home pay · per ${FREQUENCY_LABELS[freq].toLowerCase()}`}
+                value={formatGBP(result.netPerPeriod)}
+                secondary={{ label: "Take-home, annual", value: formatGBP(result.netAnnual) }}
+                stats={[
+                  { label: "Gross per payday", value: formatGBP(result.grossPerPeriod) },
+                  { label: "Marginal rate", value: formatPct(result.marginalRate) },
+                  { label: "Effective tax + NI rate", value: formatPct(result.effectiveRate) },
+                  { label: "Income Tax (est.), annual", value: formatGBP(result.annualFederalLiability) },
+                ]}
+                footnote={
+                  <>
+                    Tax year 2026/27 (6 April 2026 – 5 April 2027) · Income Tax (est.): {formatGBP(result.annualFederalLiability)} a year
+                    {nation === "scotland" ? " · Scottish bands apply — the same salary in England would pay less tax." : ""}
+                  </>
+                }
+              />
+            </div>
+            <Breakdown lines={result.lines} netAnnual={result.netAnnual} netPerPeriod={result.netPerPeriod} periodLabel={FREQUENCY_LABELS[freq].toLowerCase()} format={formatGBP} plain />
+            <div className="mt-6 border-t border-[#e6eaf0] pt-5">
+              <ExportPanel
+                bare
+                hideLines
+                title="UK Take-Home Pay Calculator"
+                filename="ceruv-uk-take-home-pay-result"
+                lines={[
+                  { label: "Annual salary (GBP)", value: formatGBP(num(salary)) },
+                  { label: "Nation", value: GB_NATION_LABELS[nation] },
+                  { label: "Tax code", value: taxCode },
+                  { label: "Pay frequency", value: FREQUENCY_LABELS[freq] },
+                  { label: "Gross per payday", value: formatGBP(result.grossPerPeriod) },
+                  { label: "Take-home per payday", value: formatGBP(result.netPerPeriod) },
+                  { label: "Take-home, annual", value: formatGBP(result.netAnnual) },
+                  { label: "Income Tax (est.), annual", value: formatGBP(result.annualFederalLiability) },
+                  { label: "Marginal rate", value: formatPct(result.marginalRate) },
+                  { label: "Effective tax + NI rate", value: formatPct(result.effectiveRate) },
+                ]}
+                url="https://ceruv.com/calculators/uk-take-home-pay"
+              />
+            </div>
+          </div>
 
-          <Breakdown lines={result.lines} netAnnual={result.netAnnual} netPerPeriod={result.netPerPeriod} periodLabel={FREQUENCY_LABELS[freq].toLowerCase()} format={formatGBP} />
+        </>
+      ) : (
+        <p role="alert" className="mt-4 text-sm text-red-700">Enter a valid salary above £0 and a standard tax code (for example 1257L or S1257L) to see your estimated take-home pay.</p>
+      )}
+        </div>
+      </div>
 
-          <h2 className="mt-10 text-lg font-bold">Same salary, every pay frequency</h2>
-          <p className="mt-1 text-sm text-[var(--muted)]">National Insurance is worked out per payday, so the annual total can differ by a few pounds between frequencies — that is how HMRC works it out, not an error.</p>
+      {result && (
+        <>
+          <h2 className="mt-10 text-2xl font-bold text-[#0f1524]">Same salary, every pay frequency</h2>
+          <p className="mt-1 text-sm text-[#4b5563]">National Insurance is worked out per payday, so the annual total can differ by a few pounds between frequencies — that is how HMRC works it out, not an error.</p>
           <FrequencyTable rows={freqRows} format={formatGBP} />
 
           <AssumptionsPanel
@@ -175,13 +227,21 @@ export default function UkTakeHomePayCalculator() {
             footerNote="This is an estimate based on the rules above, not tax advice and not a guarantee of your actual pay. Your employer's payroll system, benefits, tax code and pension arrangement can change the result. For an authoritative check, compare against your payslip or use HMRC's PAYE tools on GOV.UK."
           />
         </>
-      ) : (
-        <p role="alert" className="mt-6 text-sm text-red-700">Enter a valid salary above £0 and a standard tax code (for example 1257L or S1257L) to see your estimated take-home pay.</p>
       )}
 
-      <section className="mt-10 text-sm leading-7 text-[var(--muted)]">
-        <h2 className="text-lg font-bold text-[var(--ink)]">How it works</h2>
-        <p className="mt-2">Income Tax is cumulative across the tax year: your Personal Allowance (£12,570 on code 1257L, tapered by £1 for every £2 of income over £100,000, down to £0 at £125,140) is taken off your salary, and the rest is taxed through the bands — 20% / 40% / 45% in England, Wales and Northern Ireland, or 19% / 20% / 21% / 42% / 45% / 48% in Scotland. National Insurance is different: it is worked out on each payday on its own (Class 1, Category A — 8% above the Primary Threshold up to the Upper Earnings Limit, 2% above), so a bonus payday pays more NI that month. That is why the annual NI figure can differ by a few pounds from 8% of your annual pay above £12,570 — for example, £45,000 paid monthly gives £2,593.92 of NI, not £2,594.40. Student loan repayment is 9% of pay above your plan threshold (6% above £21,000 for a Postgraduate Loan) and does not reduce your tax or NI. Overtime in the UK has no statutory premium — the rate is whatever your contract says, so it is not assumed here; overtime pay is taxed as ordinary pay.</p>
+      <section className="mt-10" aria-label="How the UK take-home pay calculator works">
+        <h2 className="text-2xl font-bold text-[#0f1524]">How it works</h2>
+        <p className="mt-3 text-sm leading-7 text-[#4b5563]">Income Tax is cumulative across the tax year: your Personal Allowance (£12,570 on code 1257L, tapered by £1 for every £2 of income over £100,000, down to £0 at £125,140) is taken off your salary, and the rest is taxed through the bands — 20% / 40% / 45% in England, Wales and Northern Ireland, or 19% / 20% / 21% / 42% / 45% / 48% in Scotland. National Insurance is different: it is worked out on each payday on its own (Class 1, Category A — 8% above the Primary Threshold up to the Upper Earnings Limit, 2% above), so a bonus payday pays more NI that month. That is why the annual NI figure can differ by a few pounds from 8% of your annual pay above £12,570 — for example, £45,000 paid monthly gives £2,593.92 of NI, not £2,594.40. Student loan repayment is 9% of pay above your plan threshold (6% above £21,000 for a Postgraduate Loan) and does not reduce your tax or NI. Overtime in the UK has no statutory premium — the rate is whatever your contract says, so it is not assumed here; overtime pay is taxed as ordinary pay.</p>
+      </section>
+
+      <section className="mt-10" aria-label="Frequently asked questions">
+        <h2 className="text-2xl font-bold text-[#0f1524]">Frequently asked questions</h2>
+        <div className="mt-4 space-y-5 text-sm leading-7 text-[#4b5563]">
+          <div><h3 className="font-bold text-[#0f1524]">What is a tax code, and what does 1257L mean?</h3><p>Your tax code tells your employer how much tax-free pay to give you. 1257L is the standard code: a £12,570 Personal Allowance, so the first £12,570 of your salary is tax-free. Scottish codes start with S, for example S1257L. BR, D0 and K codes are not supported yet.</p></div>
+          <div><h3 className="font-bold text-[#0f1524]">How is my student loan repayment worked out?</h3><p>Repayment is 9% of your pay above your plan threshold (Plan 1 £26,900 · Plan 2 £29,385 · Plan 4 £33,795 · Plan 5 £25,000), and 6% above £21,000 for a Postgraduate Loan. It does not reduce your tax or National Insurance.</p></div>
+          <div><h3 className="font-bold text-[#0f1524]">Why does my National Insurance differ between pay frequencies?</h3><p>National Insurance is worked out on each payday on its own (Class 1, Category A — 8% above the Primary Threshold up to the Upper Earnings Limit, 2% above), so the annual total can differ by a few pounds between frequencies. That is how HMRC works it out, not an error.</p></div>
+          <div><h3 className="font-bold text-[#0f1524]">Does overtime pay affect my take-home pay?</h3><p>Overtime in the UK has no statutory premium — the rate is whatever your contract says — and overtime pay is taxed as ordinary pay. It is not assumed here; add it to your salary if you want it included.</p></div>
+        </div>
       </section>
     </CalculatorShell>
   );

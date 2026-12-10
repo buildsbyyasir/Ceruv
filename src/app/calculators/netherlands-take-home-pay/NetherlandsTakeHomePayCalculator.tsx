@@ -4,9 +4,10 @@ import { useMemo, useState } from "react";
 import { formatEUR, formatPct, FREQUENCY_LABELS, type Frequency } from "@/lib/money";
 import { calculatePaycheck, type PaycheckResult } from "@/lib/tax/engine";
 import { NL_AOW_STATUS_LABELS, type NlAowStatus } from "@/lib/tax/nl-2026";
-import { CalculatorShell, Field, inputClass, selectClass } from "@/components/calculator/CalculatorShell";
+import { CalculatorShell, Field, GradientBanner, cardClass, cardTitleClass, columnTitleClass, inputClass, selectClass } from "@/components/calculator/CalculatorShell";
 import { Breakdown, FrequencyTable } from "@/components/calculator/Breakdown";
 import { AssumptionsPanel } from "@/components/calculator/AssumptionsPanel";
+import { ExportPanel } from "@/components/calculator/ExportPanel";
 
 const FREQUENCIES: Frequency[] = ["monthly", "four-weekly", "weekly"];
 const AOW_STATUSES: NlAowStatus[] = ["below", "at-aow", "born-before-1946", "transition"];
@@ -90,8 +91,12 @@ export default function NetherlandsTakeHomePayCalculator() {
         { href: "/calculators/uk-take-home-pay", name: "UK take-home pay calculator" },
       ]}
     >
-      <section className="mt-8 rounded-3xl border border-[var(--line)] bg-white p-6 md:p-8" aria-label="Take-home pay inputs">
-        <div className="grid gap-5 sm:grid-cols-2">
+      <div className="mt-8 grid items-start gap-6 lg:grid-cols-[1fr_1.1fr]">
+        <div>
+          <h2 className={columnTitleClass}>Pay &amp; Tax Inputs</h2>
+          <section className={`mt-4 ${cardClass} p-6`} aria-label="Take-home pay inputs">
+            <h3 className={cardTitleClass}>Enter Your Salary &amp; Details</h3>
+            <div className="mt-5 grid gap-5 sm:grid-cols-2">
           <Field label="Salary — bruto (EUR)" htmlFor="salary" hint="The salary your employer quotes. Enter it annually, or monthly and let the calculator annualise it.">
             <input id="salary" inputMode="decimal" value={salary} onChange={(e) => setSalary(e.target.value)} className={inputClass} />
           </Field>
@@ -156,30 +161,73 @@ export default function NetherlandsTakeHomePayCalculator() {
             </>
           )}
         </div>
-      </section>
-
-      {result ? (
-        <>
-          <section className="mt-8 rounded-3xl bg-[var(--ink)] p-6 text-white md:p-8" aria-live="polite">
-            <p className="text-sm font-semibold text-white/60">Estimated take-home pay (netto salaris) · per {FREQUENCY_LABELS[freq].toLowerCase()} · average (annual ÷ {result.periodsPerYear})</p>
-            <p className="mt-2 text-5xl font-bold tracking-tight">{formatEUR(result.netPerPeriod)}</p>
-            <div className="mt-5 grid grid-cols-2 gap-4 border-t border-white/15 pt-5 text-sm md:grid-cols-4">
-              <div><p className="text-xs text-white/50">Gross per payday</p><p className="mt-1 font-bold">{formatEUR(result.grossPerPeriod)}</p></div>
-              <div><p className="text-xs text-white/50">Take-home, annual</p><p className="mt-1 font-bold">{formatEUR(result.netAnnual)}</p></div>
-              <div><p className="text-xs text-white/50">Box 1 tax, annual</p><p className="mt-1 font-bold">{formatEUR(result.annualFederalLiability)}</p></div>
-              <div><p className="text-xs text-white/50">Marginal rate</p><p className="mt-1 font-bold">{formatPct(result.marginalRate)}</p></div>
-            </div>
-            <p className="mt-4 text-xs leading-5 text-white/50">
-              Calendar year 2026 · Taxable wage {formatEUR(result.nlTaxableWage ?? 0)} · Vakantiegeld {formatEUR(result.nlVakantiegeldAnnual ?? 0)}/yr ({vakantiegeldIncluded ? "inside the salary" : "on top of the salary"}) · Algemene heffingskorting {formatEUR(result.nlAlgemeneAnnual ?? 0)} · Arbeidskorting {formatEUR(result.nlArbeidskortingAnnual ?? 0)}
-              {result.nlRuling30TaxFreeAnnual ? ` · 30% ruling tax-free ${formatEUR(result.nlRuling30TaxFreeAnnual)}` : ""}
-              {result.nlPensionAnnual ? ` · Pension ${formatEUR(result.nlPensionAnnual)}/yr` : ""}
-            </p>
           </section>
+        </div>
+        <div id="calculator-results">
+          <h2 className={columnTitleClass}>Calculation Results &amp; Breakdown</h2>
+          {result ? (
+        <>
+          <div className={`mt-4 ${cardClass} p-6`}>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h3 className={cardTitleClass}>Earnings Breakdown</h3>
+              <span className="rounded-full bg-[#f4f6fa] px-3 py-1 text-xs font-semibold text-[#4b5563]">Per {FREQUENCY_LABELS[freq]}</span>
+            </div>
+            <div className="mt-4">
+              <GradientBanner
+                label={`Estimated take-home pay (netto salaris) · per ${FREQUENCY_LABELS[freq].toLowerCase()} · average (annual ÷ ${result.periodsPerYear})`}
+                value={formatEUR(result.netPerPeriod)}
+                secondary={{ label: "Take-home, annual", value: formatEUR(result.netAnnual) }}
+                stats={[
+                  { label: "Gross per payday", value: formatEUR(result.grossPerPeriod) },
+                  { label: "Box 1 tax, annual", value: formatEUR(result.annualFederalLiability) },
+                  { label: "Marginal rate", value: formatPct(result.marginalRate) },
+                  { label: "Vakantiegeld, annual", value: formatEUR(result.nlVakantiegeldAnnual ?? 0) },
+                ]}
+                footnote={
+                  <>
+                    Calendar year 2026 · Taxable wage {formatEUR(result.nlTaxableWage ?? 0)} · Vakantiegeld {formatEUR(result.nlVakantiegeldAnnual ?? 0)}/yr ({vakantiegeldIncluded ? "inside the salary" : "on top of the salary"}) · Algemene heffingskorting {formatEUR(result.nlAlgemeneAnnual ?? 0)} · Arbeidskorting {formatEUR(result.nlArbeidskortingAnnual ?? 0)}
+                    {result.nlRuling30TaxFreeAnnual ? ` · 30% ruling tax-free ${formatEUR(result.nlRuling30TaxFreeAnnual)}` : ""}
+                    {result.nlPensionAnnual ? ` · Pension ${formatEUR(result.nlPensionAnnual)}/yr` : ""}
+                  </>
+                }
+              />
+            </div>
+            <Breakdown lines={result.lines} netAnnual={result.netAnnual} netPerPeriod={result.netPerPeriod} periodLabel={FREQUENCY_LABELS[freq].toLowerCase()} format={formatEUR} plain />
+            <div className="mt-6 border-t border-[#e6eaf0] pt-5">
+              <ExportPanel
+                bare
+                hideLines
+                title="Netherlands Take-Home Pay Calculator"
+                filename="ceruv-netherlands-take-home-pay-result"
+                lines={[
+                  { label: "Annual gross salary (EUR)", value: formatEUR(num(salary)) },
+                  { label: "Vakantiegeld (8%)", value: vakantiegeldIncluded ? "Included in the salary" : "On top of the salary" },
+                  { label: "30% ruling", value: result.nlRuling30TaxFreeAnnual ? "Yes" : "No" },
+                  { label: "Pay frequency", value: FREQUENCY_LABELS[freq] },
+                  { label: "Gross per payday", value: formatEUR(result.grossPerPeriod) },
+                  { label: "Net per payday", value: formatEUR(result.netPerPeriod) },
+                  { label: "Net, annual", value: formatEUR(result.netAnnual) },
+                  { label: "Box 1 tax, annual", value: formatEUR(result.annualFederalLiability) },
+                  { label: "Marginal rate", value: formatPct(result.marginalRate) },
+                ]}
+                url="https://ceruv.com/calculators/netherlands-take-home-pay"
+              />
+            </div>
+          </div>
 
-          <Breakdown lines={result.lines} netAnnual={result.netAnnual} netPerPeriod={result.netPerPeriod} periodLabel={FREQUENCY_LABELS[freq].toLowerCase()} format={formatEUR} />
+        </>
+      ) : (
+        <p role="alert" className="mt-4 text-sm leading-6 text-red-700">
+          {error ?? "Enter a valid salary above €0 to see your estimated take-home pay."}
+        </p>
+      )}
+        </div>
+      </div>
 
-          <h2 className="mt-10 text-lg font-bold">Same salary, every pay frequency</h2>
-          <p className="mt-1 text-sm text-[var(--muted)]">Monthly figures are the annual amounts divided by 12 — an average. Your regular monthly pay is lower, because the vakantiegeld (8%) arrives as a lump sum, usually in May/June. The loonheffing your employer withholds each payday uses the payroll tables and can differ by a few euros over the year; the annual return reconciles it.</p>
+      {result && (
+        <>
+          <h2 className="mt-10 text-2xl font-bold text-[#0f1524]">Same salary, every pay frequency</h2>
+          <p className="mt-1 text-sm text-[#4b5563]">Monthly figures are the annual amounts divided by 12 — an average. Your regular monthly pay is lower, because the vakantiegeld (8%) arrives as a lump sum, usually in May/June. The loonheffing your employer withholds each payday uses the payroll tables and can differ by a few euros over the year; the annual return reconciles it.</p>
           <FrequencyTable rows={freqRows} format={formatEUR} />
 
           <AssumptionsPanel
@@ -193,18 +241,24 @@ export default function NetherlandsTakeHomePayCalculator() {
             footerNote="This is an estimate based on the rules above, not tax advice and not a guarantee of your actual pay. Your employer's payroll system, pension scheme, CAO and benefits can change the result. For an authoritative check, compare against your payslip (loonstrookje) or the Belastingdienst payroll tax tables."
           />
         </>
-      ) : (
-        <p role="alert" className="mt-6 text-sm leading-6 text-red-700">
-          {error ?? "Enter a valid salary above €0 to see your estimated take-home pay."}
-        </p>
       )}
 
-      <section className="mt-10 text-sm leading-7 text-[var(--muted)]">
-        <h2 className="text-lg font-bold text-[var(--ink)]">How it works</h2>
-        <p className="mt-2">Dutch take-home pay is built in four steps. First, the taxable wage: your gross cash pay — salary, vakantiegeld (8%), a 13th month or bonus if you have one, and overtime pay — minus your employee pension contribution. Pension is scheme-specific, so it is always your input, never a default percentage. With the 30% ruling, 30% of the wage (capped at €78,600) is tax-free as extraterritorial-costs reimbursement, and the rest is taxable — but only if the taxable wage excluding the reimbursement is more than €48,013 (€36,497 if you are under 30 with a Dutch or equivalent master&apos;s degree).</p>
+      <section className="mt-10" aria-label="How the Netherlands take-home pay calculator works">
+        <h2 className="text-2xl font-bold text-[#0f1524]">How it works</h2>
+        <p className="mt-3 text-sm leading-7 text-[#4b5563]">Dutch take-home pay is built in four steps. First, the taxable wage: your gross cash pay — salary, vakantiegeld (8%), a 13th month or bonus if you have one, and overtime pay — minus your employee pension contribution. Pension is scheme-specific, so it is always your input, never a default percentage. With the 30% ruling, 30% of the wage (capped at €78,600) is tax-free as extraterritorial-costs reimbursement, and the rest is taxable — but only if the taxable wage excluding the reimbursement is more than €48,013 (€36,497 if you are under 30 with a Dutch or equivalent master&apos;s degree).</p>
         <p className="mt-3">Second, Box 1 (werk en woning): 35.75% to €38,883, 37.56% to €78,426, 49.50% above. Bracket 1 is income tax (8.10%) plus national insurance (27.65% — AOW 17.90%, Anw 0.10%, Wlz 9.65%); brackets 2 and 3 are income tax only, because the national-insurance cap is reached at €38,883. At AOW age all year, bracket 1 is 17.85% — no AOW premium. Third, the heffingskortingen (tax credits) come off the tax bill: the algemene heffingskorting (max €3,115, phasing out 6.398% above €29,736, gone at €78,426) and the arbeidskorting (max €5,685 at €45,592, phasing out 6.510% above it, gone at €132,920). Credits never take the tax below €0. The phase-outs are why the marginal rate at €60,000 is about 50.5% — 37.56% Box 1 plus 6.398% plus 6.510% — not 37.56%.</p>
         <p className="mt-3">Fourth, what is NOT deducted. The employer pays the Zvw health-insurance levy (werkgeversheffing, 6.10% up to €79,409 a year) and the UWV schemes (WW, WIA, ZW) — none of them come out of your net. The 4.85% Zvw withholding you may see in the Belastingdienst tables applies to specific non-regular-employee categories, not to a regular employee&apos;s payslip, so it is not deducted here. Your own health-insurance premium is paid directly to your insurer and is not a payroll item either. And the monthly figure is an average: the loonheffing your employer withholds each payday follows the payroll tables, one-off payments like vakantiegeld are withheld at the special rate (bijzonder tarief), and the annual return reconciles the difference — the monthly withholding is not your final tax.</p>
         <p className="mt-3">Two Dutch traps this calculator handles explicitly. The vakantiegeld question: a €60,000 salary that excludes vakantiegeld is really €64,800 of taxable pay, and the net is €33,064.55 a year at €36,000 excluding it versus €31,342.25 at €36,000 including it — the same number means two different salaries, so the calculator asks every time. And overtime: Dutch law sets no premium at all. Every hour must be paid at least at minimum wage, and any premium — commonly 125% or 150% in a CAO, or time off in lieu — comes from your contract or CAO, so the multiplier is your input and defaults to 100%.</p>
+      </section>
+
+      <section className="mt-10" aria-label="Frequently asked questions">
+        <h2 className="text-2xl font-bold text-[#0f1524]">Frequently asked questions</h2>
+        <div className="mt-4 space-y-5 text-sm leading-7 text-[#4b5563]">
+          <div><h3 className="font-bold text-[#0f1524]">What is Box 1 tax?</h3><p>Box 1 taxes your income from work and your home: 35.75% up to €38,997, 37.56% to €80,000, 49.50% above (2026).</p></div>
+          <div><h3 className="font-bold text-[#0f1524]">What is vakantiegeld?</h3><p>Holiday allowance of 8% of your gross salary, usually paid as a lump sum in May/June.</p></div>
+          <div><h3 className="font-bold text-[#0f1524]">What are the heffingskortingen?</h3><p>The algemene heffingskorting (general tax credit) and arbeidskorting (employed person&apos;s tax credit), deducted from your tax bill.</p></div>
+          <div><h3 className="font-bold text-[#0f1524]">What is the 30% ruling?</h3><p>Skilled migrants can receive 30% of their salary tax-free for 5 years.</p></div>
+        </div>
       </section>
     </CalculatorShell>
   );

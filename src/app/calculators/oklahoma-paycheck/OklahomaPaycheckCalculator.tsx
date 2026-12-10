@@ -5,10 +5,11 @@ import { useRouter } from "next/navigation";
 import { formatPct, formatUSD, FREQUENCY_LABELS, type Frequency } from "@/lib/money";
 import type { FilingStatus } from "@/lib/tax/us-2026";
 import { calculateOklahomaPaycheck, OK_DATASET } from "@/lib/tax/us-states-b";
-import { CalculatorShell, Field, inputClass, selectClass } from "@/components/calculator/CalculatorShell";
+import { CalculatorShell, Field, inputClass, selectClass, GradientBanner, VisualBreakdownBar, SEGMENT_COLORS, cardClass, cardTitleClass, columnTitleClass, primaryButtonClass, scrollToResults, secondaryButtonClass } from "@/components/calculator/CalculatorShell";
 import { Breakdown } from "@/components/calculator/Breakdown";
 import { AssumptionsPanel } from "@/components/calculator/AssumptionsPanel";
 import { ExportPanel } from "@/components/calculator/ExportPanel";
+import { FaqAccordion } from "@/components/calculator/FaqAccordion";
 
 const FREQUENCIES: Frequency[] = ["weekly", "biweekly", "semimonthly", "monthly"];
 const TIER_A_STATES = [
@@ -81,9 +82,26 @@ export default function OklahomaPaycheckCalculator() {
 
   const hourlyBelowMin = payType === "hourly" && num(hourlyRate) > 0 && num(hourlyRate) < 7.25;
 
+  const resetForm = () => {
+    setPayType("salary");
+    setSalary("65000");
+    setHourlyRate("22");
+    setRegHours("40");
+    setOtHours("0");
+    setFreq("biweekly");
+    setStatus("single");
+    setDependents("0");
+    setPreTax("0");
+    setPostTax("0");
+    setOkAllowances("0");
+    setWithholdAtSingle(false);
+  };
+
   return (
     <CalculatorShell
       title="Oklahoma Paycheck Calculator"
+      heading="Oklahoma Paycheck Calculator"
+      badge="100% Free • No Account Required • Verified Oklahoma 2026 Rules"
       intro="See your take-home pay after federal, FICA, and Oklahoma tax withholding — for salary or hourly pay, with overtime."
       breadcrumb="Oklahoma paycheck"
       related={[
@@ -96,8 +114,12 @@ export default function OklahomaPaycheckCalculator() {
         { href: "/calculators/bonus", name: "Bonus calculator" },
       ]}
     >
-      <section className="mt-8 rounded-3xl border border-[var(--line)] bg-white p-6 shadow-sm md:p-8" aria-label="Oklahoma paycheck inputs">
-        <div className="grid gap-5 sm:grid-cols-2">
+      <div className="mt-8 grid items-start gap-6 lg:grid-cols-[1fr_1.1fr]">
+      <div>
+        <h2 className={columnTitleClass}>Pay &amp; Hours Input</h2>
+        <section className={`mt-4 ${cardClass} p-6`} aria-label="Oklahoma paycheck inputs">
+          <h3 className={cardTitleClass}>Enter Your Oklahoma Pay Details</h3>
+        <div className="mt-5 grid gap-5 sm:grid-cols-2">
           <Field label="Change state" htmlFor="state-select" hint="You're viewing the Oklahoma calculator. Pick another state to open its calculator.">
             <select id="state-select" value="/calculators/oklahoma-paycheck" onChange={(e) => router.push(e.target.value)} className={selectClass}>
               {TIER_A_STATES.map((s) => (
@@ -156,81 +178,90 @@ export default function OklahomaPaycheckCalculator() {
           {status === "married-joint" && (
             <div className="flex items-end pb-1">
               <label className="flex items-start gap-3 text-sm font-semibold">
-                <input type="checkbox" checked={withholdAtSingle} onChange={(e) => setWithholdAtSingle(e.target.checked)} className="mt-1 h-4 w-4 accent-[#c56f4d]" />
+                <input type="checkbox" checked={withholdAtSingle} onChange={(e) => setWithholdAtSingle(e.target.checked)} className="mt-1 h-4 w-4 accent-[#4f46e5]" />
                 <span>Married, but withhold at the higher Single rate <span className="block text-xs font-normal text-[var(--muted)]">OK-W-4 box — runs the Single withholding table instead of the Married table.</span></span>
               </label>
             </div>
           )}
         </div>
-      </section>
-
+          <div className="mt-6 flex flex-wrap gap-3">
+            <button type="button" className={primaryButtonClass} onClick={scrollToResults}>
+              Calculate Take-Home Pay
+            </button>
+            <button type="button" className={secondaryButtonClass} onClick={resetForm}>
+              Reset Form
+            </button>
+          </div>
+        </section>
+      </div>
+      <div id="calculator-results">
+        <h2 className={columnTitleClass}>Calculation Results &amp; Breakdown</h2>
       {result ? (
-        <>
-          <section className="mt-8 rounded-3xl bg-[var(--ink)] p-6 text-white md:p-8" aria-live="polite">
-            <p className="text-sm font-semibold text-white/60">Estimated take-home pay · per {FREQUENCY_LABELS[freq].toLowerCase()}</p>
-            <p className="mt-2 text-5xl font-bold tracking-tight">{formatUSD(result.netPerPeriod)}</p>
-            <div className="mt-5 grid grid-cols-2 gap-4 border-t border-white/15 pt-5 text-sm md:grid-cols-4">
-              <div><p className="text-xs text-white/50">Gross per paycheck</p><p className="mt-1 font-bold">{formatUSD(result.grossPerPeriod)}</p></div>
-              <div><p className="text-xs text-white/50">Take-home, annual</p><p className="mt-1 font-bold">{formatUSD(result.netAnnual)}</p></div>
-              <div><p className="text-xs text-white/50">Monthly take-home</p><p className="mt-1 font-bold">{formatUSD(result.netAnnual / 12)}</p></div>
-              <div><p className="text-xs text-white/50">Effective tax rate</p><p className="mt-1 font-bold">{formatPct(result.effectiveRate)}</p></div>
+        <div className={`mt-4 ${cardClass} p-6`}>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h3 className={cardTitleClass}>Earnings Breakdown</h3>
+            <span className="rounded-full bg-[#f4f6fa] px-3 py-1 text-xs font-semibold text-[#4b5563]">{FREQUENCY_LABELS[freq]} Summary</span>
+          </div>
+          <div className="mt-4">
+            <GradientBanner
+              label={<>Estimated take-home pay · per {FREQUENCY_LABELS[freq].toLowerCase()}</>}
+              value={<>{formatUSD(result.netPerPeriod)}</>}
+              stats={[
+                { label: <>Gross per paycheck</>, value: <>{formatUSD(result.grossPerPeriod)}</> },
+                { label: <>Take-home, annual</>, value: <>{formatUSD(result.netAnnual)}</> },
+                { label: <>Monthly take-home</>, value: <>{formatUSD(result.netAnnual / 12)}</> },
+                { label: <>Effective tax rate</>, value: <>{formatPct(result.effectiveRate)}</> },
+              ]}
+              footnote={<>Marginal federal rate {formatPct(result.marginalFederalRate)} · Marginal Oklahoma rate {formatPct(result.marginalStateRate)} · Annual federal tax liability (est.) {formatUSD(result.federalLiabilityAnnual)} · Withheld over the year (est.) {formatUSD(result.federalWithholdingAnnual)} · Oklahoma liability (est.) {formatUSD(result.okLiabilityAnnual)} vs withholding {formatUSD(result.okWithholdingAnnual)}</>}
+            />
+
+            <Breakdown plain lines={result.lines} netAnnual={result.netAnnual} netPerPeriod={result.netPerPeriod} periodLabel={FREQUENCY_LABELS[freq].toLowerCase()} />
+            <VisualBreakdownBar
+              title="Visual Breakdown"
+              rightLabel="Net Take-Home"
+              rightValue={formatUSD(result.netAnnual)}
+              segments={[
+                { label: "Take-home", value: result.netAnnual, color: SEGMENT_COLORS.indigo, display: formatUSD(result.netAnnual) },
+                { label: "Taxes", value: result.lines.filter((l) => l.kind === "tax").reduce((n, l) => n + l.amountAnnual, 0), color: SEGMENT_COLORS.rose, display: formatUSD(result.lines.filter((l) => l.kind === "tax").reduce((n, l) => n + l.amountAnnual, 0)) },
+                { label: "Deductions", value: result.lines.filter((l) => l.kind === "deduction").reduce((n, l) => n + l.amountAnnual, 0), color: SEGMENT_COLORS.amber, display: formatUSD(result.lines.filter((l) => l.kind === "deduction").reduce((n, l) => n + l.amountAnnual, 0)) },
+              ]}
+            />
+
+            <div className="mt-6 border-t border-[#e6eaf0] pt-5">
+              <ExportPanel
+                bare
+                hideLines
+                title="Oklahoma Paycheck Calculator — Ceruv (2026)"
+                filename="ceruv-oklahoma-paycheck-2026"
+                lines={exportLines}
+                url="https://ceruv.com/calculators/oklahoma-paycheck"
+              />
             </div>
-            <p className="mt-4 text-xs leading-5 text-white/50">
-              Marginal federal rate {formatPct(result.marginalFederalRate)} · Marginal Oklahoma rate {formatPct(result.marginalStateRate)} ·
-              Annual federal tax liability (est.) {formatUSD(result.federalLiabilityAnnual)} · Withheld over the year (est.) {formatUSD(result.federalWithholdingAnnual)} ·
-              Oklahoma liability (est.) {formatUSD(result.okLiabilityAnnual)} vs withholding {formatUSD(result.okWithholdingAnnual)}
-            </p>
-          </section>
+          </div>
+        </div>
+      ) : (
+        <p role="alert" className="mt-4 text-sm text-red-700">Enter a valid pay amount above $0 (and up to $10,000,000 annualised) to see your estimated take-home pay.</p>
+      )}
+      </div>
+      </div>
 
-          <Breakdown lines={result.lines} netAnnual={result.netAnnual} netPerPeriod={result.netPerPeriod} periodLabel={FREQUENCY_LABELS[freq].toLowerCase()} />
-
-          <ExportPanel
-            title="Oklahoma Paycheck Calculator — Ceruv (2026)"
-            filename="ceruv-oklahoma-paycheck-2026"
-            lines={exportLines}
-            url="https://ceruv.com/calculators/oklahoma-paycheck"
-          />
-
-          <section className="mt-6 rounded-2xl border border-[var(--line)] bg-white p-5 text-sm leading-6 shadow-sm" aria-label="Withholding vs liability">
-            <h2 className="font-bold">Withholding vs annual liability — kept separate</h2>
-            <p className="mt-2 text-[var(--muted)]">
-              The main result is the <strong>withholding</strong> model: federal withholding (IRS Pub. 15-T Worksheet 1A) {formatUSD(result.federalWithholdingPerPeriod)} per
+      {result && (
+        <>
+          <section className={`mt-6 ${cardClass} p-5 text-sm leading-6`} aria-label="Withholding vs liability">
+            <h2 className="font-bold text-[#0f1524]">Withholding vs annual liability — kept separate</h2>
+            <p className="mt-2 text-[#4b5563]">
+              The main result is the <strong className="text-[#0f1524]">withholding</strong> model: federal withholding (IRS Pub. 15-T Worksheet 1A) {formatUSD(result.federalWithholdingPerPeriod)} per
               paycheck and Oklahoma withholding (OTC Packet OW-2, Table 7) {formatUSD(result.stateWithholdingPerPeriod ?? 0)} per paycheck. Withholding
               is a prepayment — it is not your final tax. Your annual liabilities are shown in the breakdown for comparison: federal {formatUSD(result.federalLiabilityAnnual)} a
               year and Oklahoma (Form 511, HB 2764 rates) {formatUSD(result.okLiabilityAnnual)} a year. The difference between what is withheld and
               what you owe is settled when you file.
             </p>
-            <p className="mt-2 text-xs leading-5 text-[var(--muted)]">
+            <p className="mt-2 text-xs leading-5 text-[#4b5563]">
               OW-2 rounds per-period withholding to the nearest whole dollar. This calculator shows the unrounded per-period figure so the annual total
               reconciles exactly; the rounded figure would differ by at most $0.50 per paycheck. Oklahoma&apos;s standard deduction is $6,350 single,
               $9,350 head of household and $12,700 married filing jointly, with a $1,000 exemption per person. House Bill 2764 (effective tax year
               2026) replaced the old six-bracket schedule with 0% / 2.5% / 3.5% / 4.5%.
             </p>
-          </section>
-
-          <section className="mt-10 text-sm leading-7 text-[var(--muted)]">
-            <h2 className="text-lg font-bold text-[var(--ink)]">How it works</h2>
-            <p className="mt-2">
-              Federal withholding follows IRS Publication 15-T Worksheet 1A: annualised wages less the line-1g amount ($8,600 single, $12,900 married
-              filing jointly), run through the Percentage Method tables and divided by pay periods. Oklahoma withholding follows OTC Packet OW-2 Table 7:
-              each OK-W-4 allowance removes $1,000 a year from wages, then 0% up to $10,100 single ($20,200 married), 2.5%, 3.5% and 4.5% above that.
-              The annual Oklahoma liability (Form 511) is a different table: 0% up to $3,750 single ($7,500 joint), then 2.5%, 3.5% and 4.5%, after the
-              Oklahoma standard deduction and $1,000 per exemption. Social Security (6.2%) stops at $184,500 of wages for the year; Medicare (1.45%)
-              applies to all wages, plus 0.9% Additional Medicare Tax on wages over $200,000.
-            </p>
-            <h2 className="mt-8 text-lg font-bold text-[var(--ink)]">Worked example</h2>
-            <p className="mt-2">
-              Single, $65,000 salary, biweekly, 0 allowances: federal withholding $5,620.00 a year ($216.15 per paycheck), Social Security $155.00,
-              Medicare $36.25, Oklahoma withholding $2,424.50 a year ($93.25 per paycheck) — take-home $1,999.35 per paycheck. The annual Oklahoma
-              liability on the same pay is $2,379.50, so this worker would be slightly over-withheld on the state line.
-            </p>
-            <h2 className="mt-8 text-lg font-bold text-[var(--ink)]">Frequently asked questions</h2>
-            <div className="mt-2 space-y-4">
-              <div><p className="font-bold text-[var(--ink)]">What changed in Oklahoma for 2026?</p><p>House Bill 2764 replaced the old six-bracket schedule (0.25%–4.75%) with a 0% bottom band plus 2.5%, 3.5% and 4.5%. The top rate fell from 4.75% to 4.5%.</p></div>
-              <div><p className="font-bold text-[var(--ink)]">Why is my Oklahoma withholding different from my Oklahoma tax?</p><p>Because they use different tables. Withholding (OW-2 Table 7) starts from wages after your OK-W-4 allowances; the annual liability (Form 511) starts from federal AGI after the Oklahoma standard deduction and $1,000 per exemption. The two are close but not identical.</p></div>
-              <div><p className="font-bold text-[var(--ink)]">Is there an Oklahoma city income tax?</p><p>No Oklahoma city or county has been directly verified as levying a local income tax, so none is modelled. If a local tax is confirmed, it will be added with its source.</p></div>
-              <div><p className="font-bold text-[var(--ink)]">What happens when I pass the Social Security wage base?</p><p>Social Security stops. At $250,000 a year paid monthly, months 1–8 withhold $1,291.67, month 9 is the crossing month ($1,105.67 on the remaining $17,833.36 of base), and months 10–12 withhold $0.</p></div>
-            </div>
           </section>
 
           <AssumptionsPanel
@@ -253,9 +284,37 @@ export default function OklahomaPaycheckCalculator() {
             warnings={result.warnings}
           />
         </>
-      ) : (
-        <p role="alert" className="mt-6 text-sm text-red-700">Enter a valid pay amount above $0 (and up to $10,000,000 annualised) to see your estimated take-home pay.</p>
       )}
+
+      <section className="mt-10 text-sm leading-7 text-[var(--muted)]">
+        <h2 className="text-lg font-bold text-[var(--ink)]">How it works</h2>
+        <p className="mt-2">
+          Federal withholding follows IRS Publication 15-T Worksheet 1A: annualised wages less the line-1g amount ($8,600 single, $12,900 married
+          filing jointly), run through the Percentage Method tables and divided by pay periods. Oklahoma withholding follows OTC Packet OW-2 Table 7:
+          each OK-W-4 allowance removes $1,000 a year from wages, then 0% up to $10,100 single ($20,200 married), 2.5%, 3.5% and 4.5% above that.
+          The annual Oklahoma liability (Form 511) is a different table: 0% up to $3,750 single ($7,500 joint), then 2.5%, 3.5% and 4.5%, after the
+          Oklahoma standard deduction and $1,000 per exemption. Social Security (6.2%) stops at $184,500 of wages for the year; Medicare (1.45%)
+          applies to all wages, plus 0.9% Additional Medicare Tax on wages over $200,000.
+        </p>
+        <h2 className="mt-8 text-lg font-bold text-[var(--ink)]">Worked example</h2>
+        <p className="mt-2">
+          Single, $65,000 salary, biweekly, 0 allowances: federal withholding $5,620.00 a year ($216.15 per paycheck), Social Security $155.00,
+          Medicare $36.25, Oklahoma withholding $2,424.50 a year ($93.25 per paycheck) — take-home $1,999.35 per paycheck. The annual Oklahoma
+          liability on the same pay is $2,379.50, so this worker would be slightly over-withheld on the state line.
+        </p>
+      </section>
+
+      <section className="mt-12" aria-label="Frequently asked questions">
+        <h2 className="text-2xl font-bold text-[#0f1524]">Frequently Asked Questions</h2>
+        <FaqAccordion
+          items={[
+            { q: "What changed in Oklahoma for 2026?", a: "House Bill 2764 replaced the old six-bracket schedule (0.25%–4.75%) with a 0% bottom band plus 2.5%, 3.5% and 4.5%. The top rate fell from 4.75% to 4.5%." },
+            { q: "Why is my Oklahoma withholding different from my Oklahoma tax?", a: "Because they use different tables. Withholding (OW-2 Table 7) starts from wages after your OK-W-4 allowances; the annual liability (Form 511) starts from federal AGI after the Oklahoma standard deduction and $1,000 per exemption. The two are close but not identical." },
+            { q: "Is there an Oklahoma city income tax?", a: "No Oklahoma city or county has been directly verified as levying a local income tax, so none is modelled. If a local tax is confirmed, it will be added with its source." },
+            { q: "What happens when I pass the Social Security wage base?", a: "Social Security stops. At $250,000 a year paid monthly, months 1–8 withhold $1,291.67, month 9 is the crossing month ($1,105.67 on the remaining $17,833.36 of base), and months 10–12 withhold $0." },
+          ]}
+        />
+      </section>
 
       <p className="mt-8 text-xs leading-5 text-[var(--muted)]">
         Tax year 2026 — figures verified 10 Dec 2026. Dataset {OK_DATASET.version}. Oklahoma figures are corroborated, not directly verified: the

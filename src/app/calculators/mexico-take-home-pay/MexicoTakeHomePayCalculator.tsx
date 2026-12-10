@@ -3,9 +3,10 @@
 import { useMemo, useState } from "react";
 import { formatMXN, formatPct } from "@/lib/money";
 import { calculatePaycheck, type PaycheckResult } from "@/lib/tax/engine";
-import { CalculatorShell, Field, inputClass, selectClass } from "@/components/calculator/CalculatorShell";
+import { CalculatorShell, Field, GradientBanner, cardClass, cardTitleClass, columnTitleClass, inputClass, selectClass } from "@/components/calculator/CalculatorShell";
 import { Breakdown } from "@/components/calculator/Breakdown";
 import { AssumptionsPanel } from "@/components/calculator/AssumptionsPanel";
+import { ExportPanel } from "@/components/calculator/ExportPanel";
 
 const MONTHS = [
   "January", "February", "March", "April", "May", "June",
@@ -82,8 +83,12 @@ export default function MexicoTakeHomePayCalculator() {
         { href: "/calculators/spain-take-home-pay", name: "Spain take-home pay calculator" },
       ]}
     >
-      <section className="mt-8 rounded-3xl border border-[var(--line)] bg-white p-6 md:p-8" aria-label="Take-home pay inputs">
-        <div className="grid gap-5 sm:grid-cols-2">
+      <div className="mt-8 grid items-start gap-6 lg:grid-cols-[1fr_1.1fr]">
+        <div>
+          <h2 className={columnTitleClass}>Pay &amp; Tax Inputs</h2>
+          <section className={`mt-4 ${cardClass} p-6`} aria-label="Take-home pay inputs">
+            <h3 className={cardTitleClass}>Enter Your Salary &amp; Details</h3>
+            <div className="mt-5 grid gap-5 sm:grid-cols-2">
           <Field label="Monthly gross salary — salario bruto (MXN $)" htmlFor="salary" hint="Your monthly gross salary before any deductions (the salary on your nómina/recibo). Mexican pay is usually quincenal (every 15 days) — enter the MONTHLY salary here and pick quincenal below. The 2026 minimum wage is $9,582.47/month ($315.04/day) in the general zone and $13,409.80/month ($440.87/day) in the Zona Libre de la Frontera Norte.">
             <input id="salary" inputMode="decimal" value={salary} onChange={(e) => setSalary(e.target.value)} className={inputClass} />
           </Field>
@@ -145,53 +150,102 @@ export default function MexicoTakeHomePayCalculator() {
             <input id="riskpremium" inputMode="decimal" value={riskPremium} onChange={(e) => setRiskPremium(e.target.value)} className={inputClass} />
           </Field>
         </div>
-      </section>
-
-      {result ? (
-        <>
-          <section className="mt-8 rounded-3xl bg-[var(--ink)] p-6 text-white md:p-8" aria-live="polite">
-            <p className="text-sm font-semibold text-white/60">Estimated take-home pay (sueldo neto) · per {periodLabel} · calendar 2026 · asalariado</p>
-            <p className="mt-2 text-5xl font-bold tracking-tight">{formatMXN(result.netPerPeriod)}</p>
-            <div className="mt-5 grid grid-cols-2 gap-4 border-t border-white/15 pt-5 text-sm md:grid-cols-4">
-              <div><p className="text-xs text-white/50">Gross per {periodLabel}</p><p className="mt-1 font-bold">{formatMXN(result.grossPerPeriod)}</p></div>
-              <div><p className="text-xs text-white/50">Take-home, annual</p><p className="mt-1 font-bold">{formatMXN(result.netAnnual)}</p></div>
-              <div><p className="text-xs text-white/50">IMSS (employee), annual</p><p className="mt-1 font-bold">{formatMXN((result.mxImssMonthly ?? 0) * 12)}</p></div>
-              <div><p className="text-xs text-white/50">Marginal rate (ISR + IMSS)</p><p className="mt-1 font-bold">{formatPct(result.marginalRate)}</p></div>
-            </div>
-            <p className="mt-4 text-xs leading-5 text-white/50">
-              ISR {formatMXN(result.annualFederalLiability)}/yr (after the subsidio credit {formatMXN(result.mxSubsidioAnnualCredit ?? 0)}/yr) · Aguinaldo net {formatMXN(result.mxAguinaldoNetAnnual ?? 0)}/yr (gross {formatMXN(result.mxAguinaldoGrossAnnual ?? 0)}, exempt {formatMXN(result.mxAguinaldoExemptAnnual ?? 0)}) · Employer IMSS {formatMXN((result.mxImssEmployerMonthly ?? 0) * 12)}/yr — display-only, never deducted · SBC daily {formatMXN(result.mxSbcDaily ?? 0)} (monthly {formatMXN(result.mxSbcMonthly ?? 0)})
-              {(result.mxOtPayMonthly ?? 0) > 0 ? ` · Overtime pay ${formatMXN(result.mxOtPayMonthly ?? 0)}/mo (hourly ${formatMXN(result.mxHourlyRate ?? 0)})` : ""}
-              {(result.mxRefundOrPayableAnnual ?? 0) !== 0 ? ` · Annual return: ${result.mxRefundOrPayableAnnual! > 0 ? `about ${formatMXN(result.mxRefundOrPayableAnnual ?? 0)} payable` : `about ${formatMXN(-(result.mxRefundOrPayableAnnual ?? 0))} refund`}` : " · Annual return: balanced"}
-              {result.mxMinimumWageExempt ? " · Minimum-wage exemption applied (ISR $0, employee IMSS $0)" : ""}
-            </p>
           </section>
+        </div>
+        <div id="calculator-results">
+          <h2 className={columnTitleClass}>Calculation Results &amp; Breakdown</h2>
+          {result ? (
+        <>
+          <div className={`mt-4 ${cardClass} p-6`}>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h3 className={cardTitleClass}>Earnings Breakdown</h3>
+              <span className="rounded-full bg-[#f4f6fa] px-3 py-1 text-xs font-semibold text-[#4b5563]">Per {periodLabel}</span>
+            </div>
+            <div className="mt-4">
+              <GradientBanner
+                label={`Estimated take-home pay (sueldo neto) · per ${periodLabel} · calendar 2026 · asalariado`}
+                value={formatMXN(result.netPerPeriod)}
+                secondary={{ label: "Take-home, annual", value: formatMXN(result.netAnnual) }}
+                stats={[
+                  { label: `Gross per ${periodLabel}`, value: formatMXN(result.grossPerPeriod) },
+                  { label: "IMSS (employee), annual", value: formatMXN((result.mxImssMonthly ?? 0) * 12) },
+                  { label: "Marginal rate (ISR + IMSS)", value: formatPct(result.marginalRate) },
+                  { label: "ISR, annual", value: formatMXN(result.annualFederalLiability) },
+                ]}
+                footnote={
+                  <>
+                    ISR {formatMXN(result.annualFederalLiability)}/yr (after the subsidio credit {formatMXN(result.mxSubsidioAnnualCredit ?? 0)}/yr) · Aguinaldo net {formatMXN(result.mxAguinaldoNetAnnual ?? 0)}/yr (gross {formatMXN(result.mxAguinaldoGrossAnnual ?? 0)}, exempt {formatMXN(result.mxAguinaldoExemptAnnual ?? 0)}) · Employer IMSS {formatMXN((result.mxImssEmployerMonthly ?? 0) * 12)}/yr — display-only, never deducted · SBC daily {formatMXN(result.mxSbcDaily ?? 0)} (monthly {formatMXN(result.mxSbcMonthly ?? 0)})
+                    {(result.mxOtPayMonthly ?? 0) > 0 ? ` · Overtime pay ${formatMXN(result.mxOtPayMonthly ?? 0)}/mo (hourly ${formatMXN(result.mxHourlyRate ?? 0)})` : ""}
+                    {(result.mxRefundOrPayableAnnual ?? 0) !== 0 ? ` · Annual return: ${result.mxRefundOrPayableAnnual! > 0 ? `about ${formatMXN(result.mxRefundOrPayableAnnual ?? 0)} payable` : `about ${formatMXN(-(result.mxRefundOrPayableAnnual ?? 0))} refund`}` : " · Annual return: balanced"}
+                    {result.mxMinimumWageExempt ? " · Minimum-wage exemption applied (ISR $0, employee IMSS $0)" : ""}
+                  </>
+                }
+              />
+            </div>
+            <Breakdown lines={result.lines} netAnnual={result.netAnnual} netPerPeriod={result.netPerPeriod} periodLabel={periodLabel} format={formatMXN} plain />
+            <div className="mt-6 border-t border-[#e6eaf0] pt-5">
+              <ExportPanel
+                bare
+                hideLines
+                title="Mexico Take-Home Pay Calculator"
+                filename="ceruv-mexico-take-home-pay-result"
+                lines={[
+                  { label: "Monthly gross salary (MXN)", value: formatMXN(num(salary)) },
+                  { label: "Minimum-wage zone", value: zone === "zlfm" ? "Zona Libre de la Frontera Norte" : "General zone" },
+                  { label: "Pay frequency", value: frequency === "monthly" ? "Monthly" : frequency === "semimonthly" ? "Quincenal (every 15 days)" : "Weekly" },
+                  { label: `Gross per ${periodLabel}`, value: formatMXN(result.grossPerPeriod) },
+                  { label: "Net per period", value: formatMXN(result.netPerPeriod) },
+                  { label: "Net, annual", value: formatMXN(result.netAnnual) },
+                  { label: "ISR, annual", value: formatMXN(result.annualFederalLiability) },
+                  { label: "IMSS (employee), annual", value: formatMXN((result.mxImssMonthly ?? 0) * 12) },
+                  { label: "Aguinaldo net, annual", value: formatMXN(result.mxAguinaldoNetAnnual ?? 0) },
+                  { label: "Marginal rate (ISR + IMSS)", value: formatPct(result.marginalRate) },
+                ]}
+                url="https://ceruv.com/calculators/mexico-take-home-pay"
+              />
+            </div>
+          </div>
 
-          <Breakdown lines={result.lines} netAnnual={result.netAnnual} netPerPeriod={result.netPerPeriod} periodLabel={periodLabel} format={formatMXN} />
-
-          <AssumptionsPanel
-            datasetVersion={result.datasetVersion}
-            verifiedAt={result.verifiedAt}
-            taxYear={result.taxYear}
-            sources={result.sources}
-            assumptions={result.assumptions}
-            exclusions={result.exclusions}
-            warnings={result.warnings}
-            footerNote="This is an estimate based on the rules above, not tax or legal advice and not a guarantee of your actual pay. Your employer's payroll system, collective agreement and benefits can change the result. For an authoritative check, compare against your nómina (payslip) or the SAT's guidance. All amounts are in Mexican pesos (MXN)."
-          />
         </>
       ) : (
-        <p role="alert" className="mt-6 text-sm leading-6 text-red-700">
+        <p role="alert" className="mt-4 text-sm leading-6 text-red-700">
           {error ?? "Enter a valid monthly salary above MXN $0 to see your estimated take-home pay."}
         </p>
       )}
+        </div>
+      </div>
 
-      <section className="mt-10 text-sm leading-7 text-[var(--muted)]">
-        <h2 className="text-lg font-bold text-[var(--ink)]">How it works</h2>
-        <p className="mt-2">Mexican take-home pay (sueldo neto) is built in seven steps. First, the monthly gross: your salary plus any overtime pay. The ordinary week is 48 hours and the hourly rate is the daily salary ÷ 8 (daily salary = monthly salary ÷ 30). Second, ISR (income tax) withholding (LISR art. 96): the tariff for your pay period, taken from the Anexo 8 of the Resolución Miscelánea Fiscal 2026 — the monthly table (B-V), the quincenal 15-day table (B-IV) or the weekly 7-day table (B-II). Each table is transcribed row-for-row from the SAT&apos;s own PDF: cuota fija + rate × (income − límite inferior). The tables are NOT exact multiples of each other, so a quincenal net is not half the monthly net — a calculator that divides the monthly table by two is wrong.</p>
+      {result && (
+        <AssumptionsPanel
+          datasetVersion={result.datasetVersion}
+          verifiedAt={result.verifiedAt}
+          taxYear={result.taxYear}
+          sources={result.sources}
+          assumptions={result.assumptions}
+          exclusions={result.exclusions}
+          warnings={result.warnings}
+          footerNote="This is an estimate based on the rules above, not tax or legal advice and not a guarantee of your actual pay. Your employer's payroll system, collective agreement and benefits can change the result. For an authoritative check, compare against your nómina (payslip) or the SAT's guidance. All amounts are in Mexican pesos (MXN)."
+        />
+      )}
+
+      <section className="mt-10" aria-label="How the Mexico take-home pay calculator works">
+        <h2 className="text-2xl font-bold text-[#0f1524]">How it works</h2>
+        <p className="mt-3 text-sm leading-7 text-[#4b5563]">Mexican take-home pay (sueldo neto) is built in seven steps. First, the monthly gross: your salary plus any overtime pay. The ordinary week is 48 hours and the hourly rate is the daily salary ÷ 8 (daily salary = monthly salary ÷ 30). Second, ISR (income tax) withholding (LISR art. 96): the tariff for your pay period, taken from the Anexo 8 of the Resolución Miscelánea Fiscal 2026 — the monthly table (B-V), the quincenal 15-day table (B-IV) or the weekly 7-day table (B-II). Each table is transcribed row-for-row from the SAT&apos;s own PDF: cuota fija + rate × (income − límite inferior). The tables are NOT exact multiples of each other, so a quincenal net is not half the monthly net — a calculator that divides the monthly table by two is wrong.</p>
         <p className="mt-3">Third, the subsidio para el empleo (Decreto DOF 31/12/2025): $535.65 a month from February to December ($536.21 in January), subtracted from the ISR — but only when the month&apos;s ISR-base income is $11,492.66 or less. It is a CLIFF: $1 over the limit loses the whole amount, it is never tapered, never paid in cash, and any part above the ISR is lost. For periods shorter than a month the monthly amount is divided by 30.4 and multiplied by the days of the period (quincenal $264.30, weekly $123.34). In the annual calculation (the ajuste anual, LISR art. 97) the subsidio amounts that corresponded to you in the year are credited against the annual ISR — so the subsidio is not clawed back at year-end, it is the monthly tables that drift a few pesos from the annual table.</p>
         <p className="mt-3">Fourth, IMSS (employee social security): 2.375% of the monthly SBC plus 0.40% of the part of the SBC above 3 UMA. The SBC (salario base de cotización, LSS art. 27) is your daily salary × an integration factor that adds the proportional aguinaldo and prima vacacional — computed from your inputs, never hard-coded (1.0493 at the minimum legal benefits: 15 days aguinaldo, 12 vacation days, 25% prima) — capped at 25 UMA ($2,932.75/day in 2026). The day-count convention is: daily salary = monthly salary ÷ 30; monthly SBC = SBC daily × 30.4. The employer&apos;s IMSS (cuota fija, cesantía scale, riesgos, Infonavit 5%) is shown as an info line only — it is never deducted from your net pay.</p>
         <p className="mt-3">Fifth, the minimum-wage exemption: a worker whose ONLY income in the month is exactly the minimum wage ($9,582.47/month general, $13,409.80/month ZLFN) pays no ISR (LISR art. 96) and no employee IMSS — the employer covers the IMSS share (LSS art. 36). Any overtime, commission or other extra income breaks the exemption. Sixth, overtime (LFT arts. 66/68, as reformed 1 May 2026): the first 9 overtime hours a week are paid double (×2), the next 4 hours triple (×3), and 13 hours a week is a hard stop — hours beyond it are not priced. Sunday work earns the prima dominical (+25%, art. 71); work on a rest day or mandatory holiday earns double pay in addition to the rest-day salary (arts. 73, 75). The old &quot;3 hours a day, 3 times a week&quot; rule ended on 30 April 2026, and the ordinary week falls from 48 to 40 hours in stages to 2030 — this calculator is 2026 only.</p>
         <p className="mt-3">Seventh, the aguinaldo: a minimum of 15 days of salary per year (LFT art. 87), paid before 20 December, proportional if you worked less than a full year. It is exempt from ISR up to 30 UMA ($3,519.30 in 2026); the taxable excess is taxed in the annual view at the art. 152 table — the monthly withholding never includes it. The annual view is therefore 12 monthly nets + the aguinaldo net. One thing to know: the monthly tables and the annual table do not add up exactly, so the annual return (or your employer&apos;s ajuste anual in December) usually shows a small refund or a small amount payable — a few pesos of table drift, not a mistake.</p>
+      </section>
+
+      <section className="mt-10" aria-label="Frequently asked questions">
+        <h2 className="text-2xl font-bold text-[#0f1524]">Frequently asked questions</h2>
+        <div className="mt-4 space-y-5 text-sm leading-7 text-[#4b5563]">
+          <div><h3 className="font-bold text-[#0f1524]">What is the aguinaldo?</h3><p>A minimum of 15 days of salary per year, paid before 20 December; exempt from ISR up to 30 UMA ($3,519.30 in 2026).</p></div>
+          <div><h3 className="font-bold text-[#0f1524]">What is the subsidio para el empleo?</h3><p>$535.65 a month (February to December) subtracted from ISR — but only when the month&apos;s ISR-base income is $11,492.66 or less. It is a cliff: $1 over the limit loses the whole amount; it is never tapered and never paid in cash.</p></div>
+          <div><h3 className="font-bold text-[#0f1524]">How is overtime paid?</h3><p>The first 9 overtime hours a week are paid double (×2), the next 4 triple (×3); 13 hours a week is a hard stop.</p></div>
+          <div><h3 className="font-bold text-[#0f1524]">What is the SBC?</h3><p>The salario base de cotización: your daily salary × an integration factor that adds the proportional aguinaldo and prima vacacional, capped at 25 UMA ($2,932.75 a day in 2026).</p></div>
+          <div><h3 className="font-bold text-[#0f1524]">Why does my annual return show a small refund or amount payable?</h3><p>The monthly tables and the annual table do not add up exactly — a few pesos of table drift, not a mistake.</p></div>
+        </div>
       </section>
     </CalculatorShell>
   );

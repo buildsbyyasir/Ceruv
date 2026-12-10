@@ -14,13 +14,15 @@ export type ExportPanelProps = {
   url: string;
   /** Hide the lines table (when the caller renders its own report preview). */
   hideLines?: boolean;
+  /** Render only the button row + status (for embedding inside a results card). */
+  bare?: boolean;
 };
 
 /** Brand colours, matching the Ceruv CSS variables in globals.css. */
-const INK = "#182420";
-const MUTED = "#4A5A53";
-const GREEN = "#0C4B3B";
-const LINE = "#D8D0BF";
+const INK = "#0f1524";
+const MUTED = "#4b5563";
+const GREEN = "#4f46e5";
+const LINE = "#e6eaf0";
 const IMAGE_WIDTH = 960;
 const PADDING = 48;
 
@@ -134,7 +136,7 @@ function buildSvg(title: string, lines: ExportLine[], url: string): { svg: strin
 }
 
 export function ExportPanel(props: ExportPanelProps) {
-  const { title, filename, lines, url, hideLines = false } = props;
+  const { title, filename, lines, url, hideLines = false, bare = false } = props;
   const [status, setStatus] = useState("");
   const [copied, setCopied] = useState(false);
   const copyTimer = useRef<number | undefined>(undefined);
@@ -299,13 +301,13 @@ export function ExportPanel(props: ExportPanelProps) {
     const rows = lines
       .map(
         (line) =>
-          `<tr><th scope="row" style="text-align:left;padding:10px 0;border-bottom:1px solid #d8d0bf;color:#4a5a53;font-weight:600;">${escapeHtml(line.label)}</th><td style="text-align:right;padding:10px 0;border-bottom:1px solid #d8d0bf;font-weight:700;">${escapeHtml(line.value)}</td></tr>`,
+          `<tr><th scope="row" style="text-align:left;padding:10px 0;border-bottom:1px solid #e6eaf0;color:#4b5563;font-weight:600;">${escapeHtml(line.label)}</th><td style="text-align:right;padding:10px 0;border-bottom:1px solid #e6eaf0;font-weight:700;">${escapeHtml(line.value)}</td></tr>`,
       )
       .join("");
     return (
       `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${escapeHtml(title)} — Ceruv</title>` +
-      `<style>body{font-family:Arial,Helvetica,sans-serif;color:#182420;max-width:640px;margin:48px auto;padding:0 24px;}h1{font-size:28px;margin:8px 0 24px;}p{color:#4a5a53;}table{width:100%;border-collapse:collapse;}</style></head>` +
-      `<body><p style="color:#0c4b3b;font-weight:700;margin:0;">Ceruv</p><h1>${escapeHtml(title)}</h1>` +
+      `<style>body{font-family:Arial,Helvetica,sans-serif;color:#0f1524;max-width:640px;margin:48px auto;padding:0 24px;}h1{font-size:28px;margin:8px 0 24px;}p{color:#4b5563;}table{width:100%;border-collapse:collapse;}</style></head>` +
+      `<body><p style="color:#4f46e5;font-weight:700;margin:0;">Ceruv</p><h1>${escapeHtml(title)}</h1>` +
       `<table>${rows}</table><p>${escapeHtml(url)}</p></body></html>`
     );
   }
@@ -371,22 +373,11 @@ export function ExportPanel(props: ExportPanelProps) {
   const primaryButtonClass =
     "rounded-full bg-gradient-to-r from-[#4f46e5] to-[#7c3aed] px-4 py-2.5 text-sm font-bold text-white shadow-[0_6px_16px_rgba(79,70,229,.35)] transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-[var(--ink)]";
 
-  return (
-    <section aria-label={`Export ${title}`} className="mt-8 rounded-[14px] border border-[#e6eaf0] bg-white p-6 shadow-[0_1px_2px_rgba(15,21,36,.05),0_10px_28px_rgba(15,21,36,.05)] md:p-8">
-      <h2 className="text-lg font-bold text-[var(--ink)]">Export your result</h2>
-      {!hideLines && (
-        <dl className="mt-4 divide-y divide-[var(--line)]">
-          {lines.map((line) => (
-            <div key={line.label} className="flex flex-wrap items-baseline justify-between gap-2 py-3">
-              <dt className="text-sm font-semibold text-[var(--muted)]">{line.label}</dt>
-              <dd className="text-base font-bold text-[var(--ink)]">{line.value}</dd>
-            </div>
-          ))}
-        </dl>
-      )}
-      <div className="mt-5 flex flex-wrap gap-2">
+  const buttons = (
+    <>
+      <div className="flex flex-wrap gap-2">
         <button type="button" className={primaryButtonClass} onClick={handleDownloadPdf}>
-          Download PDF Summary (Free)
+          Download PDF Statement (Free)
         </button>
         <button type="button" className={buttonClass} onClick={handleDownloadPng}>
           Download PNG
@@ -413,6 +404,27 @@ export function ExportPanel(props: ExportPanelProps) {
       <p aria-live="polite" className="mt-3 min-h-5 text-sm text-[var(--muted)]">
         {status}
       </p>
+    </>
+  );
+
+  if (bare) {
+    return <div aria-label={`Export ${title}`}>{buttons}</div>;
+  }
+
+  return (
+    <section aria-label={`Export ${title}`} className="mt-8 rounded-[14px] border border-[#e6eaf0] bg-white p-6 shadow-[0_1px_2px_rgba(15,21,36,.05),0_10px_28px_rgba(15,21,36,.05)] md:p-8">
+      <h2 className="text-lg font-bold text-[var(--ink)]">Export your result</h2>
+      {!hideLines && (
+        <dl className="mt-4 divide-y divide-[var(--line)]">
+          {lines.map((line) => (
+            <div key={line.label} className="flex flex-wrap items-baseline justify-between gap-2 py-3">
+              <dt className="text-sm font-semibold text-[var(--muted)]">{line.label}</dt>
+              <dd className="text-base font-bold text-[var(--ink)]">{line.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      <div className="mt-5">{buttons}</div>
     </section>
   );
 }

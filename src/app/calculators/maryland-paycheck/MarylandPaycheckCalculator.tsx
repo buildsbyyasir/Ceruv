@@ -5,10 +5,11 @@ import { useRouter } from "next/navigation";
 import { formatPct, formatUSD, FREQUENCY_LABELS, type Frequency } from "@/lib/money";
 import type { FilingStatus } from "@/lib/tax/us-2026";
 import { calculateMarylandPaycheck, MD_COUNTY_LABELS, MD_DATASET, type MarylandCounty } from "@/lib/tax/us-states-b";
-import { CalculatorShell, Field, inputClass, selectClass } from "@/components/calculator/CalculatorShell";
+import { CalculatorShell, Field, inputClass, selectClass, GradientBanner, VisualBreakdownBar, SEGMENT_COLORS, cardClass, cardTitleClass, columnTitleClass, primaryButtonClass, scrollToResults, secondaryButtonClass } from "@/components/calculator/CalculatorShell";
 import { Breakdown } from "@/components/calculator/Breakdown";
 import { AssumptionsPanel } from "@/components/calculator/AssumptionsPanel";
 import { ExportPanel } from "@/components/calculator/ExportPanel";
+import { FaqAccordion } from "@/components/calculator/FaqAccordion";
 
 const FREQUENCIES: Frequency[] = ["weekly", "biweekly", "semimonthly", "monthly"];
 const TIER_A_STATES = [
@@ -81,9 +82,25 @@ export default function MarylandPaycheckCalculator() {
 
   const hourlyBelowFederal = payType === "hourly" && num(hourlyRate) > 0 && num(hourlyRate) < 7.25;
 
+  const resetForm = () => {
+    setPayType("salary");
+    setSalary("65000");
+    setHourlyRate("28");
+    setRegHours("40");
+    setOtHours("0");
+    setFreq("biweekly");
+    setStatus("single");
+    setDependents("0");
+    setPreTax("0");
+    setPostTax("0");
+    setCounty("anne-arundel");
+  };
+
   return (
     <CalculatorShell
       title="Maryland Paycheck Calculator"
+      heading="Maryland Paycheck Calculator"
+      badge="100% Free • No Account Required • Verified Maryland 2026 Rules"
       intro="See what you'll actually take home from each paycheque in Maryland — federal withholding, Maryland state tax, and your county's local tax, worked out per pay period."
       breadcrumb="Maryland paycheck"
       related={[
@@ -96,8 +113,12 @@ export default function MarylandPaycheckCalculator() {
         { href: "/calculators/bonus", name: "Bonus calculator" },
       ]}
     >
-      <section className="mt-8 rounded-3xl border border-[var(--line)] bg-white p-6 shadow-sm md:p-8" aria-label="Maryland paycheck inputs">
-        <div className="grid gap-5 sm:grid-cols-2">
+      <div className="mt-8 grid items-start gap-6 lg:grid-cols-[1fr_1.1fr]">
+      <div>
+        <h2 className={columnTitleClass}>Pay &amp; Hours Input</h2>
+        <section className={`mt-4 ${cardClass} p-6`} aria-label="Maryland paycheck inputs">
+          <h3 className={cardTitleClass}>Enter Your Maryland Pay Details</h3>
+        <div className="mt-5 grid gap-5 sm:grid-cols-2">
           <Field label="Change state" htmlFor="state-select" hint="You're viewing the Maryland calculator. Pick another state to open its calculator.">
             <select id="state-select" value="/calculators/maryland-paycheck" onChange={(e) => router.push(e.target.value)} className={selectClass}>
               {TIER_A_STATES.map((s) => (
@@ -158,75 +179,81 @@ export default function MarylandPaycheckCalculator() {
             <input id="posttax" inputMode="decimal" value={postTax} onChange={(e) => setPostTax(e.target.value)} className={inputClass} />
           </Field>
         </div>
-      </section>
-
+          <div className="mt-6 flex flex-wrap gap-3">
+            <button type="button" className={primaryButtonClass} onClick={scrollToResults}>
+              Calculate Take-Home Pay
+            </button>
+            <button type="button" className={secondaryButtonClass} onClick={resetForm}>
+              Reset Form
+            </button>
+          </div>
+        </section>
+      </div>
+      <div id="calculator-results">
+        <h2 className={columnTitleClass}>Calculation Results &amp; Breakdown</h2>
       {hourlyBelowFederal && (
-        <p role="alert" className="mt-6 text-sm text-red-700">Hourly rate is below the federal minimum wage of $7.25/hour.</p>
+        <p role="alert" className="mt-4 text-sm text-red-700">Hourly rate is below the federal minimum wage of $7.25/hour.</p>
       )}
-
       {result ? (
-        <>
-          <section className="mt-8 rounded-3xl bg-[var(--ink)] p-6 text-white md:p-8" aria-live="polite">
-            <p className="text-sm font-semibold text-white/60">Estimated take-home pay · per {FREQUENCY_LABELS[freq].toLowerCase()}</p>
-            <p className="mt-2 text-5xl font-bold tracking-tight">{formatUSD(result.netPerPeriod)}</p>
-            <div className="mt-5 grid grid-cols-2 gap-4 border-t border-white/15 pt-5 text-sm md:grid-cols-4">
-              <div><p className="text-xs text-white/50">Gross per paycheck</p><p className="mt-1 font-bold">{formatUSD(result.grossPerPeriod)}</p></div>
-              <div><p className="text-xs text-white/50">Take-home, annual</p><p className="mt-1 font-bold">{formatUSD(result.netAnnual)}</p></div>
-              <div><p className="text-xs text-white/50">Monthly take-home</p><p className="mt-1 font-bold">{formatUSD(result.netAnnual / 12)}</p></div>
-              <div><p className="text-xs text-white/50">Effective tax rate</p><p className="mt-1 font-bold">{formatPct(result.effectiveRate)}</p></div>
+        <div className={`mt-4 ${cardClass} p-6`}>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h3 className={cardTitleClass}>Earnings Breakdown</h3>
+            <span className="rounded-full bg-[#f4f6fa] px-3 py-1 text-xs font-semibold text-[#4b5563]">{FREQUENCY_LABELS[freq]} Summary</span>
+          </div>
+          <div className="mt-4">
+            <GradientBanner
+              label={<>Estimated take-home pay · per {FREQUENCY_LABELS[freq].toLowerCase()}</>}
+              value={<>{formatUSD(result.netPerPeriod)}</>}
+              stats={[
+                { label: <>Gross per paycheck</>, value: <>{formatUSD(result.grossPerPeriod)}</> },
+                { label: <>Take-home, annual</>, value: <>{formatUSD(result.netAnnual)}</> },
+                { label: <>Monthly take-home</>, value: <>{formatUSD(result.netAnnual / 12)}</> },
+                { label: <>Effective tax rate</>, value: <>{formatPct(result.effectiveRate)}</> },
+              ]}
+              footnote={<>Marginal federal rate {formatPct(result.marginalFederalRate)} · Marginal Maryland rate {formatPct(result.marginalStateRate)} · Annual federal tax liability (est.) {formatUSD(result.federalLiabilityAnnual)} · Withheld over the year (est.) {formatUSD(result.federalWithholdingAnnual)}{county !== "none" && county !== "nonresident" ? ` · County rate ${(result.countyRate * 100).toFixed(2)}% (${MD_COUNTY_LABELS[county]})` : ""}</>}
+            />
+
+            <Breakdown plain lines={result.lines} netAnnual={result.netAnnual} netPerPeriod={result.netPerPeriod} periodLabel={FREQUENCY_LABELS[freq].toLowerCase()} />
+            <VisualBreakdownBar
+              title="Visual Breakdown"
+              rightLabel="Net Take-Home"
+              rightValue={formatUSD(result.netAnnual)}
+              segments={[
+                { label: "Take-home", value: result.netAnnual, color: SEGMENT_COLORS.indigo, display: formatUSD(result.netAnnual) },
+                { label: "Taxes", value: result.lines.filter((l) => l.kind === "tax").reduce((n, l) => n + l.amountAnnual, 0), color: SEGMENT_COLORS.rose, display: formatUSD(result.lines.filter((l) => l.kind === "tax").reduce((n, l) => n + l.amountAnnual, 0)) },
+                { label: "Deductions", value: result.lines.filter((l) => l.kind === "deduction").reduce((n, l) => n + l.amountAnnual, 0), color: SEGMENT_COLORS.amber, display: formatUSD(result.lines.filter((l) => l.kind === "deduction").reduce((n, l) => n + l.amountAnnual, 0)) },
+              ]}
+            />
+
+            <div className="mt-6 border-t border-[#e6eaf0] pt-5">
+              <ExportPanel
+                bare
+                hideLines
+                title="Maryland Paycheck Calculator — Ceruv (2026)"
+                filename="ceruv-maryland-paycheck-2026"
+                lines={exportLines}
+                url="https://ceruv.com/calculators/maryland-paycheck"
+              />
             </div>
-            <p className="mt-4 text-xs leading-5 text-white/50">
-              Marginal federal rate {formatPct(result.marginalFederalRate)} · Marginal Maryland rate {formatPct(result.marginalStateRate)} ·
-              Annual federal tax liability (est.) {formatUSD(result.federalLiabilityAnnual)} · Withheld over the year (est.) {formatUSD(result.federalWithholdingAnnual)}
-              {county !== "none" && county !== "nonresident" ? ` · County rate ${(result.countyRate * 100).toFixed(2)}% (${MD_COUNTY_LABELS[county]})` : ""}
-            </p>
-          </section>
+          </div>
+        </div>
+      ) : (
+        <p role="alert" className="mt-4 text-sm text-red-700">Enter a valid pay amount above $0 (and up to $10,000,000 annualised) to see your estimated take-home pay.</p>
+      )}
+      </div>
+      </div>
 
-          <Breakdown lines={result.lines} netAnnual={result.netAnnual} netPerPeriod={result.netPerPeriod} periodLabel={FREQUENCY_LABELS[freq].toLowerCase()} />
-
-          <ExportPanel
-            title="Maryland Paycheck Calculator — Ceruv (2026)"
-            filename="ceruv-maryland-paycheck-2026"
-            lines={exportLines}
-            url="https://ceruv.com/calculators/maryland-paycheck"
-          />
-
-          <section className="mt-6 rounded-2xl border border-[var(--line)] bg-white p-5 text-sm leading-6 shadow-sm" aria-label="Estimated withholding">
-            <h2 className="font-bold">Estimated withholding — what your paycheck may actually show</h2>
-            <p className="mt-2 text-[var(--muted)]">
+      {result && (
+        <>
+          <section className={`mt-6 ${cardClass} p-5 text-sm leading-6`} aria-label="Estimated withholding">
+            <h2 className="font-bold text-[#0f1524]">Estimated withholding — what your paycheck may actually show</h2>
+            <p className="mt-2 text-[#4b5563]">
               Federal withholding (IRS Pub. 15-T Worksheet 1A) {formatUSD(result.federalWithholdingPerPeriod)} per paycheck. Withholding is your
               employer&apos;s per-paycheck estimate — it is not your final tax. The Maryland state and county lines in the main result are the annual
               return schedules (Schedules I/II) annualised and divided by pay periods, not the Comptroller&apos;s per-period withholding tables, which
               are not yet verified. Maryland law does not permit a withholding rate below 4.75%, so the 2%–4% schedule rows apply on the filed return,
               not in withholding.
             </p>
-          </section>
-
-          <section className="mt-10 text-sm leading-7 text-[var(--muted)]">
-            <h2 className="text-lg font-bold text-[var(--ink)]">How it works</h2>
-            <p className="mt-2">
-              Maryland taxable net income is your federal adjusted gross income minus the Maryland standard deduction ($3,350 single, $6,700 married
-              filing jointly or head of household) and $3,200 per exemption — the exemption phases out at higher federal AGI ($0 above $150,000 single,
-              above $200,000 joint). The state schedules run 2% to 6.50%: Schedule I for single and married filing separately, Schedule II for married
-              filing jointly and head of household. On top of the state tax, your county of residence levies a local tax on the same taxable net income
-              — 2.25% in Worcester County up to 3.30% in Dorchester and Kent, with tiered rates in Anne Arundel and Frederick. Nonresidents pay no
-              county tax but an additional 2.25% state tax. Federal tax uses the 2026 brackets; Social Security (6.2%) stops at $184,500 of wages for
-              the year and Medicare (1.45%) applies to all wages.
-            </p>
-            <h2 className="mt-8 text-lg font-bold text-[var(--ink)]">Worked example</h2>
-            <p className="mt-2">
-              Single, $65,000 salary, biweekly, Anne Arundel County: federal tax $5,620.00 a year ($216.15 per paycheck), Maryland state tax
-              $2,723.88 ($104.76), county tax at the tiered 2.94% rate $1,718.43 ($66.09), Social Security $155.00, Medicare $36.25 — take-home
-              $1,921.75 per paycheck, $49,965.19 a year. The same worker in Howard County (3.20%) would pay $1,870.40 a year in county tax instead
-              of $1,718.43.
-            </p>
-            <h2 className="mt-8 text-lg font-bold text-[var(--ink)]">Frequently asked questions</h2>
-            <div className="mt-2 space-y-4">
-              <div><p className="font-bold text-[var(--ink)]">Why does my county matter so much?</p><p>Because Maryland&apos;s local tax is a percentage of your Maryland taxable income, set by your county of residence. At $58,450 of taxable income, the difference between Worcester County (2.25%) and Dorchester County (3.30%) is about $614 a year.</p></div>
-              <div><p className="font-bold text-[var(--ink)]">What are the tiered counties?</p><p>Anne Arundel and Frederick set different rates by income band — and the rate applies to your whole taxable income in the band, not in marginal slices. Anne Arundel single filers pay 2.70% up to $50,000, 2.94% to $400,000, then 3.20%.</p></div>
-              <div><p className="font-bold text-[var(--ink)]">I live outside Maryland but work there. What do I pay?</p><p>No county tax — instead an additional state tax of 2.25% (the lowest local rate). Pick &quot;Nonresident&quot; in the county selector.</p></div>
-              <div><p className="font-bold text-[var(--ink)]">Is the Maryland result my exact withholding?</p><p>No — it annualises the return schedules. The Comptroller&apos;s withholding tables are a separate computation that is not yet verified, and Maryland withholding never uses a rate below 4.75%. Your employer&apos;s withholding may differ slightly.</p></div>
-            </div>
           </section>
 
           <AssumptionsPanel
@@ -249,9 +276,39 @@ export default function MarylandPaycheckCalculator() {
             warnings={result.warnings}
           />
         </>
-      ) : (
-        <p role="alert" className="mt-6 text-sm text-red-700">Enter a valid pay amount above $0 (and up to $10,000,000 annualised) to see your estimated take-home pay.</p>
       )}
+
+      <section className="mt-10 text-sm leading-7 text-[var(--muted)]">
+        <h2 className="text-lg font-bold text-[var(--ink)]">How it works</h2>
+        <p className="mt-2">
+          Maryland taxable net income is your federal adjusted gross income minus the Maryland standard deduction ($3,350 single, $6,700 married
+          filing jointly or head of household) and $3,200 per exemption — the exemption phases out at higher federal AGI ($0 above $150,000 single,
+          above $200,000 joint). The state schedules run 2% to 6.50%: Schedule I for single and married filing separately, Schedule II for married
+          filing jointly and head of household. On top of the state tax, your county of residence levies a local tax on the same taxable net income
+          — 2.25% in Worcester County up to 3.30% in Dorchester and Kent, with tiered rates in Anne Arundel and Frederick. Nonresidents pay no
+          county tax but an additional 2.25% state tax. Federal tax uses the 2026 brackets; Social Security (6.2%) stops at $184,500 of wages for
+          the year and Medicare (1.45%) applies to all wages.
+        </p>
+        <h2 className="mt-8 text-lg font-bold text-[var(--ink)]">Worked example</h2>
+        <p className="mt-2">
+          Single, $65,000 salary, biweekly, Anne Arundel County: federal tax $5,620.00 a year ($216.15 per paycheck), Maryland state tax
+          $2,723.88 ($104.76), county tax at the tiered 2.94% rate $1,718.43 ($66.09), Social Security $155.00, Medicare $36.25 — take-home
+          $1,921.75 per paycheck, $49,965.19 a year. The same worker in Howard County (3.20%) would pay $1,870.40 a year in county tax instead
+          of $1,718.43.
+        </p>
+      </section>
+
+      <section className="mt-12" aria-label="Frequently asked questions">
+        <h2 className="text-2xl font-bold text-[#0f1524]">Frequently Asked Questions</h2>
+        <FaqAccordion
+          items={[
+            { q: "Why does my county matter so much?", a: "Because Maryland's local tax is a percentage of your Maryland taxable income, set by your county of residence. At $58,450 of taxable income, the difference between Worcester County (2.25%) and Dorchester County (3.30%) is about $614 a year." },
+            { q: "What are the tiered counties?", a: "Anne Arundel and Frederick set different rates by income band — and the rate applies to your whole taxable income in the band, not in marginal slices. Anne Arundel single filers pay 2.70% up to $50,000, 2.94% to $400,000, then 3.20%." },
+            { q: "I live outside Maryland but work there. What do I pay?", a: "No county tax — instead an additional state tax of 2.25% (the lowest local rate). Pick \"Nonresident\" in the county selector." },
+            { q: "Is the Maryland result my exact withholding?", a: "No — it annualises the return schedules. The Comptroller's withholding tables are a separate computation that is not yet verified, and Maryland withholding never uses a rate below 4.75%. Your employer's withholding may differ slightly." },
+          ]}
+        />
+      </section>
 
       <p className="mt-8 text-xs leading-5 text-[var(--muted)]">
         Tax year 2026 — figures verified 10 Dec 2026. Dataset {MD_DATASET.version}. All 24 county rates, both state schedules, the standard

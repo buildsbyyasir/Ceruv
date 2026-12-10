@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { formatUSD, FREQUENCY_LABELS, type Frequency } from "@/lib/money";
 import { tennesseePaycheck } from "@/lib/tax/us-states-a";
 import type { FilingStatus } from "@/lib/tax/us-2026";
-import { CalculatorShell, Field, inputClass, selectClass } from "@/components/calculator/CalculatorShell";
+import { CalculatorShell, Field, inputClass, selectClass, GradientBanner, VisualBreakdownBar, SEGMENT_COLORS, cardClass, cardTitleClass, columnTitleClass, primaryButtonClass, scrollToResults, secondaryButtonClass } from "@/components/calculator/CalculatorShell";
 import { Breakdown } from "@/components/calculator/Breakdown";
 import { AssumptionsPanel } from "@/components/calculator/AssumptionsPanel";
 import { ExportPanel } from "@/components/calculator/ExportPanel";
@@ -54,9 +54,23 @@ export default function TennesseePaycheckCalculator() {
     }
   }, [annualGross, freq, status, ytd, k401Pct]);
 
+  const resetForm = () => {
+    setPayType("salary");
+    setSalary("65000");
+    setHourlyRate("25");
+    setRegHours("40");
+    setOtHours("5");
+    setFreq("biweekly");
+    setStatus("single");
+    setYtd("0");
+    setK401Pct("0");
+  };
+
   return (
     <CalculatorShell
       title="Tennessee Paycheck Calculator"
+      heading="Tennessee Paycheck Calculator"
+      badge="100% Free • No Account Required • Verified Tennessee 2026 Rules"
       intro="Work out your Tennessee take-home pay for 2026. Tennessee has no state income tax on wages — enter your salary or hourly pay and see federal tax, Social Security, Medicare and your net pay per paycheck."
       breadcrumb="Tennessee paycheck"
       related={[
@@ -68,8 +82,12 @@ export default function TennesseePaycheckCalculator() {
         ...TIER_A_STATES.filter((s) => s.href !== "/calculators/tennessee-paycheck").map((s) => ({ href: s.href, name: `${s.name} paycheck calculator` })),
       ]}
     >
-      <section className="mt-8 rounded-3xl border border-[var(--line)] bg-white p-6 shadow-sm md:p-8" aria-label="Tennessee paycheck inputs">
-        <div className="grid gap-5 sm:grid-cols-2">
+      <div className="mt-8 grid items-start gap-6 lg:grid-cols-[1fr_1.1fr]">
+      <div>
+        <h2 className={columnTitleClass}>Pay &amp; Hours Input</h2>
+        <section className={`mt-4 ${cardClass} p-6`} aria-label="Tennessee paycheck inputs">
+          <h3 className={cardTitleClass}>Enter Your Tennessee Pay Details</h3>
+        <div className="mt-5 grid gap-5 sm:grid-cols-2">
           <Field label="Change state" htmlFor="change-state" hint="Tennessee is fixed on this page — pick another Tier A state to switch.">
             <select id="change-state" value="/calculators/tennessee-paycheck" onChange={(e) => { if (e.target.value) window.location.assign(e.target.value); }} className={selectClass}>
               {TIER_A_STATES.map((s) => <option key={s.href} value={s.href}>{s.name}</option>)}
@@ -118,72 +136,103 @@ export default function TennesseePaycheckCalculator() {
             <input id="k401" inputMode="decimal" value={k401Pct} onChange={(e) => setK401Pct(e.target.value)} className={inputClass} />
           </Field>
         </div>
-      </section>
-
+          <div className="mt-6 flex flex-wrap gap-3">
+            <button type="button" className={primaryButtonClass} onClick={scrollToResults}>
+              Calculate Take-Home Pay
+            </button>
+            <button type="button" className={secondaryButtonClass} onClick={resetForm}>
+              Reset Form
+            </button>
+          </div>
+        </section>
+      </div>
+      <div id="calculator-results">
+        <h2 className={columnTitleClass}>Calculation Results &amp; Breakdown</h2>
       {result ? (
-        <>
-          <section className="mt-8 rounded-3xl bg-[var(--ink)] p-6 text-white md:p-8" aria-live="polite">
-            <p className="text-sm font-semibold text-white/60">Estimated take-home pay · per {FREQUENCY_LABELS[freq].toLowerCase()}</p>
-            <p className="mt-2 text-5xl font-bold tracking-tight">{formatUSD(result.netPerPeriod)}</p>
-            <div className="mt-5 grid grid-cols-2 gap-4 border-t border-white/15 pt-5 text-sm md:grid-cols-4">
-              <div><p className="text-xs text-white/50">Gross per paycheck</p><p className="mt-1 font-bold">{formatUSD(result.grossPerPeriod)}</p></div>
-              <div><p className="text-xs text-white/50">Take-home, annual</p><p className="mt-1 font-bold">{formatUSD(result.netAnnual)}</p></div>
-              <div><p className="text-xs text-white/50">Tennessee state tax</p><p className="mt-1 font-bold">$0.00</p></div>
-              <div><p className="text-xs text-white/50">Federal withheld, annual</p><p className="mt-1 font-bold">{formatUSD(result.federalWithholdingAnnual)}</p></div>
+        <div className={`mt-4 ${cardClass} p-6`}>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h3 className={cardTitleClass}>Earnings Breakdown</h3>
+            <span className="rounded-full bg-[#f4f6fa] px-3 py-1 text-xs font-semibold text-[#4b5563]">{FREQUENCY_LABELS[freq]} Summary</span>
+          </div>
+          <div className="mt-4">
+            <GradientBanner
+              label={<>Estimated take-home pay · per {FREQUENCY_LABELS[freq].toLowerCase()}</>}
+              value={<>{formatUSD(result.netPerPeriod)}</>}
+              stats={[
+                { label: <>Gross per paycheck</>, value: <>{formatUSD(result.grossPerPeriod)}</> },
+                { label: <>Take-home, annual</>, value: <>{formatUSD(result.netAnnual)}</> },
+                { label: <>Tennessee state tax</>, value: <>$0.00</> },
+                { label: <>Federal withheld, annual</>, value: <>{formatUSD(result.federalWithholdingAnnual)}</> },
+              ]}
+              footnote={<>Annual federal tax liability (est.): {formatUSD(result.federalLiabilityAnnual)} · Federal withheld over the year (est.): {formatUSD(result.federalWithholdingAnnual)}{result.ssCapPaycheck ? ` · Social Security cap reached in paycheck #${result.ssCapPaycheck} — later paychecks are larger.` : " · Social Security cap not reached this year."}</>}
+            />
+
+            <Breakdown plain lines={result.lines} netAnnual={result.netAnnual} netPerPeriod={result.netPerPeriod} periodLabel={FREQUENCY_LABELS[freq].toLowerCase()} />
+            <VisualBreakdownBar
+              title="Visual Breakdown"
+              rightLabel="Net Take-Home"
+              rightValue={formatUSD(result.netAnnual)}
+              segments={[
+                { label: "Take-home", value: result.netAnnual, color: SEGMENT_COLORS.indigo, display: formatUSD(result.netAnnual) },
+                { label: "Taxes", value: result.lines.filter((l) => l.kind === "tax").reduce((n, l) => n + l.amountAnnual, 0), color: SEGMENT_COLORS.rose, display: formatUSD(result.lines.filter((l) => l.kind === "tax").reduce((n, l) => n + l.amountAnnual, 0)) },
+                { label: "Deductions", value: result.lines.filter((l) => l.kind === "deduction").reduce((n, l) => n + l.amountAnnual, 0), color: SEGMENT_COLORS.amber, display: formatUSD(result.lines.filter((l) => l.kind === "deduction").reduce((n, l) => n + l.amountAnnual, 0)) },
+              ]}
+            />
+
+            <section className="mt-6 rounded-[14px] border border-green-200 bg-green-50 p-5 text-sm leading-6" aria-label="No Tennessee state income tax">
+              <p className="font-bold text-[#0f1524]">No Tennessee state income tax on wages — $0.00</p>
+              <p className="mt-1 text-[#4b5563]">
+                Tennessee has no state income tax on earned income and therefore has no withholding requirements (Tennessee Dept. of Revenue, GEN-34). The state line above is <strong className="text-[#0f1524]">$0.00</strong> at every income level, and no Tennessee city or county may tax payroll or earned personal income. The former Hall income tax applied only to certain interest and dividends — never to wages — and was repealed for tax periods beginning 1 January 2021. Your only paycheck taxes in Tennessee are federal withholding, Social Security and Medicare.
+              </p>
+            </section>
+
+            <div className="mt-6 border-t border-[#e6eaf0] pt-5">
+              <ExportPanel
+                bare
+                hideLines
+                title="Tennessee Paycheck Calculator — Your take-home pay estimate"
+                filename="ceruv-tennessee-paycheck-2026-take-home"
+                url="https://ceruv.com/calculators/tennessee-paycheck"
+                lines={[
+                  { label: "Take-home pay per paycheck", value: formatUSD(result.netPerPeriod) },
+                  { label: "Take-home pay per year", value: formatUSD(result.netAnnual) },
+                  { label: "Gross pay per paycheck", value: formatUSD(result.grossPerPeriod) },
+                  { label: "Gross pay per year", value: formatUSD(result.grossAnnual) },
+                  { label: "Federal income tax withheld (Pub. 15-T) per paycheck", value: formatUSD(result.federalWithholdingPerPeriod) },
+                  { label: "Federal income tax withheld (Pub. 15-T) per year", value: formatUSD(result.federalWithholdingAnnual) },
+                  { label: "Annual federal tax liability (est.) — separate from withholding", value: formatUSD(result.federalLiabilityAnnual) },
+                  { label: "Social Security per paycheck", value: formatUSD(result.socialSecurityPerPeriod) },
+                  { label: "Medicare per paycheck", value: formatUSD(result.medicarePerPeriod + result.additionalMedicarePerPeriod) },
+                  { label: "Tennessee state income tax", value: "$0.00 — Tennessee has no state income tax on wages (TN DOR GEN-34)" },
+                ]}
+              />
             </div>
-            <p className="mt-4 text-xs leading-5 text-white/50">
-              Annual federal tax liability (est.): {formatUSD(result.federalLiabilityAnnual)} · Federal withheld over the year (est.): {formatUSD(result.federalWithholdingAnnual)}
-              {result.ssCapPaycheck ? ` · Social Security cap reached in paycheck #${result.ssCapPaycheck} — later paychecks are larger.` : " · Social Security cap not reached this year."}
-            </p>
-          </section>
-
-          <Breakdown lines={result.lines} netAnnual={result.netAnnual} netPerPeriod={result.netPerPeriod} periodLabel={FREQUENCY_LABELS[freq].toLowerCase()} />
-
-          <section className="mt-6 rounded-2xl border border-[var(--line)] bg-[var(--mint)] p-5 text-sm leading-6">
-            <p className="font-bold">No Tennessee state income tax on wages — $0.00</p>
-            <p className="mt-1">
-              Tennessee has no state income tax on earned income and therefore has no withholding requirements (Tennessee Dept. of Revenue, GEN-34). The state line above is <strong>$0.00</strong> at every income level, and no Tennessee city or county may tax payroll or earned personal income. The former Hall income tax applied only to certain interest and dividends — never to wages — and was repealed for tax periods beginning 1 January 2021. Your only paycheck taxes in Tennessee are federal withholding, Social Security and Medicare.
-            </p>
-          </section>
-
-          <ExportPanel
-            title="Tennessee Paycheck Calculator — Your take-home pay estimate"
-            filename="ceruv-tennessee-paycheck-2026-take-home"
-            url="https://ceruv.com/calculators/tennessee-paycheck"
-            lines={[
-              { label: "Take-home pay per paycheck", value: formatUSD(result.netPerPeriod) },
-              { label: "Take-home pay per year", value: formatUSD(result.netAnnual) },
-              { label: "Gross pay per paycheck", value: formatUSD(result.grossPerPeriod) },
-              { label: "Gross pay per year", value: formatUSD(result.grossAnnual) },
-              { label: "Federal income tax withheld (Pub. 15-T) per paycheck", value: formatUSD(result.federalWithholdingPerPeriod) },
-              { label: "Federal income tax withheld (Pub. 15-T) per year", value: formatUSD(result.federalWithholdingAnnual) },
-              { label: "Annual federal tax liability (est.) — separate from withholding", value: formatUSD(result.federalLiabilityAnnual) },
-              { label: "Social Security per paycheck", value: formatUSD(result.socialSecurityPerPeriod) },
-              { label: "Medicare per paycheck", value: formatUSD(result.medicarePerPeriod + result.additionalMedicarePerPeriod) },
-              { label: "Tennessee state income tax", value: "$0.00 — Tennessee has no state income tax on wages (TN DOR GEN-34)" },
-            ]}
-          />
-
-          <AssumptionsPanel
-            datasetVersion={result.datasetVersion}
-            verifiedAt={result.verifiedAt}
-            taxYear={2026}
-            sources={result.sources}
-            assumptions={[
-              "W-2 employee, one job, no W-4 Step 2 box, no Step 3 credits or Step 4 amounts.",
-              "Tennessee state income tax on wages is $0.00 at every income level (TN DOR GEN-34).",
-              "Hourly pay annualises the entered week over 52 weeks; real overtime varies week to week.",
-            ]}
-            exclusions={[
-              "Tennessee state tax (there is none on wages).",
-              "Bonuses and supplemental wages (federal flat 22% withholding — see the bonus calculator).",
-              "Age 65+ / blindness additions to the federal standard deduction.",
-            ]}
-            warnings={result.warnings}
-          />
-        </>
+          </div>
+        </div>
       ) : (
-        <p role="alert" className="mt-6 text-sm text-red-700">Enter a valid salary or hourly rate above $0 to see your estimated take-home pay.</p>
+        <p role="alert" className="mt-4 text-sm text-red-700">Enter a valid salary or hourly rate above $0 to see your estimated take-home pay.</p>
+      )}
+      </div>
+      </div>
+
+      {result && (
+        <AssumptionsPanel
+          datasetVersion={result.datasetVersion}
+          verifiedAt={result.verifiedAt}
+          taxYear={2026}
+          sources={result.sources}
+          assumptions={[
+            "W-2 employee, one job, no W-4 Step 2 box, no Step 3 credits or Step 4 amounts.",
+            "Tennessee state income tax on wages is $0.00 at every income level (TN DOR GEN-34).",
+            "Hourly pay annualises the entered week over 52 weeks; real overtime varies week to week.",
+          ]}
+          exclusions={[
+            "Tennessee state tax (there is none on wages).",
+            "Bonuses and supplemental wages (federal flat 22% withholding — see the bonus calculator).",
+            "Age 65+ / blindness additions to the federal standard deduction.",
+          ]}
+          warnings={result.warnings}
+        />
       )}
 
       <section className="mt-10 text-sm leading-7 text-[var(--muted)]">
