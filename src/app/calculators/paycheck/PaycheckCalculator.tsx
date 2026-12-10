@@ -14,7 +14,7 @@ const num = (raw: string, fallback = 0): number => {
   return Number.isFinite(n) && n >= 0 ? n : fallback;
 };
 
-export default function PaycheckCalculator() {
+export default function PaycheckCalculator({ embedded = false }: { embedded?: boolean } = {}) {
   const [salary, setSalary] = useState("75000");
   const [freq, setFreq] = useState<Frequency>("biweekly");
   const [status, setStatus] = useState<FilingStatus>("single");
@@ -86,17 +86,26 @@ export default function PaycheckCalculator() {
 
   return (
     <CalculatorShell
-      title="Paycheck calculator"
-      intro="Enter your salary and W-4 details to see an estimated take-home paycheck for 2026 — federal withholding (IRS Pub. 15-T), Social Security, and Medicare, line by line."
-      breadcrumb="Take-home pay"
-      related={[
-        { href: "/calculators/hourly-pay", name: "Hourly pay calculator" },
-        { href: "/calculators/overtime", name: "Overtime calculator" },
-        { href: "/calculators/bonus", name: "Bonus calculator" },
-        { href: "/calculators/pay-raise", name: "Pay raise calculator" },
-      ]}
+      embedded={embedded}
+      title={embedded ? undefined : "Paycheck calculator"}
+      intro={
+        embedded
+          ? undefined
+          : "Enter your salary and W-4 details to see an estimated take-home paycheck for 2026 — federal withholding (IRS Pub. 15-T), Social Security, and Medicare, line by line."
+      }
+      breadcrumb={embedded ? undefined : "Take-home pay"}
+      related={
+        embedded
+          ? undefined
+          : [
+              { href: "/calculators/hourly-pay", name: "Hourly pay calculator" },
+              { href: "/calculators/overtime", name: "Overtime calculator" },
+              { href: "/calculators/bonus", name: "Bonus calculator" },
+              { href: "/calculators/pay-raise", name: "Pay raise calculator" },
+            ]
+      }
     >
-      <section className="mt-8 rounded-3xl border border-[var(--line)] bg-white p-6 md:p-8" aria-label="Paycheck inputs">
+      <section className={embedded ? "" : "mt-8 rounded-3xl border border-[var(--line)] bg-white p-6 shadow-sm md:p-8"} aria-label="Paycheck inputs">
         <div className="grid gap-5 sm:grid-cols-2">
           <Field label="Annual salary (USD)" htmlFor="salary">
             <input id="salary" inputMode="decimal" value={salary} onChange={(e) => setSalary(e.target.value)} className={inputClass} />
@@ -122,15 +131,21 @@ export default function PaycheckCalculator() {
               ))}
             </select>
           </Field>
-          <Field label="Wages already paid this year, same employer (USD)" htmlFor="ytd" hint="Used for the Social Security wage-base cap ($184,500) and Additional Medicare threshold. Leave 0 in January.">
-            <input id="ytd" inputMode="decimal" value={ytd} onChange={(e) => setYtd(e.target.value)} className={inputClass} />
-          </Field>
-          <Field label="Pre-tax 401(k) contribution (% of salary)" htmlFor="k401" hint="Lowers federal withholding wages. Still subject to Social Security and Medicare.">
-            <input id="k401" inputMode="decimal" value={k401Pct} onChange={(e) => setK401Pct(e.target.value)} className={inputClass} />
-          </Field>
+          {!embedded && (
+            <>
+              <Field label="Wages already paid this year, same employer (USD)" htmlFor="ytd" hint="Used for the Social Security wage-base cap ($184,500) and Additional Medicare threshold. Leave 0 in January.">
+                <input id="ytd" inputMode="decimal" value={ytd} onChange={(e) => setYtd(e.target.value)} className={inputClass} />
+              </Field>
+              <Field label="Pre-tax 401(k) contribution (% of salary)" htmlFor="k401" hint="Lowers federal withholding wages. Still subject to Social Security and Medicare.">
+                <input id="k401" inputMode="decimal" value={k401Pct} onChange={(e) => setK401Pct(e.target.value)} className={inputClass} />
+              </Field>
+            </>
+          )}
         </div>
 
-        <h2 className="mt-8 text-sm font-bold uppercase tracking-widest text-[var(--muted)]">W-4 (2020 or later)</h2>
+        {!embedded && (
+          <>
+            <h2 className="mt-8 text-sm font-bold uppercase tracking-widest text-[var(--muted)]">W-4 (2020 or later)</h2>
         <div className="mt-4 grid gap-5 sm:grid-cols-2">
           <Field label="Step 3 — Child / dependent credits, annual (USD)" htmlFor="step3" hint="e.g. $2,000 per qualifying child under 17, $500 per other dependent.">
             <input id="step3" inputMode="decimal" value={step3} onChange={(e) => setStep3(e.target.value)} className={inputClass} />
@@ -164,6 +179,8 @@ export default function PaycheckCalculator() {
             </label>
           </div>
         </div>
+          </>
+        )}
       </section>
 
       {result ? (
@@ -192,28 +209,42 @@ export default function PaycheckCalculator() {
             </section>
           )}
 
-          <h2 className="mt-10 text-lg font-bold">Same salary, every pay frequency</h2>
-          <p className="mt-1 text-sm text-[var(--muted)]">Biweekly pay means 26 paychecks — in some years you get three paychecks in a month.</p>
-          <FrequencyTable rows={freqRows} />
+          {embedded ? (
+            <p className="mt-5 text-sm leading-6 text-[var(--muted)]">
+              2026 rules · IRS Pub. 15-T · Dataset {result.datasetVersion} · Verified {result.verifiedAt}.{" "}
+              <a href="/calculators/paycheck" className="font-semibold text-[var(--ink)] underline underline-offset-2">
+                Open the full calculator
+              </a>{" "}
+              to add 401(k), year-to-date wages and W-4 details.
+            </p>
+          ) : (
+            <>
+              <h2 className="mt-10 text-lg font-bold">Same salary, every pay frequency</h2>
+              <p className="mt-1 text-sm text-[var(--muted)]">Biweekly pay means 26 paychecks — in some years you get three paychecks in a month.</p>
+              <FrequencyTable rows={freqRows} />
 
-          <AssumptionsPanel
-            datasetVersion={result.datasetVersion}
-            verifiedAt={result.verifiedAt}
-            taxYear={result.taxYear}
-            sources={result.sources}
-            assumptions={result.assumptions}
-            exclusions={result.exclusions}
-            warnings={result.warnings}
-          />
+              <AssumptionsPanel
+                datasetVersion={result.datasetVersion}
+                verifiedAt={result.verifiedAt}
+                taxYear={result.taxYear}
+                sources={result.sources}
+                assumptions={result.assumptions}
+                exclusions={result.exclusions}
+                warnings={result.warnings}
+              />
+            </>
+          )}
         </>
       ) : (
         <p role="alert" className="mt-6 text-sm text-red-700">Enter a valid salary above $0 to see your estimated take-home pay.</p>
       )}
 
-      <section className="mt-10 text-sm leading-7 text-[var(--muted)]">
-        <h2 className="text-lg font-bold text-[var(--ink)]">How it works</h2>
-        <p className="mt-2">Your gross pay is split by pay frequency. Federal withholding is figured with IRS Publication 15-T Worksheet 1A: your annual wages are adjusted for the W-4 items you entered, run through the 2026 Percentage Method tables, and divided back into paychecks. Social Security (6.2%) applies only to the first $184,500 of wages in 2026, so paychecks after the cap are larger; Medicare (1.45%) applies to all wages, plus 0.9% Additional Medicare on wages over $200,000. The annual liability next to the result uses the 2026 brackets and your standard deduction — withholding and liability are related but not the same number.</p>
-      </section>
+      {!embedded && (
+        <section className="mt-10 text-sm leading-7 text-[var(--muted)]">
+          <h2 className="text-lg font-bold text-[var(--ink)]">How it works</h2>
+          <p className="mt-2">Your gross pay is split by pay frequency. Federal withholding is figured with IRS Publication 15-T Worksheet 1A: your annual wages are adjusted for the W-4 items you entered, run through the 2026 Percentage Method tables, and divided back into paychecks. Social Security (6.2%) applies only to the first $184,500 of wages in 2026, so paychecks after the cap are larger; Medicare (1.45%) applies to all wages, plus 0.9% Additional Medicare on wages over $200,000. The annual liability next to the result uses the 2026 brackets and your standard deduction — withholding and liability are related but not the same number.</p>
+        </section>
+      )}
     </CalculatorShell>
   );
 }
