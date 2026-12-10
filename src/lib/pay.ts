@@ -1,0 +1,3 @@
+export type Frequency="weekly"|"biweekly"|"semimonthly"|"monthly";const periods:Record<Frequency,number>={weekly:52,biweekly:26,semimonthly:24,monthly:12};
+export function grossPay(annual:number,frequency:Frequency){if(!Number.isFinite(annual)||annual<0)throw new Error("Enter a valid non-negative amount.");const count=periods[frequency];return{perPaycheck:annual/count,monthly:annual/12,periods:count}}
+export function formatUSD(value:number){return new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:2}).format(value)}
