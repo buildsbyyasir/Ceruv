@@ -40,6 +40,14 @@ const FAQS = [
     a: "No. Every calculation runs in your browser, nothing is uploaded, and there is no account or sign-up. Closing the page erases your inputs.",
   },
   {
+    q: "How much tax is taken out of a $75,000 salary?",
+    a: "On a $75,000 salary paid biweekly, federal income tax withholding is about $295.00 per paycheck, Social Security $178.85 and Medicare $41.83, for an estimated take-home pay of $2,368.94 per paycheck ($61,592.50 a year) before state tax and any 401(k). State tax is added on the state calculator pages for California, North Carolina, South Carolina, Indiana, Ohio, Virginia, Michigan, Maryland, Missouri and Oklahoma; the nine no-income-tax states are $0. Your exact withholding depends on your W-4 and pay frequency.",
+  },
+  {
+    q: "What is the 2026 standard deduction?",
+    a: "For 2026 the standard deduction is $16,100 for single filers, $32,200 for married filing jointly, and $24,150 for head of household (IRS Rev. Proc. 2025-32). It reduces the income your federal tax is figured on — so a single filer earning $75,000 has $58,900 of taxable income before brackets apply. An extra $1,650 per spouse ($2,050 if unmarried) applies at age 65 or older or if blind.",
+  },
+  {
     q: "Why do my paychecks get bigger later in the year?",
     a: "In the US, Social Security tax (6.2%) applies only to the first $184,500 of wages in 2026. Once your year-to-date wages pass that cap, Social Security stops coming out and later paychecks are larger. Ceruv tells you which paycheck the cap is reached in, so the jump does not come as a surprise.",
   },
@@ -90,31 +98,31 @@ export default function Home() {
             <div>
               <p className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-white px-3 py-2 text-[10px] font-bold uppercase tracking-[.19em] text-[var(--ink-soft)]">
                 <span className="h-1.5 w-1.5 rounded-full bg-[var(--brand-blue)]" />
-                100% Free · No sign-in required · Updated for 2026
+                100% Free · No sign-up required · Updated for 2026
               </p>
               <h1 id="hero-heading" className="mt-6 text-[clamp(2.6rem,5.5vw,4.2rem)] font-bold leading-[1.02] tracking-[-.04em]">
                 Know Exactly What You Take Home.
               </h1>
               <p className="mt-5 max-w-[540px] text-base leading-8 text-[var(--muted)] md:text-lg">
-                Instant, accurate paycheck and tax calculations. No account, no sign-up, and no fees — free tools
-                built on verified 2026 tax rules, with every deduction shown line by line.
+                Instant, accurate paycheck and tax calculations. No account, no sign-up, and no fees — just free,
+                source-verified financial tools.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <Link
                   href="/calculators/paycheck"
                   className="rounded-full bg-[var(--brand-blue)] px-6 py-4 text-sm font-bold text-white transition-colors hover:bg-[#1d4ed8]"
                 >
-                  Calculate My Pay →
+                  Calculate My Pay Now →
                 </Link>
                 <Link
                   href="/calculators"
                   className="rounded-full border border-[var(--line)] bg-white px-6 py-4 text-sm font-semibold text-[var(--ink)] transition-colors hover:border-[var(--brand-blue)] hover:text-[var(--brand-blue)]"
                 >
-                  Explore 35 Free Calculators
+                  Explore 8 Free Calculators
                 </Link>
               </div>
               <p className="mt-6 text-xs leading-5 text-[var(--muted)]">
-                ✓ Verified against official 2026 tax data · ✓ Instant calculation · ✓ No account needed
+                ✓ Verified by Official 2026 Tax Data · ✓ Instant Calculation · ✓ No Account Needed
               </p>
             </div>
             <HeroPaycheckWidget />
@@ -148,8 +156,7 @@ export default function Home() {
                 Compare Job Offers &amp; Pay Scenarios
               </h2>
               <p className="mx-auto mt-4 max-w-[620px] text-base leading-7 text-[var(--muted)]">
-                Compare two job offers, salary raises, or hours side by side — the impact of state tax included, in
-                real time.
+                Compare two job offers, salary vs. hourly rates, or the impact of a raise side-by-side in real time.
               </p>
             </div>
             <div className="mt-10">
@@ -160,7 +167,7 @@ export default function Home() {
                 href="#job-compare"
                 className="inline-block rounded-full bg-[var(--brand-blue)] px-6 py-3.5 text-sm font-bold text-white"
               >
-                Compare Pay Offers Now →
+                Compare Your Offers Now →
               </a>
             </div>
           </div>
@@ -171,13 +178,13 @@ export default function Home() {
           <div className="mx-auto max-w-[1240px] px-5 py-14 md:px-8 md:py-20">
             <div className="text-center">
               <p className="text-[10px] font-black uppercase tracking-[.22em] text-[var(--brand-blue)]">
-                Live tax brackets &amp; lookup
+                Live tax brackets &amp; rates lookup
               </p>
               <h2 id="brackets-heading" className="mt-4 text-3xl font-bold tracking-[-.04em] md:text-4xl">
                 2026 Federal Income Tax Brackets
               </h2>
               <p className="mx-auto mt-4 max-w-[620px] text-base leading-7 text-[var(--muted)]">
-                Quick-reference marginal tax rates based on the 2026 IRS tax tables and standard deductions.
+                Quick-reference marginal tax rates used in our calculations. Verified official tax schedules.
               </p>
             </div>
             <div className="mt-10">
@@ -196,21 +203,7 @@ export default function Home() {
         {/* 6. State-specific tax & payroll insights */}
         <section id="states" className="border-t border-[var(--line)] bg-[#fafbfc]" aria-labelledby="states-heading">
           <div className="mx-auto max-w-[1240px] px-5 py-14 md:px-8 md:py-20">
-            <div className="text-center">
-              <p className="text-[10px] font-black uppercase tracking-[.22em] text-[var(--brand-blue)]">
-                State tax &amp; payroll insights
-              </p>
-              <h2 id="states-heading" className="mt-4 text-3xl font-bold tracking-[-.04em] md:text-4xl">
-                State-Specific Tax &amp; Payroll Insights
-              </h2>
-              <p className="mx-auto mt-4 max-w-[620px] text-base leading-7 text-[var(--muted)]">
-                Calculations adjusted for state income taxes, local withholdings, and payroll rules. Select your state
-                below.
-              </p>
-            </div>
-            <div className="mt-10">
-              <StateInsightsSection />
-            </div>
+            <StateInsightsSection />
           </div>
         </section>
 
@@ -218,13 +211,13 @@ export default function Home() {
         <section id="faq" className="border-t border-[var(--line)] bg-[var(--surface)]" aria-labelledby="faq-heading">
           <div className="mx-auto max-w-[1240px] px-5 py-16 md:px-8 md:py-20">
             <p className="text-center text-[10px] font-black uppercase tracking-[.22em] text-[var(--brand-blue)]">
-              Frequently asked questions (FAQs)
+              Frequently asked questions (FAQ)
             </p>
             <h2 id="faq-heading" className="mt-4 text-center text-3xl font-semibold tracking-[-.04em] md:text-4xl">
               Frequently Asked Questions
             </h2>
             <p className="mx-auto mt-3 max-w-[560px] text-center text-base leading-7 text-[var(--muted)]">
-              Clear, simple answers to common questions on paycheck and tax calculations.
+              Clear, simple answers to common paycheck and tax questions.
             </p>
             <FaqAccordion items={FAQS} />
           </div>

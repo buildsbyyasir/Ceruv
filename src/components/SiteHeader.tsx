@@ -8,11 +8,10 @@ import { CalculatorSearch } from "./CalculatorSearch";
 const NAV = [
   { href: "/", label: "Home" },
   { href: "/calculators", label: "Calculators" },
-  { href: "/calculators/paycheck", label: "Paycheck Calculator" },
-  { href: "/calculators/salary-to-hourly", label: "Salary Calculator" },
-  { href: "/calculators/overtime", label: "Overtime Calculator" },
-  { href: "/calculators/paycheck-tax", label: "Tax Calculator" },
+  { href: "/#compare", label: "Compare Offers" },
+  { href: "/#tax-brackets", label: "Tax Rates" },
   { href: "/guides", label: "Guides" },
+  { href: "/#faq", label: "FAQ" },
 ];
 
 export function SiteHeader() {
@@ -36,7 +35,7 @@ export function SiteHeader() {
             href="/calculators/paycheck"
             className="hidden whitespace-nowrap rounded-full bg-[var(--brand-blue)] px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#1d4ed8] sm:inline-block"
           >
-            100% Free · Calculate Now
+            100% Free • No Sign-Up Required
           </Link>
           <button
             type="button"
@@ -71,7 +70,7 @@ export function SiteHeader() {
                 onClick={() => setOpen(false)}
                 className="mt-2 block rounded-full bg-[var(--brand-blue)] px-5 py-3 text-center text-sm font-bold text-white"
               >
-                100% Free · Calculate Now
+                100% Free • No Sign-Up Required
               </Link>
             </li>
           </ul>

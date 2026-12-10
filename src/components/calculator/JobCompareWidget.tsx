@@ -118,13 +118,23 @@ export function JobCompareWidget() {
     }
   }, [salaryA, statusA, stateA, salaryB, statusB, stateB]);
 
-  const renderOfferResult = (label: string, offer: NonNullable<ReturnType<typeof compareOffers>>["a"]) => (
+  const renderOfferResult = (
+    label: string,
+    subtitle: string,
+    statusLabel: string,
+    offer: NonNullable<ReturnType<typeof compareOffers>>["a"],
+  ) => (
     <div className="rounded-[20px] border border-[var(--line)] bg-white p-5 md:p-6">
-      <p className="text-[10px] font-black uppercase tracking-[.18em] text-[var(--brand-blue)]">{label}</p>
+      <p className="text-[10px] font-black uppercase tracking-[.18em] text-[var(--brand-blue)]">{subtitle}</p>
+      <p className="mt-1 text-lg font-bold">{label}</p>
       <dl className="mt-4 space-y-2 text-sm">
         <div className="flex justify-between gap-4">
           <dt className="text-[var(--muted)]">Salary</dt>
           <dd className="font-semibold tabular-nums">{formatUSD(offer.grossMonthly * 12)} / year</dd>
+        </div>
+        <div className="flex justify-between gap-4">
+          <dt className="text-[var(--muted)]">Filing Status</dt>
+          <dd className="font-semibold">{statusLabel}</dd>
         </div>
         <div className="flex justify-between gap-4">
           <dt className="text-[var(--muted)]">State</dt>
@@ -185,8 +195,18 @@ export function JobCompareWidget() {
       {result ? (
         <div aria-live="polite" className="mt-4">
           <div className="grid gap-4 md:grid-cols-2">
-            {renderOfferResult("Offer A — take-home", result.a)}
-            {renderOfferResult("Offer B — take-home", result.b)}
+            {renderOfferResult(
+              "Offer A",
+              "Current Job",
+              STATUS_OPTIONS.find((o) => o.value === statusA)?.label ?? "Single",
+              result.a,
+            )}
+            {renderOfferResult(
+              "Offer B",
+              "New Offer",
+              STATUS_OPTIONS.find((o) => o.value === statusB)?.label ?? "Single",
+              result.b,
+            )}
           </div>
           <div className="mt-4 rounded-[20px] bg-[var(--green)] p-5 text-center text-white md:p-6">
             <p className="text-2xl font-bold tabular-nums">
@@ -195,8 +215,8 @@ export function JobCompareWidget() {
             </p>
             <p className="mt-1 text-sm text-white/80">
               {result.diffMonthly >= 0
-                ? `Offer B pays ${result.diffPct}% more take-home pay than Offer A`
-                : `Offer B pays ${result.diffPct}% less take-home pay than Offer A`}
+                ? `(+${result.diffPct}% increase in net take-home pay)`
+                : `(${result.diffPct}% decrease in net take-home pay)`}
             </p>
           </div>
           <p className="mt-4 text-center text-xs leading-5 text-[var(--muted)]">

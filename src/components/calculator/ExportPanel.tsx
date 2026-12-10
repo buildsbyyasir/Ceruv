@@ -12,6 +12,8 @@ export type ExportPanelProps = {
   filename: string;
   lines: ExportLine[];
   url: string;
+  /** Hide the lines table (when the caller renders its own report preview). */
+  hideLines?: boolean;
 };
 
 /** Brand colours, matching the Ceruv CSS variables in globals.css. */
@@ -132,7 +134,7 @@ function buildSvg(title: string, lines: ExportLine[], url: string): { svg: strin
 }
 
 export function ExportPanel(props: ExportPanelProps) {
-  const { title, filename, lines, url } = props;
+  const { title, filename, lines, url, hideLines = false } = props;
   const [status, setStatus] = useState("");
   const [copied, setCopied] = useState(false);
   const copyTimer = useRef<number | undefined>(undefined);
@@ -182,13 +184,10 @@ export function ExportPanel(props: ExportPanelProps) {
     }
   }
 
-  function handleDownloadPng(): void {
+  function renderCanvas(): HTMLCanvasElement | null {
     const canvas = document.createElement("canvas");
     const ctx = canvas.getContext("2d");
-    if (!ctx) {
-      setStatus("PNG download is not supported in this browser.");
-      return;
-    }
+    if (!ctx) return null;
     const contentWidth = IMAGE_WIDTH - PADDING * 2;
     ctx.font = "700 36px Arial, Helvetica, sans-serif";
     const titleRows = wrapCanvasText(ctx, title, contentWidth);
@@ -245,7 +244,15 @@ export function ExportPanel(props: ExportPanelProps) {
     ctx.fillStyle = MUTED;
     ctx.font = "18px Arial, Helvetica, sans-serif";
     ctx.fillText(url, PADDING, height - PADDING);
+    return canvas;
+  }
 
+  function handleDownloadPng(): void {
+    const canvas = renderCanvas();
+    if (!canvas) {
+      setStatus("PNG download is not supported in this browser.");
+      return;
+    }
     canvas.toBlob((blob) => {
       if (!blob) {
         setStatus("PNG download failed — please try again.");
@@ -254,6 +261,53 @@ export function ExportPanel(props: ExportPanelProps) {
       downloadBlob(blob, `${safeFilename(filename)}.png`);
       setStatus("PNG downloaded");
     }, "image/png");
+  }
+
+  function handleDownloadJpg(): void {
+    const canvas = renderCanvas();
+    if (!canvas) {
+      setStatus("JPG download is not supported in this browser.");
+      return;
+    }
+    canvas.toBlob(
+      (blob) => {
+        if (!blob) {
+          setStatus("JPG download failed — please try again.");
+          return;
+        }
+        downloadBlob(blob, `${safeFilename(filename)}.jpg`);
+        setStatus("JPG downloaded");
+      },
+      "image/jpeg",
+      0.92,
+    );
+  }
+
+  /** Opens the report in a new window so the browser can save it as a PDF. */
+  function handleDownloadPdf(): void {
+    const printWindow = window.open("", "_blank", "width=800,height=600");
+    if (!printWindow) {
+      setStatus("Please allow pop-ups for this site to download the PDF summary.");
+      return;
+    }
+    printWindow.document.write(buildPrintHtml());
+    printWindow.document.close();
+    setStatus("PDF summary opened — choose Save as PDF in your browser.");
+  }
+
+  function buildPrintHtml(): string {
+    const rows = lines
+      .map(
+        (line) =>
+          `<tr><th scope="row" style="text-align:left;padding:10px 0;border-bottom:1px solid #d8d0bf;color:#4a5a53;font-weight:600;">${escapeHtml(line.label)}</th><td style="text-align:right;padding:10px 0;border-bottom:1px solid #d8d0bf;font-weight:700;">${escapeHtml(line.value)}</td></tr>`,
+      )
+      .join("");
+    return (
+      `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${escapeHtml(title)} — Ceruv</title>` +
+      `<style>body{font-family:Arial,Helvetica,sans-serif;color:#182420;max-width:640px;margin:48px auto;padding:0 24px;}h1{font-size:28px;margin:8px 0 24px;}p{color:#4a5a53;}table{width:100%;border-collapse:collapse;}</style></head>` +
+      `<body><p style="color:#0c4b3b;font-weight:700;margin:0;">Ceruv</p><h1>${escapeHtml(title)}</h1>` +
+      `<table>${rows}</table><p>${escapeHtml(url)}</p></body></html>`
+    );
   }
 
   function handleDownloadSvg(): void {
@@ -280,18 +334,7 @@ export function ExportPanel(props: ExportPanelProps) {
       setStatus("Please allow pop-ups for this site to print or save as PDF.");
       return;
     }
-    const rows = lines
-      .map(
-        (line) =>
-          `<tr><th scope="row" style="text-align:left;padding:10px 0;border-bottom:1px solid #d8d0bf;color:#4a5a53;font-weight:600;">${escapeHtml(line.label)}</th><td style="text-align:right;padding:10px 0;border-bottom:1px solid #d8d0bf;font-weight:700;">${escapeHtml(line.value)}</td></tr>`,
-      )
-      .join("");
-    printWindow.document.write(
-      `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${escapeHtml(title)} — Ceruv</title>` +
-        `<style>body{font-family:Arial,Helvetica,sans-serif;color:#182420;max-width:640px;margin:48px auto;padding:0 24px;}h1{font-size:28px;margin:8px 0 24px;}p{color:#4a5a53;}table{width:100%;border-collapse:collapse;}</style></head>` +
-        `<body><p style="color:#0c4b3b;font-weight:700;margin:0;">Ceruv</p><h1>${escapeHtml(title)}</h1>` +
-        `<table>${rows}</table><p>${escapeHtml(url)}</p></body></html>`,
-    );
+    printWindow.document.write(buildPrintHtml());
     printWindow.document.close();
     printWindow.focus();
     printWindow.print();
@@ -325,20 +368,31 @@ export function ExportPanel(props: ExportPanelProps) {
   const buttonClass =
     "rounded-full border border-[var(--line)] bg-white px-4 py-2.5 text-sm font-semibold shadow-sm transition-colors hover:border-[var(--ink)] hover:shadow focus-visible:outline-2 focus-visible:outline-[var(--ink)]";
 
+  const primaryButtonClass =
+    "rounded-full bg-[var(--brand-blue)] px-4 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#1d4ed8] focus-visible:outline-2 focus-visible:outline-[var(--ink)]";
+
   return (
     <section aria-label={`Export ${title}`} className="mt-8 rounded-3xl border border-[var(--line)] bg-white p-6 shadow-sm md:p-8">
       <h2 className="text-lg font-bold text-[var(--ink)]">Export your result</h2>
-      <dl className="mt-4 divide-y divide-[var(--line)]">
-        {lines.map((line) => (
-          <div key={line.label} className="flex flex-wrap items-baseline justify-between gap-2 py-3">
-            <dt className="text-sm font-semibold text-[var(--muted)]">{line.label}</dt>
-            <dd className="text-base font-bold text-[var(--ink)]">{line.value}</dd>
-          </div>
-        ))}
-      </dl>
+      {!hideLines && (
+        <dl className="mt-4 divide-y divide-[var(--line)]">
+          {lines.map((line) => (
+            <div key={line.label} className="flex flex-wrap items-baseline justify-between gap-2 py-3">
+              <dt className="text-sm font-semibold text-[var(--muted)]">{line.label}</dt>
+              <dd className="text-base font-bold text-[var(--ink)]">{line.value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
       <div className="mt-5 flex flex-wrap gap-2">
+        <button type="button" className={primaryButtonClass} onClick={handleDownloadPdf}>
+          Download PDF Summary (Free)
+        </button>
         <button type="button" className={buttonClass} onClick={handleDownloadPng}>
           Download PNG
+        </button>
+        <button type="button" className={buttonClass} onClick={handleDownloadJpg}>
+          Download JPG
         </button>
         <button type="button" className={buttonClass} onClick={handleDownloadSvg}>
           Download SVG

@@ -26,35 +26,51 @@ export function StateInsightsSection() {
 
   return (
     <div>
-      <p className="text-center text-[10px] font-black uppercase tracking-[.22em] text-[var(--brand-blue)]">
-        10 US States Supported · Verified 2026 Rates
-      </p>
-      <div className="mt-8 grid gap-2 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6" role="group" aria-label="Select your state">
-        {STATE_CODES.map((c) => {
-          const isModelled = Boolean(STATE_CALCULATOR_PAGES[c]);
-          return (
-            <button
-              key={c}
-              type="button"
-              onClick={() => setSelected(c)}
-              aria-pressed={selected === c}
-              className={
-                selected === c
-                  ? "rounded-xl bg-[var(--ink)] px-3 py-2.5 text-sm font-bold text-white"
-                  : isModelled
-                    ? "rounded-xl border border-[var(--brand-blue)] bg-white px-3 py-2.5 text-sm font-semibold text-[var(--brand-blue)] hover:bg-[var(--mint)]"
-                    : "rounded-xl border border-[var(--line)] bg-white px-3 py-2.5 text-sm font-semibold text-[var(--ink)] hover:border-[var(--brand-blue)]"
-              }
-            >
-              {c}
-              <span className="block text-[11px] font-normal leading-4 text-current opacity-70">
-                {US_STATE_NAMES[c]}
-              </span>
-            </button>
-          );
-        })}
+      <div className="grid items-center gap-10 md:grid-cols-2">
+        <div>
+          <p className="text-[10px] font-black uppercase tracking-[.22em] text-[var(--brand-blue)]">
+            State tax &amp; deduction overview
+          </p>
+          <h2 id="states-heading" className="mt-4 text-3xl font-bold tracking-[-.04em] md:text-4xl">
+            State-Specific Tax &amp; Payroll Insights
+          </h2>
+          <p className="mt-4 max-w-[480px] text-base leading-7 text-[var(--muted)]">
+            Calculations adjusted for state income taxes, local withholdings, and paid family leave programs.
+          </p>
+          <p className="mt-6 inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-white px-4 py-2 text-xs font-bold text-[var(--ink-soft)]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[var(--brand-blue)]" />
+            10 US States Supported · Verified 2026 Rates
+          </p>
+        </div>
+        <div
+          className="grid grid-cols-5 gap-2 sm:grid-cols-6 md:grid-cols-5 lg:grid-cols-6"
+          role="group"
+          aria-label="Select your state"
+        >
+          {STATE_CODES.map((c) => {
+            const isModelled = Boolean(STATE_CALCULATOR_PAGES[c]);
+            return (
+              <button
+                key={c}
+                type="button"
+                onClick={() => setSelected(c)}
+                aria-pressed={selected === c}
+                title={US_STATE_NAMES[c]}
+                className={
+                  selected === c
+                    ? "rounded-xl bg-[var(--ink)] px-2 py-2.5 text-sm font-bold text-white"
+                    : isModelled
+                      ? "rounded-xl border border-[var(--brand-blue)] bg-white px-2 py-2.5 text-sm font-semibold text-[var(--brand-blue)] hover:bg-[var(--mint)]"
+                      : "rounded-xl border border-[var(--line)] bg-white px-2 py-2.5 text-sm font-semibold text-[var(--ink)] hover:border-[var(--brand-blue)]"
+                }
+              >
+                {c}
+              </button>
+            );
+          })}
+        </div>
       </div>
-      <div aria-live="polite" className="mx-auto mt-6 max-w-[720px] rounded-[20px] border border-[var(--line)] bg-white p-6 text-center">
+      <div aria-live="polite" className="mx-auto mt-8 max-w-[720px] rounded-[20px] border border-[var(--line)] bg-white p-6 text-center">
         {!code ? (
           <p className="text-sm leading-7 text-[var(--muted)]">
             Select your state for regional tax insights. Calculations adjust for state income taxes, local

@@ -16,9 +16,10 @@ const FREQUENCIES: Frequency[] = ["weekly", "biweekly", "semimonthly", "monthly"
 
 /**
  * Download & export your calculation reports. The visitor enters the same
- * inputs as the hero calculator; the breakdown shown here is computed live
- * by the real 2026 US engine, and every export button downloads that exact
- * result — PNG, SVG, CSV, Print / Save as PDF, Share, Copy Link.
+ * inputs as the hero calculator; the preview and the breakdown are computed
+ * live by the real 2026 US engine, and every export button downloads that
+ * exact result — PDF, PNG, JPG, SVG, CSV, Print / Save as PDF, Share,
+ * Copy Link.
  */
 export function ExportReportsSection() {
   const [salary, setSalary] = useState("75000");
@@ -66,15 +67,57 @@ export function ExportReportsSection() {
     : [];
 
   return (
-    <div className="mx-auto grid max-w-[1020px] gap-8 md:grid-cols-2 md:items-start">
+    <div className="mx-auto grid max-w-[1020px] gap-10 md:grid-cols-2 md:items-center">
+      {/* Live report preview — the document your buttons download. */}
+      <div
+        aria-label="Report preview"
+        className="rounded-[20px] border border-[var(--line)] bg-white p-6 shadow-[0_18px_45px_rgba(23,35,31,.08)]"
+      >
+        <p className="text-sm font-black tracking-tight text-[var(--green-deep)]">Ceruv</p>
+        <p className="mt-1 text-xs font-semibold uppercase tracking-[.14em] text-[var(--muted)]">
+          Paycheck calculation — 2026
+        </p>
+        {result ? (
+          <>
+            <dl className="mt-5 divide-y divide-[var(--line)]">
+              {lines.map((line) => (
+                <div key={line.label} className="flex flex-wrap items-baseline justify-between gap-2 py-2.5">
+                  <dt className="text-xs font-semibold text-[var(--muted)]">{line.label}</dt>
+                  <dd className="text-sm font-bold tabular-nums">{line.value}</dd>
+                </div>
+              ))}
+            </dl>
+            <div className="mt-4 flex h-2 overflow-hidden rounded-full bg-[#eef2f7]" aria-hidden="true">
+              <div
+                className="bg-[var(--brand-blue)]"
+                style={{ width: `${Math.min(100, (result.netAnnual / result.grossAnnual) * 100)}%` }}
+              />
+              <div
+                className="bg-[#f59e0b]"
+                style={{ width: `${Math.min(100, ((result.grossAnnual - result.netAnnual) / result.grossAnnual) * 100)}%` }}
+              />
+            </div>
+            <p className="mt-3 text-xs leading-5 text-[var(--muted)]">
+              Take-home {formatUSD(result.netAnnual)} of {formatUSD(result.grossAnnual)} gross ·{" "}
+              {formatUSD(result.netPerPeriod)} per {FREQUENCY_LABELS[freq].toLowerCase()}
+            </p>
+          </>
+        ) : (
+          <p role="alert" className="mt-5 text-sm text-red-700">
+            Enter a valid salary above $0 to see your calculation and export it.
+          </p>
+        )}
+      </div>
+
       <div>
         <p className="text-[10px] font-black uppercase tracking-[.22em] text-[var(--brand-blue)]">
-          Download &amp; export your reports
+          Print, download &amp; export report
         </p>
-        <h3 className="mt-3 text-2xl font-bold tracking-[-.03em]">Download &amp; Export Your Calculation Reports</h3>
+        <h3 className="mt-3 text-2xl font-bold tracking-[-.03em] md:text-3xl">
+          Download &amp; Export Your Calculation Reports
+        </h3>
         <p className="mt-3 text-sm leading-7 text-[var(--muted)]">
-          Save, print, or share your paycheck and tax breakdown as an itemized report — weekly, biweekly, or monthly.
-          The numbers below are computed live from the same verified 2026 engine as the calculator above.
+          Save, print, or share your paycheck and tax breakdowns as an official PDF summary or Excel sheet.
         </p>
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
           <div>
@@ -124,21 +167,20 @@ export function ExportReportsSection() {
           </div>
         </div>
         <ul className="mt-5 space-y-2 text-sm text-[var(--muted)]">
-          <li>✓ Itemized federal &amp; FICA breakdown</li>
-          <li>✓ Weekly, biweekly &amp; monthly views</li>
-          <li>✓ Free — no account or sign-up required</li>
+          <li>✓ Complete itemized tax &amp; deduction breakdown</li>
+          <li>✓ Monthly, bi-weekly &amp; annual comparison</li>
+          <li>✓ 100% Free - No email or sign-up required</li>
         </ul>
-      </div>
-      <div>
         {result ? (
           <ExportPanel
             title="Paycheck calculation — Ceruv"
             filename="ceruv-paycheck-calculation"
             lines={lines}
             url="https://ceruv.com/calculators/paycheck"
+            hideLines
           />
         ) : (
-          <p role="alert" className="rounded-3xl border border-[var(--line)] bg-white p-6 text-sm text-red-700">
+          <p role="alert" className="mt-8 rounded-3xl border border-[var(--line)] bg-white p-6 text-sm text-red-700">
             Enter a valid salary above $0 to see your calculation and export it.
           </p>
         )}

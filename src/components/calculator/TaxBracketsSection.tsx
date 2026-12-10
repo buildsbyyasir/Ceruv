@@ -11,7 +11,7 @@ import { STANDARD_DEDUCTIONS_2026, type FilingStatus } from "@/lib/tax/us-2026";
 import { bracketRows } from "@/lib/tax/brackets-display";
 
 const TABS: { value: FilingStatus; label: string }[] = [
-  { value: "single", label: "Single" },
+  { value: "single", label: "Single Filers" },
   { value: "married-joint", label: "Married Filing Jointly" },
   { value: "head-of-household", label: "Head of Household" },
 ];
@@ -66,6 +66,9 @@ export function TaxBracketsSection() {
         </table>
       </div>
       <p className="mx-auto mt-4 max-w-[860px] text-center text-xs leading-5 text-[var(--muted)]">
+        Our calculators automatically apply the latest 2026 IRS tax tables and standard deductions.
+      </p>
+      <p className="mx-auto mt-2 max-w-[860px] text-center text-xs leading-5 text-[var(--muted)]">
         2026 federal brackets on taxable income (IRS Rev. Proc. 2025-32 §4.01). Standard deduction: Single{" "}
         {formatUSD0(STANDARD_DEDUCTIONS_2026.single)}, Married Filing Jointly{" "}
         {formatUSD0(STANDARD_DEDUCTIONS_2026["married-joint"])}, Head of Household{" "}
