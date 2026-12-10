@@ -1,3 +1,7 @@
-export type Frequency="weekly"|"biweekly"|"semimonthly"|"monthly";const periods:Record<Frequency,number>={weekly:52,biweekly:26,semimonthly:24,monthly:12};
-export function grossPay(annual:number,frequency:Frequency){if(!Number.isFinite(annual)||annual<0)throw new Error("Enter a valid non-negative amount.");const count=periods[frequency];return{perPaycheck:annual/count,monthly:annual/12,periods:count}}
-export function formatUSD(value:number){return new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:2}).format(value)}
+/**
+ * Backwards-compatible re-exports.
+ * Gross-pay logic now lives in the shared engine (src/lib/tax/engine.ts)
+ * and money helpers in src/lib/money.ts. Existing imports keep working.
+ */
+export { grossPay } from "./tax/engine";
+export { formatUSD, type Frequency } from "./money";

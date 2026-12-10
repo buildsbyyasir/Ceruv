@@ -1,0 +1,215 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { formatEUR, formatPct, FREQUENCY_LABELS, type Frequency } from "@/lib/money";
+import { calculatePaycheck, type PaycheckResult } from "@/lib/tax/engine";
+import { FR_HOUSEHOLD_LABELS, smicMonthlyBrut, type FrHousehold } from "@/lib/tax/fr-2026";
+import { CalculatorShell, Field, inputClass, selectClass } from "@/components/calculator/CalculatorShell";
+import { Breakdown, FrequencyTable } from "@/components/calculator/Breakdown";
+import { AssumptionsPanel } from "@/components/calculator/AssumptionsPanel";
+
+const FREQUENCIES: Frequency[] = ["monthly", "weekly"];
+const HOUSEHOLDS: FrHousehold[] = ["single", "single-parent", "couple"];
+const MONTHS = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December",
+];
+const num = (raw: string, fallback = 0): number => {
+  const n = Number(raw.replace(/[€,\s%]/g, ""));
+  return Number.isFinite(n) && n >= 0 ? n : fallback;
+};
+
+export default function FranceTakeHomePayCalculator() {
+  const [salary, setSalary] = useState("45000");
+  const [salaryBasis, setSalaryBasis] = useState<"annual" | "monthly">("annual");
+  const [thirteenthMonth, setThirteenthMonth] = useState(false);
+  const [freq, setFreq] = useState<Frequency>("monthly");
+  const [household, setHousehold] = useState<FrHousehold>("single");
+  const [children, setChildren] = useState("0");
+  const [cadre, setCadre] = useState(false);
+  const [pasMode, setPasMode] = useState<"personnalise" | "neutre">("personnalise");
+  const [month, setMonth] = useState(1);
+  const [otHours, setOtHours] = useState("0");
+  const [otRate, setOtRate] = useState("20");
+
+  const childrenCount = num(children);
+  const otHoursWeekly = num(otHours);
+  const otHourlyRate = num(otRate);
+
+  const annualGross = useMemo(() => {
+    const s = num(salary);
+    if (salaryBasis === "annual") return s;
+    return s * (thirteenthMonth ? 13 : 12);
+  }, [salary, salaryBasis, thirteenthMonth]);
+
+  const buildInput = (frequency: Frequency) => ({
+    countryCode: "FR" as const,
+    taxYear: 2026,
+    filingStatus: "single" as const, // France has no filing status; the FR adapter ignores this.
+    annualGross,
+    frequency,
+    frHousehold: household,
+    frChildren: childrenCount,
+    frCadre: cadre,
+    frPasMode: pasMode,
+    frMonth: month,
+    frOtHoursWeekly: otHoursWeekly,
+    frOtHourlyRate: otHourlyRate,
+  });
+
+  const { result, error } = useMemo<{ result: PaycheckResult | null; error: string | null }>(() => {
+    if (salary.trim() === "" || annualGross <= 0) return { result: null, error: null };
+    try {
+      return { result: calculatePaycheck(buildInput(freq)), error: null };
+    } catch (e) {
+      return { result: null, error: e instanceof Error ? e.message : "This salary cannot be calculated." };
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [annualGross, freq, household, childrenCount, cadre, pasMode, month, otHoursWeekly, otHourlyRate]);
+
+  const freqRows = useMemo(() => {
+    if (!result) return [];
+    return FREQUENCIES.map((f) => {
+      try {
+        const r = calculatePaycheck(buildInput(f));
+        return { label: FREQUENCY_LABELS[f], gross: r.grossPerPeriod, net: r.netPerPeriod };
+      } catch {
+        return { label: FREQUENCY_LABELS[f], gross: 0, net: 0 };
+      }
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [result, annualGross, household, childrenCount, cadre, pasMode, month, otHoursWeekly, otHourlyRate]);
+
+  const useSmic = () => {
+    setSalaryBasis("monthly");
+    setThirteenthMonth(false);
+    setSalary(String(smicMonthlyBrut(month)));
+  };
+
+  return (
+    <CalculatorShell
+      title="France take-home pay calculator"
+      intro="Enter your salary and household to see an estimated take-home pay (salaire net après impôt) for 2026 — the barème 2026 with quotient familial, plafonnement and décote, employee social contributions (vieillesse, retraite complémentaire Agirc-Arrco, CSG/CRDS) and the prélèvement à la source, line by line."
+      breadcrumb="France · Take-home pay · 2026"
+      related={[
+        { href: "/calculators/germany-take-home-pay", name: "Germany take-home pay calculator" },
+        { href: "/calculators/uk-take-home-pay", name: "UK take-home pay calculator" },
+        { href: "/calculators/ireland-take-home-pay", name: "Ireland take-home pay calculator" },
+      ]}
+    >
+      <section className="mt-8 rounded-3xl border border-[var(--line)] bg-white p-6 md:p-8" aria-label="Take-home pay inputs">
+        <div className="grid gap-5 sm:grid-cols-2">
+          <Field label="Salary — brut (EUR)" htmlFor="salary" hint="The salary your employer quotes. Enter it annually, or monthly and let the calculator annualise it.">
+            <input id="salary" inputMode="decimal" value={salary} onChange={(e) => setSalary(e.target.value)} className={inputClass} />
+          </Field>
+          <Field label="Salary entered as" htmlFor="salarybasis">
+            <select id="salarybasis" value={salaryBasis} onChange={(e) => setSalaryBasis(e.target.value as "annual" | "monthly")} className={selectClass}>
+              <option value="annual">Annual salary</option>
+              <option value="monthly">Monthly salary</option>
+            </select>
+          </Field>
+          {salaryBasis === "monthly" && (
+            <Field label="13th month (13e mois)" htmlFor="thirteenth" hint="Not statutory — only if your contract, collective agreement or employer commitment provides it. If it applies, your annual salary is the monthly salary × 13, not × 12.">
+              <label className="flex items-center gap-2 py-3 text-sm font-semibold">
+                <input id="thirteenth" type="checkbox" checked={thirteenthMonth} onChange={(e) => setThirteenthMonth(e.target.checked)} className="h-4 w-4" />
+                I receive a 13th month
+              </label>
+            </Field>
+          )}
+          <Field label="Pay frequency" htmlFor="freq" hint="French pay is monthly as standard. Weekly figures are the annual amounts divided by 52.">
+            <select id="freq" value={freq} onChange={(e) => setFreq(e.target.value as Frequency)} className={selectClass}>
+              {FREQUENCIES.map((f) => <option key={f} value={f}>{FREQUENCY_LABELS[f]}</option>)}
+            </select>
+          </Field>
+          <Field label="Household (foyer fiscal)" htmlFor="household" hint="Single: 1 part. Single parent (parent isolé): 1 part + 0.5 for living alone with a child. Married / PACS couple, joint taxation: 2 parts. Children add +0.5 part for each of the first two, +1 part from the third.">
+            <select id="household" value={household} onChange={(e) => setHousehold(e.target.value as FrHousehold)} className={selectClass}>
+              {HOUSEHOLDS.map((h) => <option key={h} value={h}>{FR_HOUSEHOLD_LABELS[h]}</option>)}
+            </select>
+          </Field>
+          {household !== "single" && (
+            <Field label="Children in the household" htmlFor="children" hint="The advantage of the extra parts is capped (plafonnement): €1,807 per demi-part — €4,262 for a single parent's first child.">
+              <input id="children" inputMode="numeric" value={children} onChange={(e) => setChildren(e.target.value)} className={inputClass} />
+            </Field>
+          )}
+          <Field label="Cadre / non-cadre" htmlFor="cadre" hint="Cadres pay APEC (0.024% up to €16,020/month). Everyone else is non-cadre — the Agirc-Arrco, CEG and CET rates are the same.">
+            <label className="flex items-center gap-2 py-3 text-sm font-semibold">
+              <input id="cadre" type="checkbox" checked={cadre} onChange={(e) => setCadre(e.target.checked)} className="h-4 w-4" />
+              I am a cadre (executive)
+            </label>
+          </Field>
+          <Field label="Prélèvement à la source (PAS)" htmlFor="pas" hint="Taux personnalisé: your household rate from the last tax return, about the annual IR ÷ 12. Taux neutre: the default grid applied to your monthly net imposable — the annual IR is the same either way; only the timing changes.">
+            <select id="pas" value={pasMode} onChange={(e) => setPasMode(e.target.value as "personnalise" | "neutre")} className={selectClass}>
+              <option value="personnalise">Taux personnalisé (household rate)</option>
+              <option value="neutre">Taux neutre (default grid)</option>
+            </select>
+          </Field>
+          <Field label="Month the salary applies to" htmlFor="month" hint="The SMIC changed three times in 2026 (Jan–May €1,823.03/mo, Jun–Nov €1,867.02/mo, Dec €1,897.35/mo) and the taux neutre grid applies from 1 May 2026. Pick the month so the right period is used.">
+            <select id="month" value={month} onChange={(e) => setMonth(Number(e.target.value))} className={selectClass}>
+              {MONTHS.map((m, i) => <option key={m} value={i + 1}>{m} 2026</option>)}
+            </select>
+          </Field>
+          <Field label="SMIC preset" htmlFor="smic" hint="Sets the monthly salary to the SMIC brut for the month above (35-hour week).">
+            <button id="smic" type="button" onClick={useSmic} className="mt-1 rounded-full border border-[var(--ink)] px-4 py-2 text-sm font-bold hover:bg-[var(--ink)] hover:text-white">
+              Use the SMIC for {MONTHS[month - 1]} — €{smicMonthlyBrut(month).toLocaleString("fr-FR")}/mo brut
+            </button>
+          </Field>
+          <Field label="Overtime hours per week (above 35 h)" htmlFor="othours" hint="Legal week 35 h. The first 8 overtime hours (36th–43rd) are paid +25%, from the 44th +50% (no collective agreement). There is no flat 1.5× in France. Overtime pay is exempt from income tax up to €7,500 a year.">
+            <input id="othours" inputMode="decimal" value={otHours} onChange={(e) => setOtHours(e.target.value)} className={inputClass} />
+          </Field>
+          {otHoursWeekly > 0 && (
+            <Field label="Ordinary gross hourly rate (EUR)" htmlFor="otrate" hint="The rate your overtime is calculated from.">
+              <input id="otrate" inputMode="decimal" value={otRate} onChange={(e) => setOtRate(e.target.value)} className={inputClass} />
+            </Field>
+          )}
+        </div>
+      </section>
+
+      {result ? (
+        <>
+          <section className="mt-8 rounded-3xl bg-[var(--ink)] p-6 text-white md:p-8" aria-live="polite">
+            <p className="text-sm font-semibold text-white/60">Estimated take-home pay (net après impôt) · per {FREQUENCY_LABELS[freq].toLowerCase()} · {pasMode === "neutre" ? "taux neutre" : "taux personnalisé"}</p>
+            <p className="mt-2 text-5xl font-bold tracking-tight">{formatEUR(result.netPerPeriod)}</p>
+            <div className="mt-5 grid grid-cols-2 gap-4 border-t border-white/15 pt-5 text-sm md:grid-cols-4">
+              <div><p className="text-xs text-white/50">Gross per payday</p><p className="mt-1 font-bold">{formatEUR(result.grossPerPeriod)}</p></div>
+              <div><p className="text-xs text-white/50">Take-home, annual</p><p className="mt-1 font-bold">{formatEUR(result.netAnnual)}</p></div>
+              <div><p className="text-xs text-white/50">Income tax (IR), annual</p><p className="mt-1 font-bold">{formatEUR(result.frIrAnnual ?? 0)}</p></div>
+              <div><p className="text-xs text-white/50">Marginal rate</p><p className="mt-1 font-bold">{formatPct(result.marginalRate)}</p></div>
+            </div>
+            <p className="mt-4 text-xs leading-5 text-white/50">
+              Calendar year 2026 · {result.frParts} part{result.frParts !== 1 ? "s" : ""} · RNI {formatEUR(result.frRniAnnual ?? 0)} · PAS personnalisé {formatEUR(result.frPasPersonnaliseMonthly ?? 0)}/mo · PAS taux neutre {formatEUR(result.frPasNeutreMonthly ?? 0)}/mo
+              {result.frQfCapped ? " · Quotient familial capped (plafonnement) — see the warning below." : ""}
+            </p>
+          </section>
+
+          <Breakdown lines={result.lines} netAnnual={result.netAnnual} netPerPeriod={result.netPerPeriod} periodLabel={FREQUENCY_LABELS[freq].toLowerCase()} format={formatEUR} />
+
+          <h2 className="mt-10 text-lg font-bold">Same salary, every pay frequency</h2>
+          <p className="mt-1 text-sm text-[var(--muted)]">Monthly figures are the annual amounts divided by 12 — a payroll run computes the monthly PAS from the monthly net imposable, so a payslip can differ by a few euros over the year.</p>
+          <FrequencyTable rows={freqRows} format={formatEUR} />
+
+          <AssumptionsPanel
+            datasetVersion={result.datasetVersion}
+            verifiedAt={result.verifiedAt}
+            taxYear={result.taxYear}
+            sources={result.sources}
+            assumptions={result.assumptions}
+            exclusions={result.exclusions}
+            warnings={result.warnings}
+            footerNote="This is an estimate based on the rules above, not tax advice and not a guarantee of your actual pay. Your employer's payroll system, benefits and household situation can change the result. For an authoritative check, compare against your payslip or use the official impots.gouv.fr simulator."
+          />
+        </>
+      ) : (
+        <p role="alert" className="mt-6 text-sm leading-6 text-red-700">
+          {error ?? "Enter a valid salary above €0 to see your estimated take-home pay."}
+        </p>
+      )}
+
+      <section className="mt-10 text-sm leading-7 text-[var(--muted)]">
+        <h2 className="text-lg font-bold text-[var(--ink)]">How it works</h2>
+        <p className="mt-2">French take-home pay is built in five steps. First, employee social contributions come off the monthly brut: old-age pension (vieillesse) 6.90% up to one monthly social-security ceiling (PMSS, €4,005 in 2026) plus 0.40% on the whole salary; supplementary pension (retraite complémentaire Agirc-Arrco) 3.15% up to 1 PMSS and 8.64% from 1 to 8 PMSS, plus the CEG balance contribution (0.86% / 1.08%) and the CET technical balance (0.14% above 1 PMSS); cadres also pay APEC (0.024% up to €16,020 a month). Then the CSG (9.2%) and CRDS (0.5%) are charged on 98.25% of the brut (up to €192,240 a year). Employee health and unemployment contributions are 0% — both are employer-only. What is left is the net à payer avant impôt.</p>
+        <p className="mt-3">Second, the salaire net imposable adds back the non-deductible CSG (2.4 points) and the CRDS (0.5%) — only the deductible CSG (6.8 points) reduces taxable income. Third, the revenu net imposable subtracts the 10% abattement for professional expenses (minimum €509, maximum €14,555) and any overtime pay exempt from income tax (up to €7,500 a year). Fourth, the impôt sur le revenu applies the barème 2026 per part of quotient familial — 0% to €11,600, 11% to €29,579, 30% to €84,577, 41% to €181,917, 45% above — to the RNI divided by your parts (1 for a single person, 2 for a couple, plus 0.5 per child for the first two and 1 per child from the third; a single parent gets an extra 0.5 part). The advantage of the extra parts is capped at €1,807 per demi-part (€4,262 for a single parent&apos;s first child), and the décote then reduces the tax for low bills (€897 minus 45.25% of the tax for a single person, €1,483 for a couple). Fifth, the prélèvement à la source withholds the tax monthly on account: at your household&apos;s taux personnalisé (about the annual IR divided by 12) or at the taux neutre from the default grid — the annual IR is the same either way, and the return regularises any difference.</p>
+        <p className="mt-3">Two French traps this calculator handles explicitly. The SMIC changed three times in 2026 — €12.02 an hour (€1,823.03 a month) from January, €12.31 (€1,867.02) from June, €12.51 (€1,897.35) from December — so a single SMIC figure for the year would be wrong; pick the month your salary applies to. And overtime is banded, not flat: the first 8 overtime hours a week (36th to 43rd) are paid at +25%, from the 44th at +50%, and up to €7,500 a year of net taxable overtime pay is exempt from income tax — but overtime pay still carries the ordinary social contributions.</p>
+      </section>
+    </CalculatorShell>
+  );
+}

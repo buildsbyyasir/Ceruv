@@ -1,1 +1,12 @@
-"use client";import Link from"next/link";import{useMemo,useState}from"react";import{formatUSD}from"@/lib/pay";export default function Page(){const[r,sr]=useState("24"),[h,sh]=useState("40"),[o,so]=useState("5"),[m,sm]=useState("1.5");const v=useMemo(()=>{const a=[r,h,o,m].map(Number);return [r,h,o,m].some(x=>!x.trim())||!a.every(Number.isFinite)||a.some(x=>x<0)||a[3]<1?null:{regular:a[0]*a[1],extra:a[0]*a[2]*a[3]}},[r,h,o,m]);return <><header className="border-b bg-white px-5 py-5"><div className="mx-auto flex max-w-5xl justify-between"><Link href="/" className="text-2xl font-black">ceruv.</Link><Link href="/" className="text-sm text-[var(--green)]">← Home</Link></div></header><main className="mx-auto min-h-[70vh] max-w-5xl px-5 py-12"><p className="text-xs font-bold uppercase tracking-widest text-[var(--green)]">Ceruv calculator</p><h1 className="mt-3 text-4xl font-bold">Overtime calculator</h1><p className="mt-3 text-lg text-[var(--muted)]">Estimate regular and overtime gross earnings using the multiplier you enter.</p><section className="mt-8 max-w-2xl rounded-3xl border bg-white p-7"><div className="grid gap-5 sm:grid-cols-2">{[["Hourly rate",r,sr],["Regular hours",h,sh],["Overtime hours",o,so],["Overtime multiplier",m,sm]].map(([label,value,set],i)=><label key={i} className="text-sm font-semibold">{label as string}<input value={value as string} onChange={e=>(set as (v:string)=>void)(e.target.value)} inputMode="decimal" className="mt-2 w-full rounded-xl border p-3"/></label>)}</div>{v?<div className="mt-6 rounded-xl bg-[var(--mint)] p-5"><p className="text-xs text-[var(--muted)]">Estimated gross pay</p><b className="mt-1 block text-3xl">{formatUSD(v.regular+v.extra)}</b><div className="mt-4 grid grid-cols-2 text-sm"><span>Regular: {formatUSD(v.regular)}</span><span>Overtime: {formatUSD(v.extra)}</span></div></div>:<p className="mt-4 text-sm text-red-700">Check inputs; multiplier must be at least 1.</p>}<p className="mt-5 text-xs leading-5 text-[var(--muted)]">Arithmetic estimate only. This tool does not determine legal overtime eligibility or replace applicable labor rules.</p></section></main></>}
+import type { Metadata } from "next";
+import OvertimeCalculator from "./OvertimeCalculator";
+
+export const metadata: Metadata = {
+  title: "Overtime Calculator — Time and a Half, Double Time & Tax (2026)",
+  description:
+    "Calculate overtime pay at 1.5× or double time, and see the 2025–2028 qualified-overtime deduction (claimed at filing, not in withholding) for FLSA nonexempt employees.",
+};
+
+export default function Page() {
+  return <OvertimeCalculator />;
+}
