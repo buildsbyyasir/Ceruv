@@ -120,6 +120,70 @@ export const WITHHOLDING_BRACKETS_2026: Record<FilingStatus, BracketRow[]> = {
   ],
 };
 
+/**
+ * One row of a Pub. 15-T Percentage Method table, transcribed as printed:
+ * `base` is the tentative withholding at the row floor (`upTo` of the
+ * previous row), `rate` applies to the excess over that floor. Bases are
+ * stored explicitly (not derived by chaining) because the IRS prints two
+ * as-printed rounding differences in the Step-2 Single schedule:
+ * the 32% base is $20,512.00 (arithmetic chaining gives $20,512.12) and
+ * the 37% base is $96,489.63 (chaining from the printed 32% base gives
+ * $96,489.45). Transcribed as printed — do NOT "correct" them.
+ */
+export interface WithholdingTableRow {
+  upTo: number; // Infinity for the top row
+  base: number; // tentative withholding at the row floor
+  rate: number;
+}
+
+/**
+ * 2026 Pub. 15-T §1 "Form W-4, Step 2, Checkbox" Percentage Method
+ * tables, on ADJUSTED annual wage (Worksheet 1A with line 1g = $0).
+ * Source: IRS Pub. 15-T (2026) p. 12, transcribed line-by-line in
+ * verification 02 (p15t--2026.pdf); cross-checked against #48 dataset §5.
+ * Pub. 15-T prints only three schedules — Married Filing Jointly,
+ * Single or Married Filing Separately, Head of Household — so MFS
+ * shares the Single schedule, exactly as the IRS prints it.
+ */
+const STEP2_SINGLE_OR_MFS: WithholdingTableRow[] = [
+  { upTo: 8050, base: 0, rate: 0 }, { upTo: 14250, base: 0, rate: 0.1 },
+  { upTo: 33250, base: 620, rate: 0.12 }, { upTo: 60900, base: 2900, rate: 0.22 },
+  { upTo: 108938, base: 8983, rate: 0.24 }, { upTo: 136163, base: 20512, rate: 0.32 },
+  { upTo: 328350, base: 29224, rate: 0.35 }, { upTo: Infinity, base: 96489.63, rate: 0.37 },
+];
+const STEP2_MFJ: WithholdingTableRow[] = [
+  { upTo: 16100, base: 0, rate: 0 }, { upTo: 28500, base: 0, rate: 0.1 },
+  { upTo: 66500, base: 1240, rate: 0.12 }, { upTo: 121800, base: 5800, rate: 0.22 },
+  { upTo: 217875, base: 17966, rate: 0.24 }, { upTo: 272325, base: 41024, rate: 0.32 },
+  { upTo: 400450, base: 58448, rate: 0.35 }, { upTo: Infinity, base: 103291.75, rate: 0.37 },
+];
+const STEP2_HOH: WithholdingTableRow[] = [
+  { upTo: 12075, base: 0, rate: 0 }, { upTo: 20925, base: 0, rate: 0.1 },
+  { upTo: 45800, base: 885, rate: 0.12 }, { upTo: 64925, base: 3870, rate: 0.22 },
+  { upTo: 112950, base: 8077.5, rate: 0.24 }, { upTo: 140175, base: 19603.5, rate: 0.32 },
+  { upTo: 332375, base: 28315.5, rate: 0.35 }, { upTo: Infinity, base: 95585.5, rate: 0.37 },
+];
+
+export const WITHHOLDING_STEP2_BRACKETS_2026: Record<FilingStatus, WithholdingTableRow[]> = {
+  single: STEP2_SINGLE_OR_MFS,
+  "married-separate": STEP2_SINGLE_OR_MFS,
+  "married-joint": STEP2_MFJ,
+  "head-of-household": STEP2_HOH,
+};
+
+/** Tentative annual withholding from an explicit-base table (see WithholdingTableRow). */
+export function tableWithholding(adjustedAnnualWage: number, rows: WithholdingTableRow[]): number {
+  if (adjustedAnnualWage <= 0) return 0;
+  let lower = 0;
+  for (const row of rows) {
+    if (adjustedAnnualWage < row.upTo || row.upTo === Infinity) {
+      return roundToCents(row.base + row.rate * (adjustedAnnualWage - lower));
+    }
+    lower = row.upTo;
+  }
+  return 0;
+}
+
 /** Generic progressive tax on `amount` through a bracket table. */
 export function progressiveTax(amount: number, brackets: BracketRow[]): number {
   if (amount <= 0) return 0;
@@ -188,10 +252,11 @@ export interface WithholdingInput {
  * is authoritative (Pub. 15-T permits whole-dollar rounding by employers,
  * Ceruv uses cents so paychecks sum to the annual total).
  *
- * NOTE: if Step 2 (two jobs / spouse works) is checked, Pub. 15-T requires
- * the separate Step-2-Checkbox tables, which are NOT in this dataset.
- * The engine still computes with line 1g = $0 on the standard tables and
- * raises a warning — the result is an approximation, flagged as such.
+ * If Step 2 (two jobs / spouse works) is checked, the separate
+ * Step-2-Checkbox tables (Pub. 15-T §1) are used, with line 1g = $0 —
+ * an exact lookup, not an approximation. `step2Approximation` is kept
+ * for callers and is always false now; it used to be true while the
+ * Step-2 tables were not yet in this dataset.
  */
 export function federalWithholding(input: WithholdingInput): {
   adjustedAnnualWage: number;
@@ -210,12 +275,14 @@ export function federalWithholding(input: WithholdingInput): {
         worksheet1g(input.status, step2),
     ),
   );
-  const annual = progressiveTax(adjusted, WITHHOLDING_BRACKETS_2026[input.status]);
+  const annual = step2
+    ? tableWithholding(adjusted, WITHHOLDING_STEP2_BRACKETS_2026[input.status])
+    : progressiveTax(adjusted, WITHHOLDING_BRACKETS_2026[input.status]);
   const perPeriod = Math.max(
     0,
     roundToCents(annual / periods - (input.step3CreditsAnnual ?? 0) / periods + (input.step4cExtraPerPeriod ?? 0)),
   );
-  return { adjustedAnnualWage: adjusted, annualWithholding: annual, perPeriodWithholding: perPeriod, step2Approximation: step2 };
+  return { adjustedAnnualWage: adjusted, annualWithholding: annual, perPeriodWithholding: perPeriod, step2Approximation: false };
 }
 
 // ---------------------------------------------------------------- FICA ---

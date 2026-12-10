@@ -59,11 +59,11 @@ export function SiteFooter() {
               ceruv<span className="text-[var(--clay)]">.</span>
             </Link>
             <p className="mt-4 max-w-xs text-sm leading-6 text-white/60">
-              Pay, made clearer. Take-home pay calculators for 15 countries, built on versioned 2026 tax rules with named official sources.
+              Pay, made clearer. Take-home pay calculators built on versioned 2026 tax rules with named official sources.
             </p>
             <p className="mt-5 inline-flex items-center gap-2 rounded-full border border-white/15 px-3 py-2 text-[11px] font-bold uppercase tracking-[.14em] text-white/65">
               <span className="h-1.5 w-1.5 rounded-full bg-[var(--green)]" />
-              15 countries · 2026 rules · Verified against official sources
+              2026 rules · Verified against official sources
             </p>
           </div>
           <LinkColumn title="US tools" links={US_TOOLS} />

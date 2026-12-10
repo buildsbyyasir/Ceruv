@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://ceruv.com"),
   title: { default: "Ceruv — Pay, made clearer", template: "%s | Ceruv" },
   description:
-    "Straightforward paycheck and take-home pay calculators for 15 countries. Understand gross pay, hours, overtime and salary conversions with clear assumptions and verified 2026 tax rules.",
+    "Straightforward paycheck and take-home pay calculators. Understand gross pay, hours, overtime and salary conversions with clear assumptions and verified 2026 tax rules.",
   robots: { index: true, follow: true },
 };
 

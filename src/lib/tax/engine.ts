@@ -8,7 +8,7 @@
  *
  * A country whose engine is not implemented returns a NOT-SUPPORTED
  * result — never a fabricated estimate, never another country's rules.
- * See the registry below: all 15 countries are implemented — US (2026),
+ * See the registry below: each country is implemented as a separate adapter — US (2026),
  * Canada (2026, federal + Ontario), United Kingdom (2026/27),
  * Ireland (2026), Australia (2025–26), Singapore (YA2026),
  * Germany (2026), France (2026), the Netherlands (2026), Italy (2026),
@@ -874,9 +874,9 @@ export const usAdapter: CountryAdapter = {
     const netAnnual = roundToCents(input.annualGross - withholding.annualWithholding - ficaYear.total - preTax401k);
 
     const warnings: string[] = [];
-    if (withholding.step2Approximation) {
-      warnings.push("W-4 Step 2 (two jobs / spouse works) is checked: Pub. 15-T requires the separate Step-2-Checkbox tables, which are not in this dataset yet. This result uses the standard tables with the line-1g amount set to $0 and is an approximation.");
-    }
+    // W-4 Step 2 now uses the exact Pub. 15-T Step-2-Checkbox tables
+    // (WITHHOLDING_STEP2_BRACKETS_2026 in us-2026.ts); the old
+    // "approximation" warning was removed when the tables landed.
     if (state.status === "not-implemented") {
       warnings.push(`State income tax for ${state.name} is not implemented yet. Your take-home pay will be lower once state tax is included.`);
     }

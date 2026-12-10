@@ -25,7 +25,7 @@ export default function CalculatorsIndex() {
         Year of Assessment 2026), Germany (machine-PAP Lohnsteuer, calendar 2026), France (barème 2026, calendar
         2026), the Netherlands (Box 1, calendar 2026), Italy (IRPEF, calendar 2026), Spain (IRPF, calendar 2026 —
         five verified CCAA scales plus the reference scale), India (FY 2025–26, AY 2026–27), Japan (calendar 2026),
-        Brazil (calendar 2026, CLT) and Mexico (calendar 2026, ISR Anexo 8). All 15 countries are implemented —
+        Brazil (calendar 2026, CLT) and Mexico (calendar 2026, ISR Anexo 8). Every country is implemented —
         no estimate is shown for a country whose engine is pending rather than a fabricated one. Quebec is not
         supported yet. See the{" "}
         <Link href="/methodology" className="font-semibold text-[var(--ink)] underline underline-offset-2">
