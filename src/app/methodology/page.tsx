@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { US_2026_DATASET_VERSION, US_2026_SOURCES, US_2026_VERIFIED_AT } from "@/lib/tax/us-2026";
 import { CA_2026_DATASET_VERSION, CA_2026_SOURCES, CA_2026_VERIFIED_AT } from "@/lib/tax/ca-2026";
 import { GB_2026_DATASET_VERSION, GB_2026_SOURCES, GB_2026_VERIFIED_AT } from "@/lib/tax/gb-2026";
@@ -25,14 +24,7 @@ export const metadata: Metadata = {
 
 export default function Methodology() {
   return (
-    <>
-      <header className="border-b border-[var(--line)] bg-white">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-5 py-5">
-          <Link href="/" className="text-2xl font-black">ceruv<span className="text-[var(--clay)]">.</span></Link>
-          <Link href="/" className="text-sm text-[var(--muted)] hover:text-[var(--ink)]">← Home</Link>
-        </div>
-      </header>
-      <main className="mx-auto min-h-[70vh] max-w-5xl px-5 py-12">
+    <main className="mx-auto min-h-[70vh] max-w-5xl px-5 py-12">
         <p className="text-xs font-bold uppercase tracking-widest text-[var(--clay)]">Ceruv standard</p>
         <h1 className="mt-3 text-4xl font-bold tracking-tight">Methodology, sources &amp; limitations</h1>
         <p className="mt-3 max-w-2xl text-lg leading-7 text-[var(--muted)]">
@@ -583,7 +575,5 @@ export default function Methodology() {
           </ul>
         </section>
       </main>
-      <footer className="border-t border-[var(--line)] bg-white px-5 py-8 text-center text-xs text-[var(--muted)]">© {new Date().getFullYear()} Ceruv · Estimates only — not tax or legal advice.</footer>
-    </>
   );
 }

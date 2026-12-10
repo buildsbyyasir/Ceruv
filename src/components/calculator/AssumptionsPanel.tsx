@@ -10,12 +10,12 @@ export function AssumptionsPanel(props: {
   footerNote?: string;
 }) {
   return (
-    <section className="mt-8 rounded-3xl border border-[var(--line)] bg-white p-6 md:p-8" aria-label="Assumptions, sources and limitations">
+    <section className="mt-8 rounded-3xl border border-[var(--line)] bg-white p-6 shadow-sm md:p-8" aria-label="Assumptions, sources and limitations">
       <div className="flex flex-wrap items-center gap-3">
-        <span className="rounded-full bg-[var(--green)] px-3 py-1.5 text-[11px] font-black tracking-wide text-[var(--ink)]">
+        <span className="rounded-full bg-[var(--ink)] px-3 py-1.5 text-[11px] font-black tracking-wide text-white">
           {props.taxYear} RULES · VERIFIED {props.verifiedAt}
         </span>
-        <span className="text-xs text-[var(--muted)]">Dataset {props.datasetVersion}</span>
+        <span className="rounded-full bg-[var(--mint)] px-3 py-1.5 text-[11px] font-bold text-[var(--green-deep)]">Dataset {props.datasetVersion}</span>
       </div>
 
       {props.warnings.length > 0 && (
