@@ -3,6 +3,8 @@
 :root {
   color-scheme: light;
   --ink: #17231f;
+  --ink-soft: #42524a;
+  --dark: #17231f;
   --muted: #68736d;
   --paper: #f4f2eb;
   --surface: #fffefa;
