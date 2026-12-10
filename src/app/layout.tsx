@@ -1,0 +1,3 @@
+import type { Metadata } from "next"; import "./globals.css";
+export const metadata:Metadata={metadataBase:new URL("https://ceruv.com"),title:{default:"Ceruv — Pay, made clearer",template:"%s | Ceruv"},description:"Straightforward paycheck and pay calculators. Understand gross pay, hours, overtime and salary conversions with clear assumptions.",robots:{index:true,follow:true}};
+export default function RootLayout({children}:{children:React.ReactNode}){return <html lang="en-US"><body>{children}</body></html>}
