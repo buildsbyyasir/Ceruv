@@ -18,6 +18,26 @@ const num = (raw: string, fallback = 0): number => {
   return Number.isFinite(n) && n >= 0 ? n : fallback;
 };
 
+/**
+ * Tier A state paycheck pages (USA-50 build). This page itself does not
+ * model state tax — it says so and points at the state's own calculator
+ * where one exists. The ten taxed states with a Ceruv state page are
+ * California, North Carolina, South Carolina, Indiana, Ohio, Virginia,
+ * Michigan, Maryland, Missouri and Oklahoma.
+ */
+const TIER_A_STATE_PAGES: Record<string, string> = {
+  CA: "california-paycheck",
+  IN: "indiana-paycheck",
+  MD: "maryland-paycheck",
+  MI: "michigan-paycheck",
+  MO: "missouri-paycheck",
+  NC: "north-carolina-paycheck",
+  OH: "ohio-paycheck",
+  OK: "oklahoma-paycheck",
+  SC: "south-carolina-paycheck",
+  VA: "virginia-paycheck",
+};
+
 interface BiweeklyResult {
   periods: number;
   grossAnnual: number;
@@ -222,7 +242,9 @@ export default function BiweeklyPaycheckCalculator() {
         amountAnnual: 0,
         amountPerPeriod: 0,
         kind: "info",
-        note: `Not calculated yet — Ceruv doesn't model ${stateName} income tax yet, so no state tax is included in this figure. Federal tax, Social Security and Medicare are included.`,
+        note: TIER_A_STATE_PAGES[stateCode]
+          ? `Not included on this page — use the ${stateName} paycheck calculator for state tax. Federal tax, Social Security and Medicare are included.`
+          : `Not calculated yet — Ceruv doesn't model ${stateName} income tax yet, so no state tax is included in this figure. Federal tax, Social Security and Medicare are included.`,
       });
     }
     return out;
@@ -231,7 +253,11 @@ export default function BiweeklyPaycheckCalculator() {
   const warnings = useMemo(() => {
     const w: string[] = [];
     if (stateCode !== "" && !stateIsNoTax) {
-      w.push(`State income tax for ${stateName} is not implemented yet. Your take-home pay will be lower once state tax is included.`);
+      w.push(
+        TIER_A_STATE_PAGES[stateCode]
+          ? `State income tax for ${stateName} is not included on this page — use the ${stateName} paycheck calculator, which models it. Your take-home pay will be lower once state tax is included.`
+          : `State income tax for ${stateName} is not modelled yet. Your take-home pay will be lower once state tax is included.`,
+      );
     }
     if (num(ytd) > 0 && num(ytd) > annualGross) {
       w.push("Year-to-date wages exceed the entered annual pay — check the YTD figure (it should be part of this year's pay with this employer).");
@@ -298,7 +324,7 @@ export default function BiweeklyPaycheckCalculator() {
               <option value="married-separate">Married filing separately</option>
             </select>
           </Field>
-          <Field label="State where you work" htmlFor="state" hint="Work state governs withholding, not residence. No-income-tax states are calculated at $0; other states are not modelled yet and the result says so instead of guessing.">
+          <Field label="State where you work" htmlFor="state" hint="Work state governs withholding, not residence. No-income-tax states are calculated at $0; state tax is not included on this page — California, North Carolina, South Carolina, Indiana, Ohio, Virginia, Michigan, Maryland, Missouri and Oklahoma each have their own Ceruv state calculator.">
             <select id="state" value={stateCode} onChange={(e) => setStateCode(e.target.value)} className={selectClass}>
               <option value="">Select your state</option>
               {Object.entries(US_STATE_NAMES)

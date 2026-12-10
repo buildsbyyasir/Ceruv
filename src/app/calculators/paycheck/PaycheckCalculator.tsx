@@ -13,8 +13,8 @@ import { ExportPanel } from "@/components/calculator/ExportPanel";
 /**
  * Tier A state paycheck pages (USA-50 build). Choosing one of these states
  * opens that state's own calculator, which adds state tax to the federal +
- * FICA result shown here. Any other state keeps the existing behaviour:
- * no-income-tax states at $0, other states shown as "not implemented yet".
+ * FICA result shown here. Any other taxed state is not modelled yet:
+ * no-income-tax states are $0, other states show as "not modelled yet".
  */
 const TIER_A_STATE_PAGES: Record<string, string> = {
   CA: "california-paycheck",
@@ -152,7 +152,7 @@ export default function PaycheckCalculator({ embedded = false }: { embedded?: bo
               <option value="married-separate">Married filing separately</option>
             </select>
           </Field>
-          <Field label="State where you work" htmlFor="state" hint="Work state governs withholding, not residence. No-income-tax states are calculated at $0. Choosing a state with its own Ceruv paycheck page (for example California or North Carolina) opens that state's calculator; other taxed states are not implemented yet — the result will say so clearly instead of guessing.">
+          <Field label="State where you work" htmlFor="state" hint="Work state governs withholding, not residence. No-income-tax states are calculated at $0. Choosing California, North Carolina, South Carolina, Indiana, Ohio, Virginia, Michigan, Maryland, Missouri or Oklahoma opens that state's own calculator; other taxed states are not modelled yet — the result will say so clearly instead of guessing.">
             <select
               id="state"
               value={stateCode}
@@ -340,7 +340,7 @@ export default function PaycheckCalculator({ embedded = false }: { embedded?: bo
           <p className="mt-2"><strong className="text-[var(--ink)]">Your W-4, Steps 2–4.</strong> Step 2 (two jobs, or a working spouse) uses narrower withholding tables. Step 3 credits lower withholding by the dollar amount you enter. Step 4(b) deductions lower the wages withholding is figured on; Step 4(c) adds extra withholding per paycheck.</p>
           <p className="mt-2"><strong className="text-[var(--ink)]">401(k).</strong> A pre-tax 401(k) contribution lowers the wages your federal withholding is figured on, so less federal tax is withheld. It does not lower your Social Security or Medicare wages — those are still figured on your full pay.</p>
           <p className="mt-2"><strong className="text-[var(--ink)]">Overtime.</strong> Overtime pay is taxable income, and it is also subject to Social Security and Medicare. A separate 2026 deduction for qualified overtime (up to $12,500, or $25,000 if married filing jointly) is claimed when you file your return, not taken out of your paycheck — unless you put it on a new W-4. Overtime is never &ldquo;tax-free&rdquo; in your paycheck.</p>
-          <p className="mt-2"><strong className="text-[var(--ink)]">State.</strong> Your work state decides the state line. The nine no-income-tax states are $0 on wages; states with a verified Ceruv state page add their own state tax; other states show &ldquo;not implemented yet&rdquo; instead of a guessed number.</p>
+          <p className="mt-2"><strong className="text-[var(--ink)]">State.</strong> Your work state decides the state line. The nine no-income-tax states are $0 on wages; California, North Carolina, South Carolina, Indiana, Ohio, Virginia, Michigan, Maryland, Missouri and Oklahoma each have their own verified Ceruv state page and add their own state tax; other states are not modelled yet and show as such instead of a guessed number.</p>
         </section>
 
         <section className="mt-10 text-sm leading-7 text-[var(--muted)]">
@@ -349,7 +349,7 @@ export default function PaycheckCalculator({ embedded = false }: { embedded?: bo
             <div><h3 className="font-bold text-[var(--ink)]">How much of my paycheck will I bring home?</h3><p>It depends on your gross pay, filing status, pay frequency, W-4 entries, and state. Enter your salary and state above — the calculator shows your take-home pay per paycheck and for the year, with every deduction on its own line, so you can see exactly where the money goes.</p></div>
             <div><h3 className="font-bold text-[var(--ink)]">What is the difference between tax withholding and my actual tax bill?</h3><p>Withholding is what your employer holds back each payday using IRS Publication 15-T. Your actual tax bill (liability) is figured at filing from your annual income minus the standard deduction ($16,100 single / $32,200 married filing jointly in 2026) at the seven federal brackets. They are related but not the same number — this page shows both, side by side.</p></div>
             <div><h3 className="font-bold text-[var(--ink)]">Why does my take-home pay go up later in the year?</h3><p>Social Security tax (6.2%) only applies to the first $184,500 of wages in 2026. Once your year-to-date pay passes that amount, Social Security stops for the rest of the year and those paychecks are larger. Medicare (1.45%) has no cap, and an extra 0.9% applies to wages over $200,000.</p></div>
-            <div><h3 className="font-bold text-[var(--ink)]">Does this calculator include state tax?</h3><p>It includes state tax for the nine no-income-tax states (Alaska, Florida, Nevada, New Hampshire, South Dakota, Tennessee, Texas, Washington wages, Wyoming — $0 on wages) and for states whose Ceruv state page is verified. For other states it says so clearly instead of guessing, and shows your federal + Social Security + Medicare result only. Pick your work state in the calculator to see which applies to you.</p></div>
+            <div><h3 className="font-bold text-[var(--ink)]">Does this calculator include state tax?</h3><p>It includes state tax for the nine no-income-tax states (Alaska, Florida, Nevada, New Hampshire, South Dakota, Tennessee, Texas, Washington wages, Wyoming — $0 on wages) and for California, North Carolina, South Carolina, Indiana, Ohio, Virginia, Michigan, Maryland, Missouri and Oklahoma, each of which has its own verified Ceruv state page. For other states it says so clearly instead of guessing, and shows your federal + Social Security + Medicare result only. Pick your work state in the calculator to see which applies to you.</p></div>
             <div><h3 className="font-bold text-[var(--ink)]">Is a 401(k) contribution taken out before tax?</h3><p>A pre-tax 401(k) contribution lowers the wages your federal withholding is figured on, so less federal tax is withheld. It does not lower your Social Security or Medicare wages — those are still figured on your full pay. Enter your contribution percentage above and the calculator applies that split.</p></div>
             <div><h3 className="font-bold text-[var(--ink)]">Is overtime taxed?</h3><p>Yes — overtime pay is taxable income, and it is also subject to Social Security and Medicare. A separate 2026 deduction for qualified overtime (up to $12,500, or $25,000 if married filing jointly) is claimed when you file your return, not taken out of your paycheck — unless you put it on a new W-4. Overtime is never &ldquo;tax-free&rdquo; in your paycheck.</p></div>
           </div>

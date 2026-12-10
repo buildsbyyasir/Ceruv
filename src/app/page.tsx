@@ -24,7 +24,7 @@ const FAQS = [
   },
   {
     q: "Does Ceruv include state income tax?",
-    a: "For the US, only the nine states with no income tax are calculated at $0. Other states are not implemented yet — the calculator says so clearly instead of guessing a number. Federal tax, Social Security and Medicare are always included.",
+    a: "State tax is included for California, North Carolina, South Carolina, Indiana, Ohio, Virginia, Michigan, Maryland, Missouri and Oklahoma — each has its own Ceruv state paycheck calculator. The nine no-income-tax states (Alaska, Florida, Nevada, New Hampshire, South Dakota, Tennessee, Texas, Washington, Wyoming) are calculated at $0. Every other state, including New York, is not modelled yet — the calculator says so instead of guessing a number. Federal tax, Social Security and Medicare are always included.",
   },
   {
     q: "Is Quebec supported?",
@@ -197,7 +197,7 @@ export default function Home() {
                 Every country runs on a versioned rule dataset — <strong>us-2026.1</strong>,{" "}
                 <strong>ca-2026.1</strong>, <strong>gb-2026.1</strong> and twelve more — each checked against the
                 official source and tested against worked examples before it ships. When a rule is not verified, the
-                calculator says so instead of guessing: Quebec is not supported, most US states are not implemented
+                calculator says so instead of guessing: Quebec is not supported, most US states are not modelled
                 yet, and every limitation is listed on the{" "}
                 <Link href="/methodology" className="font-semibold text-[var(--ink)] underline underline-offset-2">
                   methodology page

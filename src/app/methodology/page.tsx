@@ -54,8 +54,8 @@ export default function Methodology() {
           </ul>
           <h3 className="mt-6 font-bold">Known limitations — read before relying on a result</h3>
           <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-6 text-[var(--muted)]">
-            <li>State income tax is implemented only as $0 for the nine no-income-tax states (AK, FL, NV, NH, SD, TN, TX, WA, WY). Every other state is labelled “not yet implemented” and excluded from the result — never estimated from another state&apos;s table.</li>
-            <li>W-4 Step 2 (two jobs / spouse works): Pub. 15-T requires separate Step-2-Checkbox tables, which are not in this dataset. The engine uses the standard tables with the line-1g amount set to $0 and flags the result as an approximation.</li>
+            <li>State income tax is modelled for ten taxed states — California, North Carolina, South Carolina, Indiana, Ohio, Virginia, Michigan, Maryland, Missouri and Oklahoma — each with its own verified state calculator, plus $0 for the nine no-income-tax states (AK, FL, NV, NH, SD, TN, TX, WA, WY). Every other state, including New York, is not modelled yet and is excluded from the result — never estimated from another state&apos;s table.</li>
+            <li>W-4 Step 2 (two jobs / spouse works): the Pub. 15-T Step-2-Checkbox tables are implemented in full (us-2026.1) — Step 2 results are exact lookups, not approximations.</li>
             <li>The overtime-deduction phase-out rate ($100 per $1,000 of MAGI over the threshold) is documented from IRC §225(b)(2) as quoted in secondary sources; IRS FS-2026-13 states only the thresholds. Re-verify against the final Schedule 1-A instructions before relying on it.</li>
             <li>Per-paycheck amounts are rounded to the cent, so paychecks can differ from annual totals by a few cents (documented $0.18 drift over 26 paychecks in the $60,000 test case).</li>
             <li>Results are estimates, not tax advice. Your employer&apos;s payroll system, benefits, state/local tax and W-4 can change the result.</li>

@@ -864,7 +864,7 @@ export const usAdapter: CountryAdapter = {
     if (state.status === "no-income-tax") {
       lines.push({ label: `State income tax — ${state.name}`, amountAnnual: 0, amountPerPeriod: 0, kind: "info", note: `${state.name} has no broad-based tax on wage income.` });
     } else if (state.status === "not-implemented") {
-      lines.push({ label: `State income tax — ${state.name}`, amountAnnual: 0, amountPerPeriod: 0, kind: "info", note: "Not yet implemented — this is a federal estimate only. State tax is NOT included." });
+      lines.push({ label: `State income tax — ${state.name}`, amountAnnual: 0, amountPerPeriod: 0, kind: "info", note: "Not included in this result — this is a federal estimate only. Ceruv has separate state paycheck calculators for California, North Carolina, South Carolina, Indiana, Ohio, Virginia, Michigan, Maryland, Missouri and Oklahoma; other states are not modelled yet." });
     }
 
     const totalDeductionsPerPeriod = roundToCents(
@@ -878,7 +878,7 @@ export const usAdapter: CountryAdapter = {
     // (WITHHOLDING_STEP2_BRACKETS_2026 in us-2026.ts); the old
     // "approximation" warning was removed when the tables landed.
     if (state.status === "not-implemented") {
-      warnings.push(`State income tax for ${state.name} is not implemented yet. Your take-home pay will be lower once state tax is included.`);
+      warnings.push(`State income tax for ${state.name} is not included in this result — Ceruv has separate state paycheck calculators for California, North Carolina, South Carolina, Indiana, Ohio, Virginia, Michigan, Maryland, Missouri and Oklahoma; other states are not modelled yet. Your take-home pay will be lower once state tax is included.`);
     }
     if (ot && !ot.eligible && otPremium > 0) {
       warnings.push(`Qualified overtime deduction not applied: ${ot.ineligibilityReason ?? "not eligible."}`);
