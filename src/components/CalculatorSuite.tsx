@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { DIRECTORY_GROUPS, DIRECTORY_TOTAL } from "@/lib/directory-data";
+import { DirectoryIcon } from "@/lib/directory-icons";
 import { SUITE_CARDS, type SuiteCardData, type SuiteCategory } from "@/lib/suite-cards";
 
 export { SUITE_CARDS as CARDS };
@@ -61,9 +62,7 @@ const ICONS: Record<string, React.ReactNode> = {
     <Icon>
       <circle cx="12" cy="12" r="9" />
       <path d="M12 6.5V12l3.5 2" />
-      <text x="12" y="11" textAnchor="middle" fontSize="6.5" fontWeight="700" fill="#6366f1" stroke="none">
-        $
-      </text>
+      <path d="M12 3.5v1.5M12 19v1.5M3.5 12H5M19 12h1.5" strokeWidth="1.4" />
     </Icon>
   ),
   "Overtime Calculator": (
@@ -210,11 +209,10 @@ function CardTile({ card }: { card: SuiteCard }) {
 }
 
 function DirectoryTile({ name, desc, href }: { name: string; desc: string; href: string }) {
-  const icon = ICONS[name] ?? FALLBACK_ICON;
   return (
     <article className="flex flex-col rounded-[14px] border border-[#e6eaf0] bg-white p-5 shadow-[0_1px_2px_rgba(15,21,36,.05),0_10px_28px_rgba(15,21,36,.05)]">
       <span aria-hidden="true" className="flex h-10 w-10 items-center justify-center">
-        {icon}
+        <DirectoryIcon name={name} />
       </span>
       <h3 className="mt-4 text-[17px] font-bold leading-6 tracking-tight text-[#0f1524]">{name}</h3>
       <p className="mt-1.5 flex-1 text-[13px] leading-6 text-[#4b5563]">{desc}</p>

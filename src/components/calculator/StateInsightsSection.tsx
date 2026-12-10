@@ -40,7 +40,7 @@ export function StateInsightsSection() {
         <div
           className="mx-auto grid w-full max-w-[520px] grid-cols-11 gap-1.5"
           role="group"
-          aria-label="Select your state on the map"
+          aria-label="Select your state"
         >
           {STATE_CODES.map((c) => {
             const isModelled = Boolean(STATE_CALCULATOR_PAGES[c]);
