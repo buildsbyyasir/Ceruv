@@ -5,18 +5,13 @@ import Link from "next/link";
 import { US_NO_INCOME_TAX_STATES, US_STATE_NAMES } from "@/lib/tax/engine";
 
 import { STATE_CALCULATOR_PAGES } from "@/lib/tax/state-pages";
+import { TILE_POS } from "@/lib/tax/state-tile-map";
 
 const STATE_CODES = Object.keys(US_STATE_NAMES).sort((a, b) =>
   US_STATE_NAMES[a].localeCompare(US_STATE_NAMES[b]),
 );
 
-/**
- * State-specific tax & payroll insights. A button grid (not a decorative
- * map) — every state is selectable. Modelled states link to their own
- * calculator; no-tax states show $0; every other state says clearly that
- * it is not modelled yet, with a federal-only estimate instead of a
- * fabricated state tax figure.
- */
+
 export function StateInsightsSection() {
   const [selected, setSelected] = useState<string | null>(null);
   const code = selected;
@@ -43,25 +38,28 @@ export function StateInsightsSection() {
           </p>
         </div>
         <div
-          className="grid grid-cols-5 gap-2 sm:grid-cols-6 md:grid-cols-5 lg:grid-cols-6"
+          className="mx-auto grid w-full max-w-[520px] grid-cols-11 gap-1.5"
           role="group"
-          aria-label="Select your state"
+          aria-label="Select your state on the map"
         >
           {STATE_CODES.map((c) => {
             const isModelled = Boolean(STATE_CALCULATOR_PAGES[c]);
+            const [col, row] = TILE_POS[c] ?? [1, 1];
             return (
               <button
                 key={c}
                 type="button"
                 onClick={() => setSelected(c)}
                 aria-pressed={selected === c}
+                aria-label={US_STATE_NAMES[c]}
                 title={US_STATE_NAMES[c]}
+                style={{ gridColumnStart: col, gridRowStart: row }}
                 className={
                   selected === c
-                    ? "rounded-xl bg-[var(--ink)] px-2 py-2.5 text-sm font-bold text-white"
+                    ? "flex aspect-square items-center justify-center rounded-lg bg-gradient-to-br from-[#4f46e5] to-[#7c3aed] text-[11px] font-bold text-white shadow-[0_4px_12px_rgba(79,70,229,.4)]"
                     : isModelled
-                      ? "rounded-xl border border-[var(--brand-blue)] bg-white px-2 py-2.5 text-sm font-semibold text-[var(--brand-blue)] hover:bg-[var(--mint)]"
-                      : "rounded-xl border border-[var(--line)] bg-white px-2 py-2.5 text-sm font-semibold text-[var(--ink)] hover:border-[var(--brand-blue)]"
+                      ? "flex aspect-square items-center justify-center rounded-lg border border-[#c7cdf5] bg-[#eef0fe] text-[11px] font-bold text-[#4f46e5] transition-colors hover:border-[#4f46e5]"
+                      : "flex aspect-square items-center justify-center rounded-lg border border-[#e6eaf0] bg-white text-[11px] font-semibold text-[#4b5563] transition-colors hover:border-[#4f46e5] hover:text-[#4f46e5]"
                 }
               >
                 {c}
@@ -70,7 +68,7 @@ export function StateInsightsSection() {
           })}
         </div>
       </div>
-      <div aria-live="polite" className="mx-auto mt-8 max-w-[720px] rounded-[20px] border border-[var(--line)] bg-white p-6 text-center">
+      <div aria-live="polite" className="mx-auto mt-8 max-w-[720px] rounded-[14px] border border-[#e6eaf0] bg-white p-6 text-center shadow-[0_1px_2px_rgba(15,21,36,.05),0_10px_28px_rgba(15,21,36,.05)]">
         {!code ? (
           <p className="text-sm leading-7 text-[var(--muted)]">
             Select your state for regional tax insights. Calculations adjust for state income taxes, local
@@ -90,7 +88,7 @@ export function StateInsightsSection() {
             </p>
             <Link
               href={`/calculators/${page}`}
-              className="mt-4 inline-block rounded-full bg-[var(--brand-blue)] px-5 py-3 text-sm font-bold text-white"
+              className="mt-4 inline-block rounded-full bg-gradient-to-r from-[#4f46e5] to-[#7c3aed] px-5 py-3 text-sm font-bold text-white shadow-[0_8px_20px_rgba(79,70,229,.35)] transition-opacity hover:opacity-90"
             >
               Open the {name} paycheck calculator →
             </Link>
@@ -104,7 +102,7 @@ export function StateInsightsSection() {
             </p>
             <Link
               href="/calculators/paycheck"
-              className="mt-4 inline-block rounded-full bg-[var(--brand-blue)] px-5 py-3 text-sm font-bold text-white"
+              className="mt-4 inline-block rounded-full bg-gradient-to-r from-[#4f46e5] to-[#7c3aed] px-5 py-3 text-sm font-bold text-white shadow-[0_8px_20px_rgba(79,70,229,.35)] transition-opacity hover:opacity-90"
             >
               Open the paycheck calculator →
             </Link>
@@ -119,7 +117,7 @@ export function StateInsightsSection() {
             </p>
             <Link
               href="/calculators/paycheck"
-              className="mt-4 inline-block rounded-full bg-[var(--brand-blue)] px-5 py-3 text-sm font-bold text-white"
+              className="mt-4 inline-block rounded-full bg-gradient-to-r from-[#4f46e5] to-[#7c3aed] px-5 py-3 text-sm font-bold text-white shadow-[0_8px_20px_rgba(79,70,229,.35)] transition-opacity hover:opacity-90"
             >
               Open the paycheck calculator →
             </Link>

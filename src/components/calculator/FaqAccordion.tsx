@@ -15,7 +15,7 @@ export function FaqAccordion({ items }: { items: FaqItem[] }) {
       {items.map((f, i) => {
         const isOpen = open === i;
         return (
-          <div key={f.q} className="rounded-[20px] border border-[var(--line)] bg-white">
+          <div key={f.q} className="rounded-[14px] border border-[#e6eaf0] bg-white shadow-[0_1px_2px_rgba(15,21,36,.04)]">
             <h3>
               <button
                 type="button"
@@ -26,9 +26,9 @@ export function FaqAccordion({ items }: { items: FaqItem[] }) {
                 className="flex w-full items-center justify-between gap-4 px-6 py-4 text-left text-base font-bold leading-6"
               >
                 {f.q}
-                <span aria-hidden="true" className="shrink-0 text-xl font-bold text-[var(--brand-blue)]">
-                  {isOpen ? "−" : "+"}
-                </span>
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="#4f46e5" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className={`h-5 w-5 shrink-0 transition-transform ${isOpen ? "rotate-180" : ""}`}>
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
               </button>
             </h3>
             {isOpen && (

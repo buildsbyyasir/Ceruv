@@ -43,7 +43,7 @@ export function HeroPaycheckWidget() {
     result?.lines.find((l) => l.label.startsWith(prefix));
 
   return (
-    <div className="rounded-[22px] border border-[var(--line)] bg-white p-5 shadow-[0_18px_45px_rgba(23,35,31,.08)] md:p-6">
+    <div className="rounded-2xl border border-[#e6eaf0] bg-white p-5 shadow-[0_1px_2px_rgba(15,21,36,.05),0_16px_40px_rgba(15,21,36,.08)] md:p-6">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-lg font-bold tracking-tight">Paycheck Calculator</h2>
         <span className="rounded-full bg-[var(--mint)] px-3 py-1 text-[10px] font-black uppercase tracking-[.14em] text-[var(--green-deep)]">

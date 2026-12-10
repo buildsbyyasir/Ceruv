@@ -1,28 +1,36 @@
 @import "tailwindcss";
 
+/**
+ * Ceruv palette — sampled pixel-by-pixel from the supplied homepage
+ * screenshots (image-643bb2d9 / image-70394c53 / image-7b810265):
+ * page background light blue-grey #F3F7FB, heading ink dark navy #0F1524,
+ * body slate #4B5563, badge lavender #E4E9FD with indigo text #4F46E5,
+ * primary indigo #4F46E5 → violet #7C3AED gradient, footer navy #0F172B.
+ * No generic Tailwind blue/green is used anywhere on the homepage.
+ */
 :root {
   color-scheme: light;
-  --ink: #17231f;
-  --ink-soft: #42524a;
-  --dark: #17231f;
-  --muted: #68736d;
-  --paper: #f4f2eb;
-  --surface: #fffefa;
-  --line: #deded4;
-  --green: #c9e76b;
-  --green-deep: #253b30;
-  --clay: #c56f4d;
-  --mint: #e9eee5;
-  --navy: #0d1b2e;
-  --brand-navy: #060f3e;
-  --brand-blue: #2563eb;
+  --ink: #0f1524;
+  --ink-soft: #374151;
+  --dark: #0f1524;
+  --muted: #4b5563;
+  --paper: #f3f7fb;
+  --surface: #ffffff;
+  --line: #e6eaf0;
+  --green: #16a34a;
+  --green-deep: #4f46e5;
+  --clay: #4f46e5;
+  --mint: #e4e9fd;
+  --navy: #0f172b;
+  --brand-navy: #0f172b;
+  --brand-blue: #4f46e5;
   --brand-purple: #7c3aed;
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body {
   margin: 0;
-  background: #ffffff;
+  background: #f3f7fb;
   color: var(--ink);
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -30,5 +38,5 @@ body {
 a { color: inherit; text-decoration: none; }
 section[id] { scroll-margin-top: 88px; }
 button, input, select { font: inherit; }
-::selection { background: var(--green); color: var(--ink); }
-:focus-visible { outline: 3px solid var(--clay); outline-offset: 3px; }
+::selection { background: var(--mint); color: var(--ink); }
+:focus-visible { outline: 3px solid var(--brand-blue); outline-offset: 3px; }

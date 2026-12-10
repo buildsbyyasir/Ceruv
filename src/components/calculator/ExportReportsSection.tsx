@@ -71,7 +71,7 @@ export function ExportReportsSection() {
       {/* Live report preview — the document your buttons download. */}
       <div
         aria-label="Report preview"
-        className="rounded-[20px] border border-[var(--line)] bg-white p-6 shadow-[0_18px_45px_rgba(23,35,31,.08)]"
+        className="rounded-[14px] border border-[#e6eaf0] bg-white p-6 shadow-[0_1px_2px_rgba(15,21,36,.05),0_16px_40px_rgba(15,21,36,.08)]"
       >
         <p className="text-sm font-black tracking-tight text-[var(--green-deep)]">Ceruv</p>
         <p className="mt-1 text-xs font-semibold uppercase tracking-[.14em] text-[var(--muted)]">

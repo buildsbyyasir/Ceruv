@@ -18,7 +18,7 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false);
   return (
     <header className="sticky top-0 z-50 border-b border-[var(--line)] bg-white text-[var(--ink)]">
-      <div className="mx-auto flex max-w-[1240px] items-center gap-4 px-5 py-3 md:px-8">
+      <div className="mx-auto flex max-w-[1200px] items-center gap-4 px-5 py-3 md:px-8">
         <Link href="/" aria-label="Ceruv home" className="flex shrink-0 items-center">
           <Image src="/ceruv-logo.png" alt="Ceruv" width={2129} height={739} className="h-8 w-auto" priority />
         </Link>
@@ -33,7 +33,7 @@ export function SiteHeader() {
           <CalculatorSearch id="site-search" className="hidden w-[210px] md:block" />
           <Link
             href="/calculators/paycheck"
-            className="hidden whitespace-nowrap rounded-full bg-[var(--brand-blue)] px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#1d4ed8] sm:inline-block"
+            className="hidden whitespace-nowrap rounded-full border border-[#e5e7eb] bg-white px-4 py-2 text-[13px] font-semibold text-[#0f1524] shadow-sm transition-colors hover:border-[#4f46e5] hover:text-[#4f46e5] sm:inline-block"
           >
             100% Free • No Sign-Up Required
           </Link>
@@ -68,7 +68,7 @@ export function SiteHeader() {
               <Link
                 href="/calculators/paycheck"
                 onClick={() => setOpen(false)}
-                className="mt-2 block rounded-full bg-[var(--brand-blue)] px-5 py-3 text-center text-sm font-bold text-white"
+                className="mt-2 block rounded-full bg-gradient-to-r from-[#4f46e5] to-[#7c3aed] px-5 py-3 text-center text-sm font-bold text-white"
               >
                 100% Free • No Sign-Up Required
               </Link>

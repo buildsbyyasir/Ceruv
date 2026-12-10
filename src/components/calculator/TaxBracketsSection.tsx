@@ -21,25 +21,31 @@ export function TaxBracketsSection() {
   const rows = bracketRows(status);
   return (
     <div>
-      <div className="flex flex-wrap justify-center gap-2" role="tablist" aria-label="Filing status">
-        {TABS.map((t) => (
-          <button
-            key={t.value}
-            type="button"
-            role="tab"
-            aria-selected={status === t.value}
-            onClick={() => setStatus(t.value)}
-            className={
-              status === t.value
-                ? "rounded-full bg-[var(--ink)] px-4 py-2 text-sm font-bold text-white"
-                : "rounded-full border border-[var(--line)] bg-white px-4 py-2 text-sm font-semibold text-[var(--ink)] hover:border-[var(--brand-blue)]"
-            }
-          >
-            {t.label}
-          </button>
-        ))}
+      <div className="flex justify-center">
+        <div
+          className="inline-flex max-w-full flex-wrap justify-center gap-1 rounded-full bg-[#f4f6fa] p-1"
+          role="tablist"
+          aria-label="Filing status"
+        >
+          {TABS.map((t) => (
+            <button
+              key={t.value}
+              type="button"
+              role="tab"
+              aria-selected={status === t.value}
+              onClick={() => setStatus(t.value)}
+              className={
+                status === t.value
+                  ? "whitespace-nowrap rounded-full bg-white px-4 py-2 text-[13px] font-bold text-[#0f1524] shadow-[0_1px_4px_rgba(15,21,36,.12)]"
+                  : "whitespace-nowrap rounded-full px-4 py-2 text-[13px] font-semibold text-[#4b5563] hover:text-[#0f1524]"
+              }
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
       </div>
-      <div className="mx-auto mt-8 max-w-[860px] overflow-x-auto rounded-[20px] border border-[var(--line)] bg-white">
+      <div className="mx-auto mt-7 max-w-[860px] overflow-x-auto rounded-[14px] border border-[#e6eaf0] bg-white shadow-[0_1px_2px_rgba(15,21,36,.05),0_10px_28px_rgba(15,21,36,.05)]">
         <table className="w-full min-w-[640px] text-left text-sm">
           <thead>
             <tr className="border-b border-[var(--line)] bg-[#fafbfc]">

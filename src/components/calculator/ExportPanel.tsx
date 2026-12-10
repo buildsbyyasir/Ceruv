@@ -369,10 +369,10 @@ export function ExportPanel(props: ExportPanelProps) {
     "rounded-full border border-[var(--line)] bg-white px-4 py-2.5 text-sm font-semibold shadow-sm transition-colors hover:border-[var(--ink)] hover:shadow focus-visible:outline-2 focus-visible:outline-[var(--ink)]";
 
   const primaryButtonClass =
-    "rounded-full bg-[var(--brand-blue)] px-4 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#1d4ed8] focus-visible:outline-2 focus-visible:outline-[var(--ink)]";
+    "rounded-full bg-gradient-to-r from-[#4f46e5] to-[#7c3aed] px-4 py-2.5 text-sm font-bold text-white shadow-[0_6px_16px_rgba(79,70,229,.35)] transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-[var(--ink)]";
 
   return (
-    <section aria-label={`Export ${title}`} className="mt-8 rounded-3xl border border-[var(--line)] bg-white p-6 shadow-sm md:p-8">
+    <section aria-label={`Export ${title}`} className="mt-8 rounded-[14px] border border-[#e6eaf0] bg-white p-6 shadow-[0_1px_2px_rgba(15,21,36,.05),0_10px_28px_rgba(15,21,36,.05)] md:p-8">
       <h2 className="text-lg font-bold text-[var(--ink)]">Export your result</h2>
       {!hideLines && (
         <dl className="mt-4 divide-y divide-[var(--line)]">

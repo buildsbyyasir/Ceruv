@@ -94,13 +94,13 @@ export default function Home() {
       <main>
         {/* 1. Hero — white, live calculator on the right */}
         <section className="bg-white" aria-labelledby="hero-heading">
-          <div className="mx-auto grid max-w-[1240px] gap-10 px-5 pb-16 pt-12 md:grid-cols-[1.05fr_.95fr] md:items-center md:px-8 md:pb-20 md:pt-16">
+          <div className="mx-auto grid max-w-[1200px] gap-10 px-5 pb-12 pt-10 md:grid-cols-[1.05fr_.95fr] md:items-center md:px-8 md:pb-16 md:pt-14">
             <div>
               <p className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-white px-3 py-2 text-[10px] font-bold uppercase tracking-[.19em] text-[var(--ink-soft)]">
                 <span className="h-1.5 w-1.5 rounded-full bg-[var(--brand-blue)]" />
                 100% Free · No sign-up required · Updated for 2026
               </p>
-              <h1 id="hero-heading" className="mt-6 text-[clamp(2.6rem,5.5vw,4.2rem)] font-bold leading-[1.02] tracking-[-.04em]">
+              <h1 id="hero-heading" className="mt-6 text-[clamp(2.25rem,4vw,3.4rem)] font-bold leading-[1.02] tracking-[-.04em]">
                 Know Exactly What You Take Home.
               </h1>
               <p className="mt-5 max-w-[540px] text-base leading-8 text-[var(--muted)] md:text-lg">
@@ -110,13 +110,13 @@ export default function Home() {
               <div className="mt-8 flex flex-wrap gap-3">
                 <Link
                   href="/calculators/paycheck"
-                  className="rounded-full bg-[var(--brand-blue)] px-6 py-4 text-sm font-bold text-white transition-colors hover:bg-[#1d4ed8]"
+                  className="rounded-full bg-gradient-to-r from-[#4f46e5] to-[#7c3aed] px-6 py-3.5 text-sm font-bold text-white shadow-[0_8px_20px_rgba(79,70,229,.35)] transition-opacity hover:opacity-90"
                 >
                   Calculate My Pay Now →
                 </Link>
                 <Link
                   href="/calculators"
-                  className="rounded-full border border-[var(--line)] bg-white px-6 py-4 text-sm font-semibold text-[var(--ink)] transition-colors hover:border-[var(--brand-blue)] hover:text-[var(--brand-blue)]"
+                  className="rounded-full border border-[var(--line)] bg-white px-6 py-3.5 text-sm font-semibold text-[var(--ink)] transition-colors hover:border-[var(--brand-blue)] hover:text-[var(--brand-blue)]"
                 >
                   Explore 8 Free Calculators
                 </Link>
@@ -130,10 +130,10 @@ export default function Home() {
         </section>
 
         {/* 2. Full suite of calculators — filterable */}
-        <section id="suite" className="border-t border-[var(--line)] bg-[#fafbfc]" aria-labelledby="suite-heading">
-          <div className="mx-auto max-w-[1240px] px-5 py-14 md:px-8 md:py-20">
+        <section id="suite" className="border-t border-[var(--line)] bg-[#f9fbfc]" aria-labelledby="suite-heading">
+          <div className="mx-auto max-w-[1200px] px-5 py-12 md:px-8 md:py-16">
             <div className="text-center">
-              <h2 id="suite-heading" className="text-3xl font-bold tracking-[-.04em] md:text-4xl">
+              <h2 id="suite-heading" className="text-[1.9rem] font-bold tracking-[-.03em] md:text-[2.1rem]">
                 Explore Our Full Suite of Financial Calculators
               </h2>
               <p className="mx-auto mt-4 max-w-[620px] text-base leading-7 text-[var(--muted)]">
@@ -147,12 +147,12 @@ export default function Home() {
 
         {/* 3. Compare job offers & pay scenarios */}
         <section id="compare" className="border-t border-[var(--line)] bg-white" aria-labelledby="compare-heading">
-          <div className="mx-auto max-w-[1240px] px-5 py-14 md:px-8 md:py-20">
+          <div className="mx-auto max-w-[1200px] px-5 py-12 md:px-8 md:py-16">
             <div className="text-center">
               <p className="text-[10px] font-black uppercase tracking-[.22em] text-[var(--brand-blue)]">
                 Free comparison tool · No account needed
               </p>
-              <h2 id="compare-heading" className="mt-4 text-3xl font-bold tracking-[-.04em] md:text-4xl">
+              <h2 id="compare-heading" className="mt-4 text-[1.9rem] font-bold tracking-[-.03em] md:text-[2.1rem]">
                 Compare Job Offers &amp; Pay Scenarios
               </h2>
               <p className="mx-auto mt-4 max-w-[620px] text-base leading-7 text-[var(--muted)]">
@@ -165,7 +165,7 @@ export default function Home() {
             <div className="mt-6 text-center">
               <a
                 href="#job-compare"
-                className="inline-block rounded-full bg-[var(--brand-blue)] px-6 py-3.5 text-sm font-bold text-white"
+                className="inline-block rounded-full bg-gradient-to-r from-[#4f46e5] to-[#7c3aed] px-6 py-3.5 text-sm font-bold text-white shadow-[0_8px_20px_rgba(79,70,229,.35)] transition-opacity hover:opacity-90"
               >
                 Compare Your Offers Now →
               </a>
@@ -174,13 +174,13 @@ export default function Home() {
         </section>
 
         {/* 4. 2026 federal income tax brackets */}
-        <section id="tax-brackets" className="border-t border-[var(--line)] bg-[#fafbfc]" aria-labelledby="brackets-heading">
-          <div className="mx-auto max-w-[1240px] px-5 py-14 md:px-8 md:py-20">
+        <section id="tax-brackets" className="border-t border-[var(--line)] bg-[#f9fbfc]" aria-labelledby="brackets-heading">
+          <div className="mx-auto max-w-[1200px] px-5 py-12 md:px-8 md:py-16">
             <div className="text-center">
               <p className="text-[10px] font-black uppercase tracking-[.22em] text-[var(--brand-blue)]">
                 Live tax brackets &amp; rates lookup
               </p>
-              <h2 id="brackets-heading" className="mt-4 text-3xl font-bold tracking-[-.04em] md:text-4xl">
+              <h2 id="brackets-heading" className="mt-4 text-[1.9rem] font-bold tracking-[-.03em] md:text-[2.1rem]">
                 2026 Federal Income Tax Brackets
               </h2>
               <p className="mx-auto mt-4 max-w-[620px] text-base leading-7 text-[var(--muted)]">
@@ -195,25 +195,25 @@ export default function Home() {
 
         {/* 5. Download & export your calculation reports */}
         <section id="export" className="border-t border-[var(--line)] bg-white" aria-labelledby="export-heading">
-          <div className="mx-auto max-w-[1240px] px-5 py-14 md:px-8 md:py-20">
+          <div className="mx-auto max-w-[1200px] px-5 py-12 md:px-8 md:py-16">
             <ExportReportsSection />
           </div>
         </section>
 
         {/* 6. State-specific tax & payroll insights */}
-        <section id="states" className="border-t border-[var(--line)] bg-[#fafbfc]" aria-labelledby="states-heading">
-          <div className="mx-auto max-w-[1240px] px-5 py-14 md:px-8 md:py-20">
+        <section id="states" className="border-t border-[var(--line)] bg-[#f9fbfc]" aria-labelledby="states-heading">
+          <div className="mx-auto max-w-[1200px] px-5 py-12 md:px-8 md:py-16">
             <StateInsightsSection />
           </div>
         </section>
 
         {/* 7. Frequently asked questions */}
-        <section id="faq" className="border-t border-[var(--line)] bg-[var(--surface)]" aria-labelledby="faq-heading">
-          <div className="mx-auto max-w-[1240px] px-5 py-16 md:px-8 md:py-20">
+        <section id="faq" className="border-t border-[var(--line)] bg-[#f9fbfc]" aria-labelledby="faq-heading">
+          <div className="mx-auto max-w-[1200px] px-5 py-14 md:px-8 md:py-16">
             <p className="text-center text-[10px] font-black uppercase tracking-[.22em] text-[var(--brand-blue)]">
               Frequently asked questions (FAQ)
             </p>
-            <h2 id="faq-heading" className="mt-4 text-center text-3xl font-semibold tracking-[-.04em] md:text-4xl">
+            <h2 id="faq-heading" className="mt-4 text-center text-[1.9rem] font-semibold tracking-[-.03em] md:text-[2.1rem]">
               Frequently Asked Questions
             </h2>
             <p className="mx-auto mt-3 max-w-[560px] text-center text-base leading-7 text-[var(--muted)]">
