@@ -157,7 +157,7 @@ export default async function Home() {
               </h2>
             </div>
             {[
-              { n: "01", title: "Start with your numbers", desc: "Only the inputs the calculation needs — salary, pay frequency, filing status. Nothing else is collected." },
+              { n: "01", title: "Start with your numbers", desc: "Only the inputs the calculation needs — your pay, how often you're paid, and your local details. Nothing else is collected." },
               { n: "02", title: "See the calculation clearly", desc: "Every deduction is shown on its own line, with the rule and the official source behind it." },
               { n: "03", title: "Make a better comparison", desc: "Use consistent, verified figures to compare offers, raises and hours." },
             ].map((s) => (

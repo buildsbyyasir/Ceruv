@@ -30,6 +30,12 @@ export function middleware(request: NextRequest) {
     return response;
   }
 
+  // Next.js 15 removed request.geo from NextRequest, so the Vercel
+  // x-vercel-ip-country header is the detection source. Note: on preview
+  // deployments behind Vercel's login wall the header does not arrive
+  // (the login-wall proxy strips it), so previews show the labelled US
+  // default; production on the custom domain has no login wall and the
+  // header arrives normally.
   const country = resolveCountryCode({
     cookie: request.cookies.get(COOKIE_NAME)?.value ?? null,
     header: request.headers.get("x-vercel-ip-country"),
