@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CalculatorDirectory, DIRECTORY_TOTAL } from "@/components/CalculatorDirectory";
+import { CalculatorDirectory } from "@/components/CalculatorDirectory";
+import { DIRECTORY_TOTAL } from "@/lib/directory-data";
 
 export const metadata: Metadata = {
   title: "All Calculators — Paycheck, Hourly, Overtime, Bonus & More",

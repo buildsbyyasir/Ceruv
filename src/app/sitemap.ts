@@ -39,6 +39,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/calculators/maryland-paycheck",
     "/calculators/missouri-paycheck",
     "/calculators/oklahoma-paycheck",
+    "/guides",
+    "/guides/understanding-paychecks",
+    "/guides/gross-vs-net-pay",
+    "/guides/overtime-pay-rules",
+    "/legal/privacy",
+    "/legal/terms",
     "/methodology",
   ];
 
