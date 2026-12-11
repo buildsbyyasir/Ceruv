@@ -24,6 +24,7 @@ export const DIRECTORY_GROUPS: DirectoryGroup[] = [
       { name: "Salary to hourly calculator", desc: "Salary to hourly rate — and hourly rate back to an annual salary — on your real schedule.", href: "/calculators/salary-to-hourly", tag: "COMPARE" },
       { name: "Pay raise calculator", desc: "What a raise is worth in gross and estimated take-home pay per paycheck.", href: "/calculators/pay-raise", tag: "NEW" },
       { name: "Bonus calculator", desc: "Bonus withholding: 22% flat vs aggregate method, and what you actually owe.", href: "/calculators/bonus", tag: "NEW" },
+      { name: "Compare job offers calculator", desc: "Compare two job offers side by side for 2026 — net take-home pay, federal and state taxes, bonuses, 401(k) contributions and employer matches.", href: "/calculators/compare", tag: "COMPARE" },
       { name: "Biweekly paycheck calculator", desc: "Take-home pay on a biweekly schedule — per-paycheck withholding, YTD Social Security cap, and the 27-paycheck year.", href: "/calculators/biweekly-paycheck", tag: "BIWEEKLY" },
       { name: "Paycheck tax calculator", desc: "Every tax line on one paycheck — federal withholding, Social Security, Medicare and Additional Medicare, with liability shown separately.", href: "/calculators/paycheck-tax", tag: "TAX LINES" },
       { name: "Weighted average overtime calculator", desc: "Overtime premium when you work at two or more hourly rates in one week — the FLSA weighted-average rate, not a guess.", href: "/calculators/weighted-average-overtime", tag: "MULTI-RATE" },

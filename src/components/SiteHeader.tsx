@@ -20,7 +20,7 @@ export function SiteHeader() {
     <header className="sticky top-0 z-50 border-b border-[var(--line)] bg-white text-[var(--ink)]">
       <div className="mx-auto flex max-w-[1200px] items-center gap-4 px-5 py-3 md:px-8">
         <Link href="/" aria-label="Ceruv home" className="flex shrink-0 items-center">
-          <Image src="/ceruv-logo.png" alt="Ceruv" width={2129} height={739} className="h-8 w-auto" priority />
+          <Image src="/ceruv-logo.png" alt="Ceruv" width={2129} height={739} sizes="180px" className="h-8 w-auto" priority />
         </Link>
         <nav aria-label="Main navigation" className="hidden items-center gap-5 text-sm font-medium text-[var(--ink-soft)] lg:flex">
           {NAV.map((item) => (

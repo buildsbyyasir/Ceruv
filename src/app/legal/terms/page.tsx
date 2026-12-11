@@ -4,10 +4,32 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Terms of Use",
   description: "Ceruv calculators give estimates based on verified 2026 rules — they are not tax or legal advice.",
+  alternates: { canonical: "https://ceruv.com/legal/terms" },
+};
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://ceruv.com/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Terms of Use",
+      "item": "https://ceruv.com/legal/terms"
+    }
+  ]
 };
 
 export default function Terms() {
   return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
     <main className="bg-[#F3F7FB]">
       <div className="mx-auto max-w-[1200px] px-5 py-10 md:px-8 md:py-14">
         <nav aria-label="Breadcrumb" className="text-sm text-[#4B5563]">
@@ -66,5 +88,6 @@ export default function Terms() {
         </article>
       </div>
     </main>
+    </>
   );
 }

@@ -2,11 +2,60 @@ import type { Metadata } from "next";
 import JapanTakeHomePayCalculator from "./JapanTakeHomePayCalculator";
 
 export const metadata: Metadata = {
-  title: "Japan Take-Home Pay Calculator — Income Tax, Resident Tax (Jūminzei) & Social Insurance 2026",
+  title: "Japan Take-Home Pay Calculator — Income & Resident Tax 2026",
   description:
-    "Calculate your estimated Japanese take-home pay (tedori) for calendar 2026: national income tax 5–45% + 2.1% reconstruction surtax (NTA No.2260), employment income deduction (min ¥740,000) and basic deduction (¥1,040,000), resident tax 10% on prior-year income with the first-year ¥0 rule, social insurance (Kyōkai Kenpo health, pension, care, employment insurance) and banded overtime (+25% / +50% beyond 60 h / +35% rest-day / +25% night) — line by line, with official sources.",
+    "Calculate your Japanese take-home pay (tedori) for 2026: income tax, resident tax, social insurance and overtime — line by line, with official sources.",
+  alternates: { canonical: "https://ceruv.com/calculators/japan-take-home-pay" },
+};
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Japan Take-Home Pay Calculator — Income & Resident Tax 2026",
+      "url": "https://ceruv.com/calculators/japan-take-home-pay",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Web browser",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "inLanguage": "en-US"
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://ceruv.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Calculators",
+          "item": "https://ceruv.com/calculators"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Japan Take-Home Pay Calculator — Income & Resident Tax 2026",
+          "item": "https://ceruv.com/calculators/japan-take-home-pay"
+        }
+      ]
+    }
+  ]
 };
 
 export default function Page() {
-  return <JapanTakeHomePayCalculator />;
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <JapanTakeHomePayCalculator />
+    </>
+  );
 }

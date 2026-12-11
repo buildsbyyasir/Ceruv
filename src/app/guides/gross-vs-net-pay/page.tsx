@@ -5,6 +5,7 @@ export const metadata: Metadata = {
   title: "Gross Pay vs Net Pay: What You Actually Keep",
   description:
     "Gross pay is the headline number; net pay is what your budget runs on. A worked 2026 example — $75,000 single, biweekly — and what makes the two differ.",
+  alternates: { canonical: "https://ceruv.com/guides/gross-vs-net-pay" },
 };
 
 /**
@@ -82,8 +83,58 @@ function GradIcon({ children }: { children: React.ReactNode }) {
   );
 }
 
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Gross Pay vs Net Pay: What You Actually Keep",
+      "url": "https://ceruv.com/guides/gross-vs-net-pay",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Web browser",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "inLanguage": "en-US"
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://ceruv.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guides",
+          "item": "https://ceruv.com/guides"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Gross Pay vs Net Pay: What You Actually Keep",
+          "item": "https://ceruv.com/guides/gross-vs-net-pay"
+        }
+      ]
+    },
+    {
+      "@type": "Article",
+      "headline": "Gross Pay vs Net Pay: What You Actually Keep",
+      "mainEntityOfPage": "https://ceruv.com/guides/gross-vs-net-pay"
+    }
+  ]
+};
+
 export default function GrossVsNetPay() {
   return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
     <main className="bg-[#F3F7FB]">
       <div className="mx-auto max-w-[1200px] px-5 py-10 md:px-8 md:py-14">
         <nav aria-label="Breadcrumb" className="text-sm text-[#4B5563]">
@@ -320,5 +371,6 @@ export default function GrossVsNetPay() {
         </section>
       </div>
     </main>
+    </>
   );
 }

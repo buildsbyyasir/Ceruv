@@ -5,6 +5,7 @@ export const metadata: Metadata = {
   title: "Guides & Educational Resources",
   description:
     "Short, sourced guides to paychecks, gross vs net pay, and overtime rules — built on verified 2026 US tax and payroll rules. Free, no sign-up.",
+  alternates: { canonical: "https://ceruv.com/guides" },
 };
 
 const CATEGORIES = [
@@ -123,6 +124,25 @@ function GuideCard({ g }: { g: Guide }) {
   );
 }
 
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://ceruv.com/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Guides & Educational Resources",
+      "item": "https://ceruv.com/guides"
+    }
+  ]
+};
+
 export default async function GuidesIndex({
   searchParams,
 }: {
@@ -151,6 +171,8 @@ export default async function GuidesIndex({
   };
 
   return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
     <main className="bg-[#F3F7FB]">
       <div className="mx-auto max-w-[1200px] px-5 py-10 md:px-8 md:py-14">
         <nav aria-label="Breadcrumb" className="text-sm text-[#4B5563]">
@@ -348,5 +370,6 @@ export default async function GuidesIndex({
         </section>
       </div>
     </main>
+    </>
   );
 }

@@ -4,9 +4,58 @@ import SpainTakeHomePayCalculator from "./SpainTakeHomePayCalculator";
 export const metadata: Metadata = {
   title: "Spain Take-Home Pay Calculator — IRPF, Social Security & Retención 2026",
   description:
-    "Calculate your estimated Spanish take-home pay (salario neto) for 2026: IRPF state scale plus the verified autonomous scales of Andalucía, Cataluña, Galicia, Madrid and the Comunitat Valenciana, the mínimo personal y familiar, the art. 20 reduction, the DA 61ª low-income deduction, employee Social Security 6.50% and the AEAT retención (withholding) vs the annual liability — with the 14 pagas split explained, line by line, with official sources.",
+    "Calculate your Spanish take-home pay (salario neto) for 2026: IRPF, autonomous scales, Social Security and retención — line by line, with official sources.",
+  alternates: { canonical: "https://ceruv.com/calculators/spain-take-home-pay" },
+};
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Spain Take-Home Pay Calculator — IRPF, Social Security & Retención 2026",
+      "url": "https://ceruv.com/calculators/spain-take-home-pay",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Web browser",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "inLanguage": "en-US"
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://ceruv.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Calculators",
+          "item": "https://ceruv.com/calculators"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Spain Take-Home Pay Calculator — IRPF, Social Security & Retención 2026",
+          "item": "https://ceruv.com/calculators/spain-take-home-pay"
+        }
+      ]
+    }
+  ]
 };
 
 export default function Page() {
-  return <SpainTakeHomePayCalculator />;
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <SpainTakeHomePayCalculator />
+    </>
+  );
 }

@@ -1,5 +1,5 @@
 /**
- * One DISTINCT real SVG line icon per directory calculator (44 total),
+ * One DISTINCT real SVG line icon per directory calculator (45 total),
  * keyed by the exact entry name in src/lib/directory-data.ts.
  *
  * Previously every "See More" entry fell back to the same generic
@@ -23,6 +23,7 @@ export const DIRECTORY_ICON_KEYS: Record<string, string> = {
   "Paycheck tax calculator": "paycheck-tax",
   "Weighted average overtime calculator": "weighted-overtime",
   "California overtime calculator": "california-overtime",
+  "Compare job offers calculator": "swap",
   // US state paycheck calculators (20)
   "California paycheck calculator": "california-paycheck",
   "North Carolina paycheck calculator": "north-carolina",
@@ -63,7 +64,7 @@ export const DIRECTORY_ICON_KEYS: Record<string, string> = {
   "Japan take-home pay calculator": "japan",
 };
 
-/** Generic fallback — only used when a name has no key (never for the 44). */
+/** Generic fallback — only used when a name has no key (never for the 45). */
 export const FALLBACK_DIRECTORY_ICON_KEY = "calculator";
 
 export function directoryIconKey(name: string): string {
@@ -359,6 +360,12 @@ const PATHS: Record<string, ReactNode> = {
   japan: (
     <>
       <path d="M3.5 6.5c5.5 1.8 10.5 1.8 17 0M6 11.5c4 1.2 8 1.2 12 0M8 7v13.5M16 7v13.5M6.5 20.5h11" />
+    </>
+  ),
+  swap: (
+    <>
+      <path d="M4 7.5h13M14.5 4 18 7.5 14.5 11" />
+      <path d="M20 16.5H7M9.5 13 6 16.5 9.5 20" />
     </>
   ),
   calculator: (

@@ -1,7 +1,7 @@
 /**
  * Homepage faithful-copy tests — the 8-card suite matches the supplied
  * screenshot exactly (names, descriptions, tags, CTAs, badges), and the
- * "See More" expansion lists all 44 directory calculators.
+ * "See More" expansion lists all 45 directory calculators.
  */
 import { describe, expect, it } from "vitest";
 import { SUITE_CARDS } from "../src/lib/suite-cards";
@@ -90,11 +90,11 @@ describe("suite cards — exact screenshot copy", () => {
 });
 
 describe("See More expansion — all calculators", () => {
-  it("lists all 44 directory calculators", () => {
-    expect(DIRECTORY_TOTAL).toBe(44);
-    expect(ALL_CALCULATORS).toHaveLength(44);
+  it("lists all 45 directory calculators", () => {
+    expect(DIRECTORY_TOTAL).toBe(45);
+    expect(ALL_CALCULATORS).toHaveLength(45);
     const hrefs = ALL_CALCULATORS.map((e) => e.href);
-    expect(new Set(hrefs).size).toBe(44);
+    expect(new Set(hrefs).size).toBe(45);
     expect(hrefs).toContain("/calculators/paycheck");
     expect(hrefs).toContain("/calculators/north-carolina-paycheck");
     expect(hrefs).toContain("/calculators/japan-take-home-pay");

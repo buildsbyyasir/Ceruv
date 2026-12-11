@@ -12,6 +12,7 @@ export const metadata: Metadata = {
   title: "Paycheck & Take-Home Pay Calculators — 2026 Rules",
   description:
     "Work out your take-home pay with verified 2026 tax rules: US paycheck calculator with federal withholding, Social Security and Medicare, plus 44 calculators for salary, hourly pay, overtime and state take-home pay. Free, no sign-up.",
+  alternates: { canonical: "https://ceruv.com/" },
 };
 
 const FAQS = [

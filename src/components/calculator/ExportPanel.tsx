@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { trackCalculatorEvent } from "@/lib/analytics";
+
 export type ExportLine = {
   label: string;
   value: string;
@@ -16,6 +18,8 @@ export type ExportPanelProps = {
   hideLines?: boolean;
   /** Render only the button row + status (for embedding inside a results card). */
   bare?: boolean;
+  /** Calculator slug for analytics events only (no user data). Defaults to "unknown". */
+  calculatorName?: string;
 };
 
 /** Brand colours, matching the Ceruv CSS variables in globals.css. */
@@ -136,7 +140,7 @@ function buildSvg(title: string, lines: ExportLine[], url: string): { svg: strin
 }
 
 export function ExportPanel(props: ExportPanelProps) {
-  const { title, filename, lines, url, hideLines = false, bare = false } = props;
+  const { title, filename, lines, url, hideLines = false, bare = false, calculatorName = "unknown" } = props;
   const [status, setStatus] = useState("");
   const [copied, setCopied] = useState(false);
   const copyTimer = useRef<number | undefined>(undefined);
@@ -180,6 +184,7 @@ export function ExportPanel(props: ExportPanelProps) {
   async function handleCopyLink(): Promise<void> {
     const ok = await copyLinkFallback();
     if (ok) {
+      trackCalculatorEvent("calculator_result_copy", { calculator: calculatorName });
       showCopied("Link copied");
     } else {
       setStatus("Copy failed — please copy the link from the address bar.");
@@ -261,6 +266,7 @@ export function ExportPanel(props: ExportPanelProps) {
         return;
       }
       downloadBlob(blob, `${safeFilename(filename)}.png`);
+      trackCalculatorEvent("calculator_result_download", { calculator: calculatorName, detail: "png" });
       setStatus("PNG downloaded");
     }, "image/png");
   }
@@ -278,6 +284,7 @@ export function ExportPanel(props: ExportPanelProps) {
           return;
         }
         downloadBlob(blob, `${safeFilename(filename)}.jpg`);
+        trackCalculatorEvent("calculator_result_download", { calculator: calculatorName, detail: "jpg" });
         setStatus("JPG downloaded");
       },
       "image/jpeg",
@@ -294,6 +301,7 @@ export function ExportPanel(props: ExportPanelProps) {
     }
     printWindow.document.write(buildPrintHtml());
     printWindow.document.close();
+    trackCalculatorEvent("calculator_result_download", { calculator: calculatorName, detail: "pdf" });
     setStatus("PDF summary opened — choose Save as PDF in your browser.");
   }
 
@@ -316,6 +324,7 @@ export function ExportPanel(props: ExportPanelProps) {
     const { svg } = buildSvg(title, lines, url);
     const blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
     downloadBlob(blob, `${safeFilename(filename)}.svg`);
+    trackCalculatorEvent("calculator_result_download", { calculator: calculatorName, detail: "svg" });
     setStatus("SVG downloaded");
   }
 
@@ -327,6 +336,7 @@ export function ExportPanel(props: ExportPanelProps) {
     );
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
     downloadBlob(blob, `${safeFilename(filename)}.csv`);
+    trackCalculatorEvent("calculator_result_download", { calculator: calculatorName, detail: "csv" });
     setStatus("CSV downloaded");
   }
 
@@ -340,18 +350,21 @@ export function ExportPanel(props: ExportPanelProps) {
     printWindow.document.close();
     printWindow.focus();
     printWindow.print();
+    trackCalculatorEvent("calculator_result_download", { calculator: calculatorName, detail: "print" });
   }
 
   async function handleShare(): Promise<void> {
     if (typeof navigator.share === "function") {
       try {
         await navigator.share({ title, text: title, url });
+        trackCalculatorEvent("calculator_cta_click", { calculator: calculatorName, detail: "share" });
         setStatus("Shared");
       } catch (error) {
         // The user dismissing the share sheet is not an error.
         if (error instanceof DOMException && error.name === "AbortError") return;
         const ok = await copyLinkFallback();
         if (ok) {
+          trackCalculatorEvent("calculator_result_copy", { calculator: calculatorName });
           showCopied("Link copied");
         } else {
           setStatus("Sharing failed — please copy the link instead.");
@@ -361,6 +374,7 @@ export function ExportPanel(props: ExportPanelProps) {
     }
     const ok = await copyLinkFallback();
     if (ok) {
+      trackCalculatorEvent("calculator_result_copy", { calculator: calculatorName });
       showCopied("Link copied");
     } else {
       setStatus("Sharing is not supported in this browser — please copy the link from the address bar.");
