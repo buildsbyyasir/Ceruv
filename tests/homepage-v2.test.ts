@@ -47,8 +47,8 @@ describe("breakdown widget defaults", () => {
 });
 
 describe("header search", () => {
-  it("the directory still lists 44 calculators", () => {
-    expect(DIRECTORY_TOTAL).toBe(44);
+  it("the directory still lists 45 calculators", () => {
+    expect(DIRECTORY_TOTAL).toBe(45);
   });
 
   it("finds the overtime calculators by keyword", () => {

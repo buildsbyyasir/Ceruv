@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   title: "Financial & Income Calculators — Free Paycheck, Salary & Overtime Tools",
   description:
     "Free paycheck, salary, hourly, overtime and take-home pay calculators with verified 2026 tax rules. No sign-up, no registration, no personal data required.",
+  alternates: { canonical: "https://ceruv.com/calculators" },
 };
 
 /**
@@ -36,7 +37,7 @@ const FAQS = [
   },
   {
     q: "Does Ceruv include state income tax?",
-    a: "State tax is included for California, North Carolina, South Carolina, Indiana, Ohio, Virginia, Michigan, Maryland, Missouri and Oklahoma — each has its own Ceruv state paycheck calculator. The nine no-income-tax states (Alaska, Florida, Nevada, New Hampshire, South Dakota, Tennessee, Texas, Washington, Wyoming) are calculated at $0. Every other state, including New York, is not modelled yet — the calculator says so instead of guessing a number. Federal tax, Social Security and Medicare are always included.",
+    a: "State tax is included for 20 states — California, North Carolina, Tennessee, South Carolina, Indiana, Ohio, Virginia, Michigan, Maryland, Missouri, Oklahoma, Texas, Florida, Illinois, Georgia, Colorado, Oregon, Minnesota, Pennsylvania and New Jersey — each has its own Ceruv state paycheck calculator. Texas, Florida and Tennessee have no state income tax on wages, so state tax is $0 there. Every other state, including New York (and New York City), Arizona, Idaho and Nevada, is not modelled yet — the calculator says so instead of guessing a number. Federal tax, Social Security and Medicare are always included.",
   },
   {
     q: "Do I need to create an account or sign up?",
@@ -44,7 +45,7 @@ const FAQS = [
   },
   {
     q: "How much tax is taken out of a $75,000 salary?",
-    a: "On a $75,000 salary paid biweekly, federal income tax withholding is about $295.00 per paycheck, Social Security $178.85 and Medicare $41.83, for an estimated take-home pay of $2,368.94 per paycheck ($61,592.50 a year) before state tax and any 401(k). State tax is added on the state calculator pages for California, North Carolina, South Carolina, Indiana, Ohio, Virginia, Michigan, Maryland, Missouri and Oklahoma; the nine no-income-tax states are $0. Your exact withholding depends on your W-4 and pay frequency.",
+    a: "On a $75,000 salary paid biweekly, federal income tax withholding is about $295.00 per paycheck, Social Security $178.85 and Medicare $41.83, for an estimated take-home pay of $2,368.94 per paycheck ($61,592.50 a year) before state tax and any 401(k). State tax is added on the state calculator pages for California, North Carolina, Tennessee, South Carolina, Indiana, Ohio, Virginia, Michigan, Maryland, Missouri, Oklahoma, Texas, Florida, Illinois, Georgia, Colorado, Oregon, Minnesota, Pennsylvania and New Jersey; Texas, Florida and Tennessee have no state income tax on wages, so state tax is $0 there. Your exact withholding depends on your W-4 and pay frequency.",
   },
   {
     q: "What is the 2026 standard deduction?",

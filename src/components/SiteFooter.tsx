@@ -10,7 +10,7 @@ const CALCULATORS = [
   { href: "/calculators/bonus", name: "Bonus Calculator" },
   { href: "/calculators/compare", name: "Compare Job Offers" },
   { href: "/tax-rates", name: "Tax Rates & Brackets" },
-  { href: "/calculators", name: "All 44 calculators" },
+  { href: "/calculators", name: "All 45 calculators" },
 ];
 
 const RESOURCES = [
@@ -64,6 +64,7 @@ export function SiteFooter() {
                 alt="Ceruv"
                 width={2129}
                 height={739}
+                sizes="180px"
                 className="h-9 w-auto brightness-0 invert"
               />
             </Link>

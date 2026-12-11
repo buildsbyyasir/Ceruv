@@ -1,5 +1,10 @@
+"use client";
+
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { useEffect } from "react";
+
+import { trackCalculatorEvent } from "@/lib/analytics";
 
 /** Premium design tokens (match the merged homepage / screenshot 4). */
 export const INK = "#0f1524";
@@ -50,6 +55,18 @@ export function CalculatorShell(props: {
   /** Render only the children — used when a calculator is embedded in another page (e.g. the homepage hero). */
   embedded?: boolean;
 }) {
+  // Analytics only: calculator_view on mount (slug from title/breadcrumb).
+  // calculator_complete is NOT wired here — the shell has no result-presence
+  // signal; results live inside each calculator's own children.
+  const slug =
+    (props.title ?? props.breadcrumb ?? "unknown")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "") || "unknown";
+  useEffect(() => {
+    if (props.embedded) return;
+    trackCalculatorEvent("calculator_view", { calculator: slug });
+  }, [props.embedded, slug]);
   if (props.embedded) {
     return <>{props.children}</>;
   }

@@ -5,6 +5,7 @@ export const metadata: Metadata = {
   title: "Understanding Paychecks: A Guide to Deductions & Taxes",
   description:
     "What every line on your pay stub means — gross pay, federal withholding, Social Security, Medicare and pre-tax deductions, on verified 2026 US rules.",
+  alternates: { canonical: "https://ceruv.com/guides/understanding-paychecks" },
 };
 
 /**
@@ -83,8 +84,58 @@ function GradIcon({ children }: { children: React.ReactNode }) {
   );
 }
 
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Understanding Paychecks: A Guide to Deductions & Taxes",
+      "url": "https://ceruv.com/guides/understanding-paychecks",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Web browser",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "inLanguage": "en-US"
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://ceruv.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guides",
+          "item": "https://ceruv.com/guides"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Understanding Paychecks: A Guide to Deductions & Taxes",
+          "item": "https://ceruv.com/guides/understanding-paychecks"
+        }
+      ]
+    },
+    {
+      "@type": "Article",
+      "headline": "Understanding Paychecks: A Guide to Deductions & Taxes",
+      "mainEntityOfPage": "https://ceruv.com/guides/understanding-paychecks"
+    }
+  ]
+};
+
 export default function UnderstandingPaychecks() {
   return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
     <main className="bg-[#F3F7FB]">
       <div className="mx-auto max-w-[1200px] px-5 py-10 md:px-8 md:py-14">
         <nav aria-label="Breadcrumb" className="text-sm text-[#4B5563]">
@@ -332,5 +383,6 @@ export default function UnderstandingPaychecks() {
         </section>
       </div>
     </main>
+    </>
   );
 }

@@ -8,16 +8,16 @@ import { searchCalculators } from "@/lib/directory-search";
 /**
  * /calculators directory — redesigned to the supplied screenshot
  * (image-9bc8ba66): working search, filter pills, and the four screenshot
- * groups holding the REAL 44 tools from directory-data.ts. No tool is
+ * groups holding the REAL 45 tools from directory-data.ts. No tool is
  * invented: screenshot cards with no matching route were substituted with
  * the closest real tools (see the group mapping below).
  *
  * Screenshot groups (real tools only):
  * - "Paycheck & Net Income Tools": Paycheck calculator, Biweekly paycheck
- *   calculator, the 11 US state paycheck calculators and the 14 country
- *   take-home pay calculators. Screenshot cards "Take-Home Pay Calculator"
- *   and "Gross-to-Net Calculator" have no standalone routes, so the real
- *   take-home calculators stand in for them.
+ *   calculator, the 20 US state paycheck calculators (11 Tier A + 9 Tier B)
+ *   and the 14 country take-home pay calculators. Screenshot cards
+ *   "Take-Home Pay Calculator" and "Gross-to-Net Calculator" have no
+ *   standalone routes, so the real take-home calculators stand in for them.
  * - "Salary & Hourly Pay Tools": Hourly Pay, Salary to Hourly, Pay Raise.
  *   Screenshot card "Salary Calculator" has no standalone route; the real
  *   Salary to Hourly calculator is the salary tool.
@@ -26,46 +26,20 @@ import { searchCalculators } from "@/lib/directory-search";
  *   has no route; the closest real tool is the Paycheck Tax calculator
  *   (every tax line / deduction on a paycheck), listed once under
  *   "Tax & Comparison Tools".
- * - "Tax & Comparison Tools": Paycheck Tax calculator, Bonus calculator.
- *   Screenshot cards "Income Tax Calculator" and "Pay Comparison Tool"
- *   have no routes; Paycheck Tax (withholding vs liability) and Bonus
- *   (22% flat vs aggregate) plus Salary to Hourly / Pay Raise are the
- *   real comparison tools.
+ * - "Tax & Comparison Tools": Paycheck Tax calculator, Bonus calculator,
+ *   Compare Job Offers calculator. Screenshot cards "Income Tax Calculator"
+ *   and "Pay Comparison Tool" have no routes; Paycheck Tax (withholding vs
+ *   liability) and Bonus (22% flat vs aggregate) plus Salary to Hourly /
+ *   Pay Raise are the real comparison tools.
+ *
+ * The display groups are derived from directory-data.ts, not from a
+ * hardcoded list of every tool: the three small groups list their members,
+ * and Paycheck & Net Income is everything else — so a tool added to
+ * directory-data.ts can never silently drop out of the directory again
+ * (that is how the 9 Tier B state calculators went missing before).
  */
 
 const ALL_TOOLS = DIRECTORY_GROUPS.flatMap((g) => g.entries);
-
-const PAYCHECK_GROUP: DirectoryEntry[] = ALL_TOOLS.filter((e) =>
-  [
-    "/calculators/paycheck",
-    "/calculators/biweekly-paycheck",
-    "/calculators/california-paycheck",
-    "/calculators/north-carolina-paycheck",
-    "/calculators/tennessee-paycheck",
-    "/calculators/south-carolina-paycheck",
-    "/calculators/indiana-paycheck",
-    "/calculators/ohio-paycheck",
-    "/calculators/virginia-paycheck",
-    "/calculators/michigan-paycheck",
-    "/calculators/maryland-paycheck",
-    "/calculators/missouri-paycheck",
-    "/calculators/oklahoma-paycheck",
-    "/calculators/canada-paycheck",
-    "/calculators/brazil-take-home-pay",
-    "/calculators/mexico-take-home-pay",
-    "/calculators/uk-take-home-pay",
-    "/calculators/ireland-take-home-pay",
-    "/calculators/germany-take-home-pay",
-    "/calculators/france-take-home-pay",
-    "/calculators/netherlands-take-home-pay",
-    "/calculators/italy-take-home-pay",
-    "/calculators/spain-take-home-pay",
-    "/calculators/australia-take-home-pay",
-    "/calculators/singapore-take-home-pay",
-    "/calculators/india-take-home-pay",
-    "/calculators/japan-take-home-pay",
-  ].includes(e.href),
-);
 
 const SALARY_GROUP: DirectoryEntry[] = ALL_TOOLS.filter((e) =>
   ["/calculators/hourly-pay", "/calculators/salary-to-hourly", "/calculators/pay-raise"].includes(e.href),
@@ -80,7 +54,12 @@ const OVERTIME_GROUP: DirectoryEntry[] = ALL_TOOLS.filter((e) =>
 );
 
 const TAX_GROUP: DirectoryEntry[] = ALL_TOOLS.filter((e) =>
-  ["/calculators/paycheck-tax", "/calculators/bonus"].includes(e.href),
+  ["/calculators/paycheck-tax", "/calculators/bonus", "/calculators/compare"].includes(e.href),
+);
+
+/** Paycheck & Net Income: every directory tool not in another display group. */
+const PAYCHECK_GROUP: DirectoryEntry[] = ALL_TOOLS.filter(
+  (e) => ![...SALARY_GROUP, ...OVERTIME_GROUP, ...TAX_GROUP].some((x) => x.href === e.href),
 );
 
 /** Tools that compare two outcomes or methods (the "Compare & Estimate" lens). */
@@ -90,6 +69,7 @@ const COMPARE_GROUP: DirectoryEntry[] = ALL_TOOLS.filter((e) =>
     "/calculators/pay-raise",
     "/calculators/bonus",
     "/calculators/paycheck-tax",
+    "/calculators/compare",
   ].includes(e.href),
 );
 
@@ -129,6 +109,8 @@ function ctaLabel(entry: DirectoryEntry): string {
       return "Calculate Raise";
     case "/calculators/bonus":
       return "Calculate Bonus";
+    case "/calculators/compare":
+      return "Compare Offers";
     case "/calculators/overtime":
     case "/calculators/weighted-average-overtime":
     case "/calculators/california-overtime":
@@ -278,6 +260,8 @@ function iconFor(entry: DirectoryEntry): IconKey {
       return "trend";
     case "/calculators/bonus":
       return "gift";
+    case "/calculators/compare":
+      return "swap";
     case "/calculators/overtime":
     case "/calculators/weighted-average-overtime":
     case "/calculators/california-overtime":

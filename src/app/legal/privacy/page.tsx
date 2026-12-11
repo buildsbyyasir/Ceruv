@@ -4,10 +4,32 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description: "Ceruv collects no accounts and stores no salary details — calculations run in your browser.",
+  alternates: { canonical: "https://ceruv.com/legal/privacy" },
+};
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://ceruv.com/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Privacy Policy",
+      "item": "https://ceruv.com/legal/privacy"
+    }
+  ]
 };
 
 export default function Privacy() {
   return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
     <main className="bg-[#F3F7FB]">
       <div className="mx-auto max-w-[1200px] px-5 py-10 md:px-8 md:py-14">
         <nav aria-label="Breadcrumb" className="text-sm text-[#4B5563]">
@@ -58,5 +80,6 @@ export default function Privacy() {
         </article>
       </div>
     </main>
+    </>
   );
 }

@@ -5,6 +5,7 @@ export const metadata: Metadata = {
   title: "Overtime Pay Rules: How to Calculate Extra Hours",
   description:
     "Time-and-a-half, double time, the FLSA 40-hour week, and the 2026 qualified-overtime deduction at filing — what overtime is actually worth.",
+  alternates: { canonical: "https://ceruv.com/guides/overtime-pay-rules" },
 };
 
 /**
@@ -80,8 +81,58 @@ function GradIcon({ children }: { children: React.ReactNode }) {
   );
 }
 
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Overtime Pay Rules: How to Calculate Extra Hours",
+      "url": "https://ceruv.com/guides/overtime-pay-rules",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Web browser",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "inLanguage": "en-US"
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://ceruv.com/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guides",
+          "item": "https://ceruv.com/guides"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Overtime Pay Rules: How to Calculate Extra Hours",
+          "item": "https://ceruv.com/guides/overtime-pay-rules"
+        }
+      ]
+    },
+    {
+      "@type": "Article",
+      "headline": "Overtime Pay Rules: How to Calculate Extra Hours",
+      "mainEntityOfPage": "https://ceruv.com/guides/overtime-pay-rules"
+    }
+  ]
+};
+
 export default function OvertimePayRules() {
   return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
     <main className="bg-[#F3F7FB]">
       <div className="mx-auto max-w-[1200px] px-5 py-10 md:px-8 md:py-14">
         <nav aria-label="Breadcrumb" className="text-sm text-[#4B5563]">
@@ -315,5 +366,6 @@ export default function OvertimePayRules() {
         </section>
       </div>
     </main>
+    </>
   );
 }
