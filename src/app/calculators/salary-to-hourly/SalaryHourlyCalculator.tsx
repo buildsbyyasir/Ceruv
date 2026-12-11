@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { formatUSD } from "@/lib/money";
-import { CalculatorShell, Field, inputClass, selectClass } from "@/components/calculator/CalculatorShell";
+import { CalculatorShell, Field, GradientBanner, cardClass, cardTitleClass, columnTitleClass, inputClass, selectClass } from "@/components/calculator/CalculatorShell";
 import { FrequencyTable } from "@/components/calculator/Breakdown";
 
 const num = (raw: string, fallback = 0): number => {
@@ -43,8 +43,12 @@ export default function SalaryHourlyCalculator() {
         { href: "/calculators/pay-raise", name: "Pay raise calculator" },
       ]}
     >
-      <section className="mt-8 rounded-3xl border border-[var(--line)] bg-white p-6 md:p-8" aria-label="Conversion inputs">
-        <div className="grid gap-5 sm:grid-cols-3">
+      <div className="mt-8 grid items-start gap-6 lg:grid-cols-[1fr_1.1fr]">
+        <div>
+          <h2 className={columnTitleClass}>Conversion Input</h2>
+          <section className={`mt-4 ${cardClass} p-6`} aria-label="Conversion inputs">
+            <h3 className={cardTitleClass}>Enter Your Salary &amp; Schedule</h3>
+            <div className="mt-5 grid gap-5 sm:grid-cols-2">
           <Field label="Direction" htmlFor="mode">
             <select id="mode" value={mode} onChange={(e) => setMode(e.target.value as typeof mode)} className={selectClass}>
               <option value="salary-to-hourly">Salary → hourly</option>
@@ -66,21 +70,32 @@ export default function SalaryHourlyCalculator() {
           <Field label="Weeks / year" htmlFor="weeks" hint="52 weeks minus unpaid time off.">
             <input id="weeks" inputMode="decimal" value={weeks} onChange={(e) => setWeeks(e.target.value)} className={inputClass} />
           </Field>
-        </div>
-      </section>
-
-      {out ? (
-        <>
-          <section className="mt-8 rounded-3xl bg-[var(--ink)] p-6 text-white md:p-8" aria-live="polite">
-            <p className="text-sm font-semibold text-white/60">{mode === "salary-to-hourly" ? "Equivalent hourly gross rate" : "Equivalent annual gross salary"}</p>
-            <p className="mt-2 text-5xl font-bold tracking-tight">
-              {mode === "salary-to-hourly" ? `${formatUSD(out.hourly)} / hour` : formatUSD(out.annual)}
-            </p>
-            <p className="mt-3 text-sm text-white/60">
-              Based on {out.annualHours.toLocaleString("en-US")} scheduled hours a year ({num(hours)} hours/week × {num(weeks)} weeks).
-              {mode === "salary-to-hourly" ? ` Annual salary ${formatUSD(out.annual)}.` : ` Hourly rate ${formatUSD(out.hourly)}.`}
-            </p>
+            </div>
           </section>
+        </div>
+
+        <div id="calculator-results">
+          <h2 className={columnTitleClass}>Conversion Result</h2>
+          {out ? (
+            <div className={`mt-4 ${cardClass} p-6`}>
+              <GradientBanner
+                label={mode === "salary-to-hourly" ? "Equivalent hourly gross rate" : "Equivalent annual gross salary"}
+                value={mode === "salary-to-hourly" ? `${formatUSD(out.hourly)} / hour` : formatUSD(out.annual)}
+                secondary={{
+                  label: mode === "salary-to-hourly" ? "Annual salary" : "Hourly rate",
+                  value: mode === "salary-to-hourly" ? formatUSD(out.annual) : `${formatUSD(out.hourly)} / hour`,
+                }}
+                footnote={`Based on ${out.annualHours.toLocaleString("en-US")} scheduled hours a year (${num(hours)} hours/week × ${num(weeks)} weeks).`}
+              />
+            </div>
+          ) : (
+            <p role="alert" className="mt-4 text-sm text-red-700">Enter valid values and non-zero work hours and weeks.</p>
+          )}
+        </div>
+      </div>
+
+      {out && (
+        <>
           <FrequencyTable rows={[
             { label: "Hourly", gross: out.hourly },
             { label: "Weekly", gross: out.hourly * num(hours) },
@@ -88,12 +103,10 @@ export default function SalaryHourlyCalculator() {
             { label: "Monthly (average)", gross: out.annual / 12 },
             { label: "Annual", gross: out.annual },
           ]} />
-          <p className="mt-5 text-xs leading-5 text-[var(--muted)]">
+          <p className="mt-5 text-xs leading-5 text-[#4b5563]">
             Gross figures before taxes and deductions, on the schedule entered. Two jobs with the same annual salary can have very different hourly rates if the hours differ — compare on hours, not just salary. For take-home pay, enter the annual figure in the paycheck calculator.
           </p>
         </>
-      ) : (
-        <p role="alert" className="mt-6 text-sm text-red-700">Enter valid values and non-zero work hours and weeks.</p>
       )}
     </CalculatorShell>
   );

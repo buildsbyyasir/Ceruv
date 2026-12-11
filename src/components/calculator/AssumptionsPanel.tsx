@@ -10,12 +10,12 @@ export function AssumptionsPanel(props: {
   footerNote?: string;
 }) {
   return (
-    <section className="mt-8 rounded-3xl border border-[var(--line)] bg-white p-6 shadow-sm md:p-8" aria-label="Assumptions, sources and limitations">
+    <section className="mt-8 rounded-[14px] border border-[#e6eaf0] bg-white p-6 shadow-[0_1px_2px_rgba(15,21,36,.05),0_10px_28px_rgba(15,21,36,.05)] md:p-8" aria-label="Assumptions, sources and limitations">
       <div className="flex flex-wrap items-center gap-3">
-        <span className="rounded-full bg-[var(--ink)] px-3 py-1.5 text-[11px] font-black tracking-wide text-white">
+        <span className="rounded-full bg-gradient-to-r from-[#4f46e5] to-[#7c3aed] px-3 py-1.5 text-[11px] font-black tracking-wide text-white">
           {props.taxYear} RULES · VERIFIED {props.verifiedAt}
         </span>
-        <span className="rounded-full bg-[var(--mint)] px-3 py-1.5 text-[11px] font-bold text-[var(--green-deep)]">Dataset {props.datasetVersion}</span>
+        <span className="rounded-full bg-[#e4e9fd] px-3 py-1.5 text-[11px] font-bold text-[#4f46e5]">Dataset {props.datasetVersion}</span>
       </div>
 
       {props.warnings.length > 0 && (
@@ -47,7 +47,7 @@ export function AssumptionsPanel(props: {
         <ul className="mt-2 space-y-1 text-sm leading-6">
           {props.sources.map((s) => (
             <li key={s.url}>
-              <a href={s.url} target="_blank" rel="noreferrer" className="text-[var(--green-deep)] underline underline-offset-2">{s.label} ↗</a>
+              <a href={s.url} target="_blank" rel="noreferrer" className="text-[#4f46e5] underline underline-offset-2">{s.label} ↗</a>
             </li>
           ))}
         </ul>

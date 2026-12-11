@@ -19,7 +19,7 @@ function Donut({ segments }: { segments: { label: string; value: number; color: 
   let offset = 0;
   return (
     <svg viewBox="0 0 180 180" className="h-[168px] w-[168px] shrink-0" role="img" aria-label="Breakdown of gross pay into take-home pay, taxes and deductions">
-      <circle cx="90" cy="90" r={R} fill="none" stroke="#eef0ea" strokeWidth="26" />
+      <circle cx="90" cy="90" r={R} fill="none" stroke="#e6eaf0" strokeWidth="26" />
       {segments.map((s) => {
         const frac = total > 0 ? s.value / total : 0;
         const dash = frac * C;
@@ -84,10 +84,10 @@ export function BreakdownWidget() {
   const deductionsAnnual = result ? annual("Pre-tax 401(k)") : 0;
 
   return (
-    <div className="rounded-[22px] border border-[var(--line)] bg-white p-5 shadow-[0_18px_45px_rgba(23,35,31,.06)] md:p-8">
+    <div className="rounded-[14px] border border-[#e6eaf0] bg-white p-5 shadow-[0_1px_2px_rgba(15,21,36,.05),0_10px_28px_rgba(15,21,36,.05)] md:p-8">
       <div className="grid gap-8 lg:grid-cols-[1fr_1.1fr]">
         <div>
-          <p className="inline-flex rounded-full bg-[var(--mint)] px-3 py-1 text-[10px] font-black uppercase tracking-[.16em] text-[var(--green-deep)]">
+          <p className="inline-flex rounded-full bg-[#e4e9fd] px-3 py-1 text-[10px] font-black uppercase tracking-[.16em] text-[#4f46e5]">
             No login required · Try it now
           </p>
           <h2 className="mt-4 text-2xl font-bold tracking-tight md:text-3xl">Interactive Paycheck Breakdown</h2>
@@ -142,14 +142,14 @@ export function BreakdownWidget() {
             <div className="mt-6 flex flex-wrap items-center gap-6">
               <Donut
                 segments={[
-                  { label: "Take-home", value: result.netAnnual, color: "#2563eb" },
+                  { label: "Take-home", value: result.netAnnual, color: "#4f46e5" },
                   { label: "Taxes", value: taxesAnnual, color: "#dc2626" },
                   { label: "Deductions", value: deductionsAnnual, color: "#d97706" },
                 ]}
               />
               <dl className="min-w-[220px] flex-1 space-y-3 text-sm">
                 <div className="flex items-center justify-between gap-4">
-                  <dt className="flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-[#2563eb]" aria-hidden="true" />Gross Pay</dt>
+                  <dt className="flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-[#4f46e5]" aria-hidden="true" />Gross Pay</dt>
                   <dd className="font-semibold tabular-nums">{formatUSD(result.grossAnnual)}</dd>
                 </div>
                 <div className="flex items-center justify-between gap-4">

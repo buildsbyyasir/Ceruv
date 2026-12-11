@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { formatUSD, FREQUENCY_LABELS, type Frequency } from "@/lib/money";
 import { INDIANA_COUNTIES, indianaPaycheck } from "@/lib/tax/us-states-a";
 import type { FilingStatus } from "@/lib/tax/us-2026";
-import { CalculatorShell, Field, inputClass, selectClass } from "@/components/calculator/CalculatorShell";
+import { CalculatorShell, Field, inputClass, selectClass, GradientBanner, VisualBreakdownBar, SEGMENT_COLORS, cardClass, cardTitleClass, columnTitleClass, primaryButtonClass, scrollToResults, secondaryButtonClass } from "@/components/calculator/CalculatorShell";
 import { Breakdown } from "@/components/calculator/Breakdown";
 import { AssumptionsPanel } from "@/components/calculator/AssumptionsPanel";
 import { ExportPanel } from "@/components/calculator/ExportPanel";
@@ -66,9 +66,28 @@ export default function IndianaPaycheckCalculator() {
     }
   }, [annualGross, freq, status, ytd, k401Pct, countyCode, personal, dependents, firstTime, adopted]);
 
+  const resetForm = () => {
+    setPayType("salary");
+    setSalary("65000");
+    setHourlyRate("22");
+    setRegHours("40");
+    setOtHours("6");
+    setFreq("biweekly");
+    setStatus("single");
+    setYtd("0");
+    setK401Pct("0");
+    setCountyCode("");
+    setPersonal("1");
+    setDependents("0");
+    setFirstTime("0");
+    setAdopted("0");
+  };
+
   return (
     <CalculatorShell
       title="Indiana Paycheck Calculator"
+      heading="Indiana Paycheck Calculator"
+      badge="100% Free • No Account Required • Verified Indiana 2026 Rules"
       intro="Work out your Indiana take-home pay. Enter your salary or hourly pay, pay frequency and county to see your net pay per paycheck and per year."
       breadcrumb="Indiana paycheck"
       related={[
@@ -80,8 +99,12 @@ export default function IndianaPaycheckCalculator() {
         ...TIER_A_STATES.filter((s) => s.href !== "/calculators/indiana-paycheck").map((s) => ({ href: s.href, name: `${s.name} paycheck calculator` })),
       ]}
     >
-      <section className="mt-8 rounded-3xl border border-[var(--line)] bg-white p-6 shadow-sm md:p-8" aria-label="Indiana paycheck inputs">
-        <div className="grid gap-5 sm:grid-cols-2">
+      <div className="mt-8 grid items-start gap-6 lg:grid-cols-[1fr_1.1fr]">
+      <div>
+        <h2 className={columnTitleClass}>Pay &amp; Hours Input</h2>
+        <section className={`mt-4 ${cardClass} p-6`} aria-label="Indiana paycheck inputs">
+          <h3 className={cardTitleClass}>Enter Your Indiana Pay Details</h3>
+        <div className="mt-5 grid gap-5 sm:grid-cols-2">
           <Field label="Change state" htmlFor="change-state" hint="Indiana is fixed on this page — pick another Tier A state to switch.">
             <select id="change-state" value="/calculators/indiana-paycheck" onChange={(e) => { if (e.target.value) window.location.assign(e.target.value); }} className={selectClass}>
               {TIER_A_STATES.map((s) => <option key={s.href} value={s.href}>{s.name}</option>)}
@@ -150,35 +173,61 @@ export default function IndianaPaycheckCalculator() {
             <input id="k401" inputMode="decimal" value={k401Pct} onChange={(e) => setK401Pct(e.target.value)} className={inputClass} />
           </Field>
         </div>
-      </section>
-
+          <div className="mt-6 flex flex-wrap gap-3">
+            <button type="button" className={primaryButtonClass} onClick={scrollToResults}>
+              Calculate Take-Home Pay
+            </button>
+            <button type="button" className={secondaryButtonClass} onClick={resetForm}>
+              Reset Form
+            </button>
+          </div>
+        </section>
+      </div>
+      <div id="calculator-results">
+        <h2 className={columnTitleClass}>Calculation Results &amp; Breakdown</h2>
       {result ? (
-        <>
-          <section className="mt-8 rounded-3xl bg-[var(--ink)] p-6 text-white md:p-8" aria-live="polite">
-            <p className="text-sm font-semibold text-white/60">Estimated take-home pay · per {FREQUENCY_LABELS[freq].toLowerCase()}</p>
-            <p className="mt-2 text-5xl font-bold tracking-tight">{formatUSD(result.netPerPeriod)}</p>
-            <div className="mt-5 grid grid-cols-2 gap-4 border-t border-white/15 pt-5 text-sm md:grid-cols-4">
-              <div><p className="text-xs text-white/50">Gross per paycheck</p><p className="mt-1 font-bold">{formatUSD(result.grossPerPeriod)}</p></div>
-              <div><p className="text-xs text-white/50">Take-home, annual</p><p className="mt-1 font-bold">{formatUSD(result.netAnnual)}</p></div>
-              <div><p className="text-xs text-white/50">Indiana state tax, annual</p><p className="mt-1 font-bold">{formatUSD(result.stateTaxAnnual - result.countyTaxAnnual)}</p></div>
-              <div><p className="text-xs text-white/50">County tax, annual</p><p className="mt-1 font-bold">{result.countyName ? formatUSD(result.countyTaxAnnual) : "Not selected"}</p></div>
-            </div>
-            <p className="mt-4 text-xs leading-5 text-white/50">
-              Annual federal tax liability (est.): {formatUSD(result.federalLiabilityAnnual)} · Federal withheld over the year (est.): {formatUSD(result.federalWithholdingAnnual)}
-              {result.ssCapPaycheck ? ` · Social Security cap reached in paycheck #${result.ssCapPaycheck} — later paychecks are larger.` : " · Social Security cap not reached this year."}
-            </p>
-          </section>
+        <div className={`mt-4 ${cardClass} p-6`}>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h3 className={cardTitleClass}>Earnings Breakdown</h3>
+            <span className="rounded-full bg-[#f4f6fa] px-3 py-1 text-xs font-semibold text-[#4b5563]">{FREQUENCY_LABELS[freq]} Summary</span>
+          </div>
+          <div className="mt-4">
+                    <GradientBanner
+            label={<>Estimated take-home pay · per {FREQUENCY_LABELS[freq].toLowerCase()}</>}
+            value={<>{formatUSD(result.netPerPeriod)}</>}
+            stats={[
+              { label: <>Gross per paycheck</>, value: <>{formatUSD(result.grossPerPeriod)}</> },
+              { label: <>Take-home, annual</>, value: <>{formatUSD(result.netAnnual)}</> },
+              { label: <>Indiana state tax, annual</>, value: <>{formatUSD(result.stateTaxAnnual - result.countyTaxAnnual)}</> },
+              { label: <>County tax, annual</>, value: <>{result.countyName ? formatUSD(result.countyTaxAnnual) : "Not selected"}</> },
+            ]}
+            footnote={<>Annual federal tax liability (est.): {formatUSD(result.federalLiabilityAnnual)} · Federal withheld over the year (est.): {formatUSD(result.federalWithholdingAnnual)}
+              {result.ssCapPaycheck ? ` · Social Security cap reached in paycheck #${result.ssCapPaycheck} — later paychecks are larger.` : " · Social Security cap not reached this year."}</>}
+          />
 
-          <Breakdown lines={result.lines} netAnnual={result.netAnnual} netPerPeriod={result.netPerPeriod} periodLabel={FREQUENCY_LABELS[freq].toLowerCase()} />
+          <Breakdown plain lines={result.lines} netAnnual={result.netAnnual} netPerPeriod={result.netPerPeriod} periodLabel={FREQUENCY_LABELS[freq].toLowerCase()} />
+          <VisualBreakdownBar
+            title="Visual Breakdown"
+            rightLabel="Net Take-Home"
+            rightValue={formatUSD(result.netAnnual)}
+            segments={[
+              { label: "Take-home", value: result.netAnnual, color: SEGMENT_COLORS.indigo, display: formatUSD(result.netAnnual) },
+              { label: "Taxes", value: result.lines.filter((l) => l.kind === "tax").reduce((n, l) => n + l.amountAnnual, 0), color: SEGMENT_COLORS.rose, display: formatUSD(result.lines.filter((l) => l.kind === "tax").reduce((n, l) => n + l.amountAnnual, 0)) },
+              { label: "Deductions", value: result.lines.filter((l) => l.kind === "deduction").reduce((n, l) => n + l.amountAnnual, 0), color: SEGMENT_COLORS.amber, display: formatUSD(result.lines.filter((l) => l.kind === "deduction").reduce((n, l) => n + l.amountAnnual, 0)) },
+            ]}
+          />
 
           {!result.countyName && (
-            <section className="mt-6 rounded-2xl border border-amber-300 bg-amber-50 p-5 text-sm leading-6" role="alert">
+            <section className="mt-6 rounded-[14px] border border-amber-300 bg-amber-50 p-5 text-sm leading-6" role="alert">
               <p className="font-bold">County tax excluded — select your county</p>
               <p className="mt-1">Indiana counties levy their own income tax on top of the flat 2.95% state rate — from 0.50% (Porter) to 3.00% (Randolph). With no county selected, the county line above is $0.00 and your take-home is overstated by the county tax. Pick your county of residence as of 1 January above (Marion 2.02%, Lake 1.50%, Allen 1.59%, Hamilton 1.10%, St. Joseph 1.75%).</p>
             </section>
           )}
 
+          <div className="mt-6 border-t border-[#e6eaf0] pt-5">
           <ExportPanel
+            bare
+            hideLines
             title="Indiana Paycheck Calculator — Your take-home pay estimate"
             filename="ceruv-indiana-paycheck-2026-take-home"
             url="https://ceruv.com/calculators/indiana-paycheck"
@@ -198,7 +247,16 @@ export default function IndianaPaycheckCalculator() {
               { label: "County tax per year", value: result.countyName ? formatUSD(result.countyTaxAnnual) : "$0.00 — no county selected, excluded" },
             ]}
           />
-
+          </div>
+          </div>
+        </div>
+      ) : (
+        <p role="alert" className="mt-4 text-sm text-red-700">Enter a valid salary or hourly rate above $0 to see your estimated take-home pay.</p>
+      )}
+      </div>
+      </div>
+      {result && (
+        <>
           <AssumptionsPanel
             datasetVersion={result.datasetVersion}
             verifiedAt={result.verifiedAt}
@@ -219,15 +277,14 @@ export default function IndianaPaycheckCalculator() {
             warnings={result.warnings}
           />
         </>
-      ) : (
-        <p role="alert" className="mt-6 text-sm text-red-700">Enter a valid salary or hourly rate above $0 to see your estimated take-home pay.</p>
       )}
 
-      <section className="mt-10 text-sm leading-7 text-[var(--muted)]">
-        <h2 className="text-lg font-bold text-[var(--ink)]">How it works</h2>
-        <p className="mt-2">Your gross pay is split by pay frequency. Federal withholding is figured with IRS Publication 15-T Worksheet 1A. Social Security (6.2%) applies only to the first $184,500 of wages in 2026; Medicare (1.45%) applies to all wages, plus 0.9% Additional Medicare on wages over $200,000. Indiana then withholds 2.95% on your taxable wages (gross less your WH-4 exemptions: $1,000 personal, $1,500 per dependent, $1,500 first-time dependent, $3,000 per adopted child), plus your county&apos;s rate — all 92 counties are in the list, from 0.50% in Porter to 3.00% in Randolph.</p>
-        <h2 className="mt-8 text-lg font-bold text-[var(--ink)]">Worked example — $65,000, single, biweekly, no county</h2>
-        <p className="mt-2">Gross $2,500.00 per paycheck. Federal withholding $216.15, Social Security $155.00, Medicare $36.25, Indiana state tax $72.62 (on $2,461.54 after the $38.46 biweekly WH-4 constant), county $0.00 — take-home <strong className="text-[var(--ink)]">$2,019.98</strong> per paycheck. In Marion County (2.02%) the same paycheck would carry $21.39 of county tax.</p>
+
+      <section className="mt-10 text-sm leading-7 text-[#4b5563]">
+        <h2 className="text-2xl font-bold text-[#0f1524]">How it works</h2>
+        <p className="mt-3">Your gross pay is split by pay frequency. Federal withholding is figured with IRS Publication 15-T Worksheet 1A. Social Security (6.2%) applies only to the first $184,500 of wages in 2026; Medicare (1.45%) applies to all wages, plus 0.9% Additional Medicare on wages over $200,000. Indiana then withholds 2.95% on your taxable wages (gross less your WH-4 exemptions: $1,000 personal, $1,500 per dependent, $1,500 first-time dependent, $3,000 per adopted child), plus your county&apos;s rate — all 92 counties are in the list, from 0.50% in Porter to 3.00% in Randolph.</p>
+        <h2 className="mt-8 text-lg font-bold text-[#0f1524]">Worked example — $65,000, single, biweekly, no county</h2>
+        <p className="mt-3">Gross $2,500.00 per paycheck. Federal withholding $216.15, Social Security $155.00, Medicare $36.25, Indiana state tax $72.62 (on $2,461.54 after the $38.46 biweekly WH-4 constant), county $0.00 — take-home <strong className="text-[#0f1524]">$2,019.98</strong> per paycheck. In Marion County (2.02%) the same paycheck would carry $21.39 of county tax.</p>
       </section>
     </CalculatorShell>
   );

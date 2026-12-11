@@ -5,10 +5,11 @@ import { useRouter } from "next/navigation";
 import { formatPct, formatUSD, FREQUENCY_LABELS, type Frequency } from "@/lib/money";
 import type { FilingStatus } from "@/lib/tax/us-2026";
 import { calculateMissouriPaycheck, MO_DATASET, type MissouriEarningsCity } from "@/lib/tax/us-states-b";
-import { CalculatorShell, Field, inputClass, selectClass } from "@/components/calculator/CalculatorShell";
+import { CalculatorShell, Field, inputClass, selectClass, GradientBanner, VisualBreakdownBar, SEGMENT_COLORS, cardClass, cardTitleClass, columnTitleClass, primaryButtonClass, scrollToResults, secondaryButtonClass } from "@/components/calculator/CalculatorShell";
 import { Breakdown } from "@/components/calculator/Breakdown";
 import { AssumptionsPanel } from "@/components/calculator/AssumptionsPanel";
 import { ExportPanel } from "@/components/calculator/ExportPanel";
+import { FaqAccordion } from "@/components/calculator/FaqAccordion";
 
 const FREQUENCIES: Frequency[] = ["weekly", "biweekly", "semimonthly", "monthly"];
 const TIER_A_STATES = [
@@ -75,9 +76,25 @@ export default function MissouriPaycheckCalculator() {
 
   const hourlyBelowFederal = payType === "hourly" && num(hourlyRate) > 0 && num(hourlyRate) < 7.25;
 
+  const resetForm = () => {
+    setPayType("salary");
+    setSalary("52000");
+    setHourlyRate("25");
+    setRegHours("40");
+    setOtHours("0");
+    setFreq("biweekly");
+    setStatus("single");
+    setSpouseWorks(true);
+    setPreTax("0");
+    setPostTax("0");
+    setEarningsCity("none");
+  };
+
   return (
     <CalculatorShell
       title="Missouri Paycheck Calculator"
+      heading="Missouri Paycheck Calculator"
+      badge="100% Free • No Account Required • Verified Missouri 2026 Rules"
       intro="See your 2026 take-home pay after federal tax, FICA and Missouri withholding — per paycheck, per month and per year."
       breadcrumb="Missouri paycheck"
       related={[
@@ -90,8 +107,12 @@ export default function MissouriPaycheckCalculator() {
         { href: "/calculators/bonus", name: "Bonus calculator" },
       ]}
     >
-      <section className="mt-8 rounded-3xl border border-[var(--line)] bg-white p-6 shadow-sm md:p-8" aria-label="Missouri paycheck inputs">
-        <div className="grid gap-5 sm:grid-cols-2">
+      <div className="mt-8 grid items-start gap-6 lg:grid-cols-[1fr_1.1fr]">
+      <div>
+        <h2 className={columnTitleClass}>Pay &amp; Hours Input</h2>
+        <section className={`mt-4 ${cardClass} p-6`} aria-label="Missouri paycheck inputs">
+          <h3 className={cardTitleClass}>Enter Your Missouri Pay Details</h3>
+        <div className="mt-5 grid gap-5 sm:grid-cols-2">
           <Field label="Change state" htmlFor="state-select" hint="You're viewing the Missouri calculator. Pick another state to open its calculator.">
             <select id="state-select" value="/calculators/missouri-paycheck" onChange={(e) => router.push(e.target.value)} className={selectClass}>
               {TIER_A_STATES.map((s) => (
@@ -138,7 +159,7 @@ export default function MissouriPaycheckCalculator() {
           {status === "married-joint" && (
             <div className="flex items-end pb-1">
               <label className="flex items-start gap-3 text-sm font-semibold">
-                <input type="checkbox" checked={spouseWorks} onChange={(e) => setSpouseWorks(e.target.checked)} className="mt-1 h-4 w-4 accent-[#c56f4d]" />
+                <input type="checkbox" checked={spouseWorks} onChange={(e) => setSpouseWorks(e.target.checked)} className="mt-1 h-4 w-4 accent-[#4f46e5]" />
                 <span>My spouse also works <span className="block text-xs font-normal text-[var(--muted)]">Missouri standard deduction is $16,100 when your spouse works, $32,200 when they don&apos;t (MO W-4 Line 1).</span></span>
               </label>
             </div>
@@ -157,45 +178,79 @@ export default function MissouriPaycheckCalculator() {
             </select>
           </Field>
         </div>
-      </section>
-
+          <div className="mt-6 flex flex-wrap gap-3">
+            <button type="button" className={primaryButtonClass} onClick={scrollToResults}>
+              Calculate Take-Home Pay
+            </button>
+            <button type="button" className={secondaryButtonClass} onClick={resetForm}>
+              Reset Form
+            </button>
+          </div>
+        </section>
+      </div>
+      <div id="calculator-results">
+        <h2 className={columnTitleClass}>Calculation Results &amp; Breakdown</h2>
       {hourlyBelowFederal && (
-        <p role="alert" className="mt-6 text-sm text-red-700">Hourly rate is below the federal minimum wage of $7.25/hour.</p>
+        <p role="alert" className="mt-4 text-sm text-red-700">Hourly rate is below the federal minimum wage of $7.25/hour.</p>
       )}
-
       {result ? (
-        <>
-          <section className="mt-8 rounded-3xl bg-[var(--ink)] p-6 text-white md:p-8" aria-live="polite">
-            <p className="text-sm font-semibold text-white/60">Estimated take-home pay · per {FREQUENCY_LABELS[freq].toLowerCase()}</p>
-            <p className="mt-2 text-5xl font-bold tracking-tight">{formatUSD(result.netPerPeriod)}</p>
-            <div className="mt-5 grid grid-cols-2 gap-4 border-t border-white/15 pt-5 text-sm md:grid-cols-4">
-              <div><p className="text-xs text-white/50">Gross per paycheck</p><p className="mt-1 font-bold">{formatUSD(result.grossPerPeriod)}</p></div>
-              <div><p className="text-xs text-white/50">Take-home, annual</p><p className="mt-1 font-bold">{formatUSD(result.netAnnual)}</p></div>
-              <div><p className="text-xs text-white/50">Monthly take-home</p><p className="mt-1 font-bold">{formatUSD(result.netAnnual / 12)}</p></div>
-              <div><p className="text-xs text-white/50">Effective tax rate</p><p className="mt-1 font-bold">{formatPct(result.effectiveRate)}</p></div>
+        <div className={`mt-4 ${cardClass} p-6`}>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h3 className={cardTitleClass}>Earnings Breakdown</h3>
+            <span className="rounded-full bg-[#f4f6fa] px-3 py-1 text-xs font-semibold text-[#4b5563]">{FREQUENCY_LABELS[freq]} Summary</span>
+          </div>
+          <div className="mt-4">
+            <GradientBanner
+              label={<>Estimated take-home pay · per {FREQUENCY_LABELS[freq].toLowerCase()}</>}
+              value={<>{formatUSD(result.netPerPeriod)}</>}
+              stats={[
+                { label: <>Gross per paycheck</>, value: <>{formatUSD(result.grossPerPeriod)}</> },
+                { label: <>Take-home, annual</>, value: <>{formatUSD(result.netAnnual)}</> },
+                { label: <>Monthly take-home</>, value: <>{formatUSD(result.netAnnual / 12)}</> },
+                { label: <>Effective tax rate</>, value: <>{formatPct(result.effectiveRate)}</> },
+              ]}
+              footnote={<>Marginal federal rate {formatPct(result.marginalFederalRate)} · Missouri top rate 4.7% · Annual federal tax liability (est.) {formatUSD(result.federalLiabilityAnnual)} · Withheld over the year (est.) {formatUSD(result.federalWithholdingAnnual)}</>}
+            />
+
+            <Breakdown plain lines={result.lines} netAnnual={result.netAnnual} netPerPeriod={result.netPerPeriod} periodLabel={FREQUENCY_LABELS[freq].toLowerCase()} />
+            <VisualBreakdownBar
+              title="Visual Breakdown"
+              rightLabel="Net Take-Home"
+              rightValue={formatUSD(result.netAnnual)}
+              segments={[
+                { label: "Take-home", value: result.netAnnual, color: SEGMENT_COLORS.indigo, display: formatUSD(result.netAnnual) },
+                { label: "Taxes", value: result.lines.filter((l) => l.kind === "tax").reduce((n, l) => n + l.amountAnnual, 0), color: SEGMENT_COLORS.rose, display: formatUSD(result.lines.filter((l) => l.kind === "tax").reduce((n, l) => n + l.amountAnnual, 0)) },
+                { label: "Deductions", value: result.lines.filter((l) => l.kind === "deduction").reduce((n, l) => n + l.amountAnnual, 0), color: SEGMENT_COLORS.amber, display: formatUSD(result.lines.filter((l) => l.kind === "deduction").reduce((n, l) => n + l.amountAnnual, 0)) },
+              ]}
+            />
+
+            <div className="mt-6 border-t border-[#e6eaf0] pt-5">
+              <ExportPanel
+                bare
+                hideLines
+                title="Missouri Paycheck Calculator — Ceruv (2026)"
+                filename="ceruv-missouri-paycheck-2026"
+                lines={exportLines}
+                url="https://ceruv.com/calculators/missouri-paycheck"
+              />
             </div>
-            <p className="mt-4 text-xs leading-5 text-white/50">
-              Marginal federal rate {formatPct(result.marginalFederalRate)} · Missouri top rate 4.7% ·
-              Annual federal tax liability (est.) {formatUSD(result.federalLiabilityAnnual)} · Withheld over the year (est.) {formatUSD(result.federalWithholdingAnnual)}
-            </p>
-          </section>
+          </div>
+        </div>
+      ) : (
+        <p role="alert" className="mt-4 text-sm text-red-700">Enter a valid pay amount above $0 (and up to $10,000,000 annualised) to see your estimated take-home pay.</p>
+      )}
+      </div>
+      </div>
 
-          <Breakdown lines={result.lines} netAnnual={result.netAnnual} netPerPeriod={result.netPerPeriod} periodLabel={FREQUENCY_LABELS[freq].toLowerCase()} />
-
-          <ExportPanel
-            title="Missouri Paycheck Calculator — Ceruv (2026)"
-            filename="ceruv-missouri-paycheck-2026"
-            lines={exportLines}
-            url="https://ceruv.com/calculators/missouri-paycheck"
-          />
-
-          <section className="mt-6 rounded-2xl border border-[var(--line)] bg-white p-5 text-sm leading-6 shadow-sm" aria-label="Estimated withholding">
-            <h2 className="font-bold">Estimated withholding — what your paycheck may actually show</h2>
-            <p className="mt-2 text-[var(--muted)]">
+      {result && (
+        <>
+          <section className={`mt-6 ${cardClass} p-5 text-sm leading-6`} aria-label="Estimated withholding">
+            <h2 className="font-bold text-[#0f1524]">Estimated withholding — what your paycheck may actually show</h2>
+            <p className="mt-2 text-[#4b5563]">
               Federal withholding (IRS Pub. 15-T Worksheet 1A) {formatUSD(result.federalWithholdingPerPeriod)} per paycheck · Missouri withholding
               (DOR formula) {formatUSD(result.stateWithholdingPerPeriod ?? 0)} per paycheck · Social Security {formatUSD(result.socialSecurityPerPeriod)} ·
               Medicare {formatUSD(result.medicarePerPeriod)}.
-              Estimated withheld take-home: <strong>{formatUSD(
+              Estimated withheld take-home: <strong className="text-[#0f1524]">{formatUSD(
                 result.grossPerPeriod -
                   (result.federalWithholdingPerPeriod +
                     (result.stateWithholdingPerPeriod ?? 0) +
@@ -207,37 +262,11 @@ export default function MissouriPaycheckCalculator() {
                     (result.earningsTaxAnnual > 0 ? Math.round((result.earningsTaxAnnual / result.periods) * 100) / 100 : 0)),
               )}</strong> per paycheck.
             </p>
-            <p className="mt-2 text-xs leading-5 text-[var(--muted)]">
+            <p className="mt-2 text-xs leading-5 text-[#4b5563]">
               Withholding is your employer&apos;s per-paycheck estimate — it is not your final tax. The federal line in the main result is the ANNUAL
               LIABILITY divided by pay periods, not the Pub. 15-T withholding above — the two are different numbers and must not be confused. Missouri
               withholding is rounded to the nearest whole dollar per paycheck (DOR rule). Supplemental pay paid separately may be withheld at a flat 4.7%.
             </p>
-          </section>
-
-          <section className="mt-10 text-sm leading-7 text-[var(--muted)]">
-            <h2 className="text-lg font-bold text-[var(--ink)]">How it works</h2>
-            <p className="mt-2">
-              Missouri withholds on a graduated table: 0% on the first $1,348 of taxable income, then 2%, 2.5%, 3%, 3.5%, 4% and 4.5% up to $9,436,
-              and 4.7% above that. The Missouri standard deduction follows the federal amounts — $16,100 single, $32,200 married when the spouse does
-              not work, $24,150 head of household — and there is no separate state exemption step in the withholding formula. The Department of Revenue
-              rounds each full bracket&apos;s tax to a whole dollar and rounds the per-paycheck withholding to the nearest whole dollar. Federal tax uses
-              the 2026 brackets; Social Security (6.2%) stops at $184,500 of wages for the year and Medicare (1.45%) applies to all wages. St. Louis
-              and Kansas City each add a 1.0% earnings tax on gross wages.
-            </p>
-            <h2 className="mt-8 text-lg font-bold text-[var(--ink)]">Worked example</h2>
-            <p className="mt-2">
-              Single, $25 an hour, 40 hours a week ($52,000 a year), biweekly: federal liability $4,060.00 a year ($156.15 per paycheck), Social
-              Security $124.00, Medicare $29.00, Missouri withholding $58 per paycheck ($1,506.81 a year) — take-home $1,632.85 per paycheck. A
-              St. Louis or Kansas City worker pays a further $20.00 per paycheck in earnings tax. The Department of Revenue&apos;s own example checks
-              out exactly: married, spouse works, $35,000 a year → $707.81 of Missouri withholding a year ($59 a month).
-            </p>
-            <h2 className="mt-8 text-lg font-bold text-[var(--ink)]">Frequently asked questions</h2>
-            <div className="mt-2 space-y-4">
-              <div><p className="font-bold text-[var(--ink)]">Why are there two different federal numbers?</p><p>Because withholding and liability are different calculations. The main result shows the annual federal liability divided by pay periods; the withholding box shows the Pub. 15-T withholding your employer actually takes from each paycheck. They are close for steady pay, but they are not the same number.</p></div>
-              <div><p className="font-bold text-[var(--ink)]">Why is Missouri withholding a whole dollar?</p><p>The Department of Revenue requires amounts withheld to be rounded to the nearest whole dollar. The annual Missouri figure is exact; the per-paycheck figure is the rounded one.</p></div>
-              <div><p className="font-bold text-[var(--ink)]">Do I owe the 1% earnings tax?</p><p>Only in St. Louis or Kansas City. It is 1.0% of gross wages for residents, and for nonresidents on income earned inside the city. No other Missouri city is verified as levying an earnings tax.</p></div>
-              <div><p className="font-bold text-[var(--ink)]">What happens when I pass the Social Security wage base?</p><p>Social Security stops. At $200,000 a year paid biweekly, paycheck 24 is the crossing paycheck ($469.77 of Social Security on the remaining base) and paychecks 25–26 have $0 Social Security, so they are larger.</p></div>
-            </div>
           </section>
 
           <AssumptionsPanel
@@ -261,9 +290,38 @@ export default function MissouriPaycheckCalculator() {
             warnings={result.warnings}
           />
         </>
-      ) : (
-        <p role="alert" className="mt-6 text-sm text-red-700">Enter a valid pay amount above $0 (and up to $10,000,000 annualised) to see your estimated take-home pay.</p>
       )}
+
+      <section className="mt-10 text-sm leading-7 text-[var(--muted)]">
+        <h2 className="text-lg font-bold text-[var(--ink)]">How it works</h2>
+        <p className="mt-2">
+          Missouri withholds on a graduated table: 0% on the first $1,348 of taxable income, then 2%, 2.5%, 3%, 3.5%, 4% and 4.5% up to $9,436,
+          and 4.7% above that. The Missouri standard deduction follows the federal amounts — $16,100 single, $32,200 married when the spouse does
+          not work, $24,150 head of household — and there is no separate state exemption step in the withholding formula. The Department of Revenue
+          rounds each full bracket&apos;s tax to a whole dollar and rounds the per-paycheck withholding to the nearest whole dollar. Federal tax uses
+          the 2026 brackets; Social Security (6.2%) stops at $184,500 of wages for the year and Medicare (1.45%) applies to all wages. St. Louis
+          and Kansas City each add a 1.0% earnings tax on gross wages.
+        </p>
+        <h2 className="mt-8 text-lg font-bold text-[var(--ink)]">Worked example</h2>
+        <p className="mt-2">
+          Single, $25 an hour, 40 hours a week ($52,000 a year), biweekly: federal liability $4,060.00 a year ($156.15 per paycheck), Social
+          Security $124.00, Medicare $29.00, Missouri withholding $58 per paycheck ($1,506.81 a year) — take-home $1,632.85 per paycheck. A
+          St. Louis or Kansas City worker pays a further $20.00 per paycheck in earnings tax. The Department of Revenue&apos;s own example checks
+          out exactly: married, spouse works, $35,000 a year → $707.81 of Missouri withholding a year ($59 a month).
+        </p>
+      </section>
+
+      <section className="mt-12" aria-label="Frequently asked questions">
+        <h2 className="text-2xl font-bold text-[#0f1524]">Frequently Asked Questions</h2>
+        <FaqAccordion
+          items={[
+            { q: "Why are there two different federal numbers?", a: "Because withholding and liability are different calculations. The main result shows the annual federal liability divided by pay periods; the withholding box shows the Pub. 15-T withholding your employer actually takes from each paycheck. They are close for steady pay, but they are not the same number." },
+            { q: "Why is Missouri withholding a whole dollar?", a: "The Department of Revenue requires amounts withheld to be rounded to the nearest whole dollar. The annual Missouri figure is exact; the per-paycheck figure is the rounded one." },
+            { q: "Do I owe the 1% earnings tax?", a: "Only in St. Louis or Kansas City. It is 1.0% of gross wages for residents, and for nonresidents on income earned inside the city. No other Missouri city is verified as levying an earnings tax." },
+            { q: "What happens when I pass the Social Security wage base?", a: "Social Security stops. At $200,000 a year paid biweekly, paycheck 24 is the crossing paycheck ($469.77 of Social Security on the remaining base) and paychecks 25–26 have $0 Social Security, so they are larger." },
+          ]}
+        />
+      </section>
 
       <p className="mt-8 text-xs leading-5 text-[var(--muted)]">
         Tax year 2026 — figures verified 10 Dec 2026. Dataset {MO_DATASET.version}. The Missouri withholding formula was read directly from the

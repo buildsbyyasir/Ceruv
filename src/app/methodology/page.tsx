@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { US_2026_DATASET_VERSION, US_2026_SOURCES, US_2026_VERIFIED_AT } from "@/lib/tax/us-2026";
 import { CA_2026_DATASET_VERSION, CA_2026_SOURCES, CA_2026_VERIFIED_AT } from "@/lib/tax/ca-2026";
 import { GB_2026_DATASET_VERSION, GB_2026_SOURCES, GB_2026_VERIFIED_AT } from "@/lib/tax/gb-2026";
@@ -24,14 +25,173 @@ export const metadata: Metadata = {
 
 export default function Methodology() {
   return (
-    <main className="mx-auto min-h-[70vh] max-w-5xl px-5 py-12">
-        <p className="text-xs font-bold uppercase tracking-widest text-[var(--clay)]">Ceruv standard</p>
-        <h1 className="mt-3 text-4xl font-bold tracking-tight">Methodology, sources &amp; limitations</h1>
-        <p className="mt-3 max-w-2xl text-lg leading-7 text-[var(--muted)]">
-          Every number Ceruv shows comes from a versioned rule dataset with a named official source. If a rule is not verified, it is not used — the calculator says so instead of guessing.
-        </p>
+    <main className="bg-[#F3F7FB]">
+      <div className="mx-auto min-h-[70vh] max-w-[1200px] px-5 py-10 md:px-8 md:py-14">
+        <nav aria-label="Breadcrumb" className="text-sm text-[#4B5563]">
+          <Link href="/" className="hover:text-[#4F46E5]">Home</Link>
+          <span className="mx-2 text-[#9AA3B2]">/</span>
+          <span className="font-semibold text-[#0F1524]">Methodology</span>
+        </nav>
+        <div className="mt-8 text-center">
+          <p className="inline-block rounded-full bg-[#E4E9FD] px-4 py-1.5 text-[11px] font-bold uppercase tracking-[.14em] text-[#4F46E5]">
+            Transparent Calculation Methodology · Verified 2026 Tax Tables · Open Formulas
+          </p>
+          <h1 className="mx-auto mt-5 max-w-[720px] text-4xl font-bold leading-[1.08] tracking-[-.03em] text-[#0F1524] md:text-[2.75rem]">
+            Our Calculation Methodology
+          </h1>
+          <p className="mx-auto mt-4 max-w-[640px] text-base leading-7 text-[#4B5563]">
+            How Ceruv computes paycheck, salary, overtime, and tax calculations. Complete transparency into our
+            data sources, formulas, and withholding logic. Every number comes from a versioned rule dataset with a
+            named official source — if a rule is not verified, it is not used.
+          </p>
+        </div>
 
-        <section className="mt-10 rounded-3xl border border-[var(--line)] bg-white p-6 md:p-8">
+
+        {/* Core Calculation Flow */}
+        <section aria-label="Core calculation flow" className="mt-12">
+          <h2 className="text-2xl font-bold tracking-[-.02em] text-[#0F1524]">Core Calculation Flow</h2>
+          <div className="mt-6 rounded-[14px] border border-[#E6EAF0] bg-white p-6 shadow-[0_1px_3px_rgba(15,21,36,0.05)] md:p-8">
+            <h3 className="text-lg font-bold text-[#0F1524]">Standard Net Pay Calculation Flow</h3>
+            <div className="mt-6 grid gap-3 md:grid-cols-4">
+              {[
+                { n: "1", t: "Gross Earnings", d: "Base salary, hourly wages, overtime pay, bonuses, commissions", icon: <><rect x="10" y="14" width="44" height="36" rx="3" /><path d="M10 24h44M18 32h12" /></> },
+                { n: "2", t: "Pre-Tax Deductions", d: "401(k), HSA, FSA, pre-tax medical / dental premiums", icon: <><path d="M32 8v48M40 16c0-4-4-6-8-6s-8 2-8 6 4 6 8 6 8 2 8 6-4 6-8 6-8-2-8-6" /><circle cx="32" cy="32" r="22" /></> },
+                { n: "3", t: "Tax Withholdings", d: "Federal income tax, FICA Social Security & Medicare, state / local taxes", icon: <><rect x="12" y="8" width="40" height="48" rx="3" /><path d="M20 18h24M20 26h24M20 34h14" /></> },
+                { n: "4", t: "Post-Tax & Net Pay", d: "Post-tax deductions, garnishments → final take-home pay", icon: <><circle cx="32" cy="32" r="22" /><path d="M32 22v20M26 32h12" /></> },
+              ].map((step) => (
+                <div key={step.n} className="rounded-[14px] border border-[#E6EAF0] bg-[#F4F6FA] p-5 text-center">
+                  <svg viewBox="0 0 64 64" className="mx-auto h-12 w-12" fill="none" aria-hidden="true">
+                    <defs>
+                      <linearGradient id={`methGrad${step.n}`} x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+                        <stop stopColor="#6366F1" />
+                        <stop offset="1" stopColor="#8B5CF6" />
+                      </linearGradient>
+                    </defs>
+                    <g stroke={`url(#methGrad${step.n})`} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">{step.icon}</g>
+                  </svg>
+                  <p className="mt-3 text-sm font-bold text-[#0F1524]">{step.t}</p>
+                  <p className="mt-1 text-xs leading-5 text-[#4B5563]">{step.d}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Formula Breakdown & Mathematical Models */}
+        <section aria-label="Formula breakdown and mathematical models" className="mt-12">
+          <h2 className="text-2xl font-bold tracking-[-.02em] text-[#0F1524]">Formula Breakdown &amp; Mathematical Models</h2>
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            <div>
+              <h3 className="text-lg font-bold text-[#0F1524]">Paycheck &amp; Salary Formulas</h3>
+              <div className="mt-4 space-y-4">
+                <article className="rounded-[14px] border border-[#E6EAF0] bg-white p-5 shadow-[0_1px_3px_rgba(15,21,36,0.05)]">
+                  <h4 className="text-sm font-bold text-[#0F1524]">Annual Salary to Pay Period</h4>
+                  <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-6 text-[#4B5563]">
+                    <li>Formula: Gross Pay per Period = Annual Salary ÷ Total Pay Periods</li>
+                    <li>Periods: Weekly (52), Bi-Weekly (26), Semi-Monthly (24), Monthly (12)</li>
+                  </ul>
+                </article>
+                <article className="rounded-[14px] border border-[#E6EAF0] bg-white p-5 shadow-[0_1px_3px_rgba(15,21,36,0.05)]">
+                  <h4 className="text-sm font-bold text-[#0F1524]">Overtime Pay Formula</h4>
+                  <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-6 text-[#4B5563]">
+                    <li>Formula: Overtime Pay = Regular Hourly Rate × Overtime Multiplier (1.5× / 2.0×) × Overtime Hours</li>
+                    <li>Combined Pay: Total Gross = (Regular Hours × Rate) + Overtime Pay</li>
+                  </ul>
+                </article>
+                <article className="rounded-[14px] border border-[#E6EAF0] bg-white p-5 shadow-[0_1px_3px_rgba(15,21,36,0.05)]">
+                  <h4 className="text-sm font-bold text-[#0F1524]">Net Take-Home Pay Model</h4>
+                  <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-6 text-[#4B5563]">
+                    <li>Formula: Net Pay = Gross Pay − Pre-Tax Deductions − Taxes − Post-Tax Deductions</li>
+                  </ul>
+                </article>
+              </div>
+            </div>
+            <div>
+              <h3 className="text-lg font-bold text-[#0F1524]">Tax Withholding &amp; Deductions Logic</h3>
+              <div className="mt-4 space-y-4">
+                <article className="rounded-[14px] border border-[#E6EAF0] bg-white p-5 shadow-[0_1px_3px_rgba(15,21,36,0.05)]">
+                  <h4 className="text-sm font-bold text-[#0F1524]">Federal Income Tax (IRS Pub. 15-T)</h4>
+                  <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-6 text-[#4B5563]">
+                    <li>Progressive tax bracket stepping: Bracketed Tax = Σ (income within bracket × bracket rate)</li>
+                    <li>Adjustments: standard deduction applied based on filing status (Single $16,100, Married Joint $32,200, Head of Household $24,150)</li>
+                  </ul>
+                </article>
+                <article className="rounded-[14px] border border-[#E6EAF0] bg-white p-5 shadow-[0_1px_3px_rgba(15,21,36,0.05)]">
+                  <h4 className="text-sm font-bold text-[#0F1524]">FICA Tax Withholdings</h4>
+                  <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-6 text-[#4B5563]">
+                    <li>Social Security: 6.2% of gross pay up to the annual wage ceiling ($184,500 in 2026)</li>
+                    <li>Medicare: 1.45% of gross pay (plus 0.9% additional Medicare tax over $200,000)</li>
+                  </ul>
+                </article>
+                <article className="rounded-[14px] border border-[#E6EAF0] bg-white p-5 shadow-[0_1px_3px_rgba(15,21,36,0.05)]">
+                  <h4 className="text-sm font-bold text-[#0F1524]">State &amp; Local Income Tax Model</h4>
+                  <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-6 text-[#4B5563]">
+                    <li>Multi-tier progressive tables, flat rates, or zero-tax handling based on state tax code schedules.</li>
+                  </ul>
+                </article>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Verified Data Sources & Regulatory Alignment */}
+        <section aria-label="Verified data sources and regulatory alignment" className="mt-12">
+          <h2 className="text-2xl font-bold tracking-[-.02em] text-[#0F1524]">Verified Data Sources &amp; Regulatory Alignment</h2>
+          <div className="mt-6 grid gap-4 md:grid-cols-4">
+            {[
+              { t: "Internal Revenue Service (IRS)", d: "IRS Publication 15-T (Federal Income Tax Withholding Methods) and Form W-4 guidelines updated for 2026." },
+              { t: "State Departments of Revenue", d: "State withholding schedules, progressive / flat tax brackets, and local payroll thresholds." },
+              { t: "Social Security Administration (SSA)", d: "Current FICA contribution limits, caps, and Medicare withholding percentages." },
+              { t: "Fair Labor Standards Act (FLSA)", d: "US Department of Labor standard guidelines for 40-hour workweeks and overtime multipliers." },
+            ].map((c) => (
+              <article key={c.t} className="rounded-[14px] border border-[#E6EAF0] bg-white p-5 shadow-[0_1px_3px_rgba(15,21,36,0.05)]">
+                <svg viewBox="0 0 24 24" className="h-8 w-8" fill="none" stroke="#4F46E5" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M12 2l8 3v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V5l8-3z" />
+                  <path d="M8.5 12l2.5 2.5 4.5-5" />
+                </svg>
+                <h3 className="mt-3 text-sm font-bold text-[#0F1524]">{c.t}</h3>
+                <p className="mt-1 text-xs leading-5 text-[#4B5563]">{c.d}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        {/* Rounding & Precision Policy */}
+        <section aria-label="Rounding and precision policy" className="mt-12">
+          <div className="rounded-[14px] border border-[#E6EAF0] bg-white p-6 shadow-[0_1px_3px_rgba(15,21,36,0.05)] md:p-8">
+            <h2 className="text-xl font-bold text-[#0F1524]">Rounding &amp; Precision Policy</h2>
+            <ul className="mt-3 list-disc space-y-1 pl-5 text-sm leading-6 text-[#4B5563]">
+              <li>Fractional hours: calculated to 4 decimal places, rounded to the nearest cent ($0.01).</li>
+              <li>Annualization: daily and hourly rates based on the standard 2,080-hour work year (40 hrs/wk × 52 weeks).</li>
+              <li>Deductions priority: pre-tax retirement &amp; health applied prior to taxable income bracket assessment.</li>
+              <li>Per-paycheck amounts are rounded to the cent, so paychecks can differ from annual totals by a few cents (documented $0.18 drift over 26 paychecks in the $60,000 test case).</li>
+            </ul>
+          </div>
+        </section>
+
+        {/* CTA banner */}
+        <section aria-label="Explore verified calculations" className="mt-12">
+          <div className="flex flex-col items-start justify-between gap-5 rounded-[14px] border border-[#4F46E5]/30 bg-[#E4E9FD]/40 p-6 md:flex-row md:items-center md:p-8">
+            <div>
+              <h2 className="text-2xl font-bold tracking-[-.02em] text-[#0F1524]">Explore Verified Calculations</h2>
+              <p className="mt-2 text-sm leading-6 text-[#4B5563]">Try our calculators risk-free with no account required.</p>
+            </div>
+            <a
+              href="/calculators"
+              className="shrink-0 rounded-full bg-gradient-to-r from-[#4F46E5] to-[#7C3AED] px-6 py-3 text-sm font-bold text-white shadow-[0_8px_20px_rgba(79,70,229,.35)] transition-opacity hover:opacity-90"
+            >
+              Go to Calculators →
+            </a>
+          </div>
+        </section>
+
+        <h2 className="mt-14 text-2xl font-bold tracking-[-.02em] text-[#0F1524]">Full Methodology by Country</h2>
+        <p className="mt-2 max-w-[720px] text-sm leading-6 text-[#4B5563]">
+          One shared engine contract, one adapter per country. A country is only listed as implemented when its
+          rules are verified, its engine is built, and its tests pass against official worked examples. The full
+          versioned datasets, key figures, known limitations and changelog follow below.
+        </p>
+        <section className="mt-6 rounded-[14px] border border-[#E6EAF0] bg-white p-6 shadow-[0_1px_3px_rgba(15,21,36,0.05)] md:p-8">
           <h2 className="text-xl font-bold">United States — tax year 2026</h2>
           <p className="mt-2 text-sm leading-6 text-[var(--muted)]">
             Dataset <strong>{US_2026_DATASET_VERSION}</strong> · Rules verified <strong>{US_2026_VERIFIED_AT}</strong> against the official sources below.
@@ -62,7 +222,7 @@ export default function Methodology() {
           </ul>
         </section>
 
-        <section className="mt-8 rounded-3xl border border-[var(--line)] bg-white p-6 md:p-8">
+        <section className="mt-6 rounded-[14px] border border-[#E6EAF0] bg-white p-6 shadow-[0_1px_3px_rgba(15,21,36,0.05)] md:p-8">
           <h2 className="text-xl font-bold">Canada — tax year 2026</h2>
           <p className="mt-2 text-sm leading-6 text-[var(--muted)]">
             Dataset <strong>{CA_2026_DATASET_VERSION}</strong> · Rules verified <strong>{CA_2026_VERIFIED_AT}</strong> against the official sources below.
@@ -92,7 +252,7 @@ export default function Methodology() {
           </ul>
         </section>
 
-        <section className="mt-8 rounded-3xl border border-[var(--line)] bg-white p-6 md:p-8">
+        <section className="mt-6 rounded-[14px] border border-[#E6EAF0] bg-white p-6 shadow-[0_1px_3px_rgba(15,21,36,0.05)] md:p-8">
           <h2 className="text-xl font-bold">United Kingdom — tax year 2026/27 (6 April 2026 – 5 April 2027)</h2>
           <p className="mt-2 text-sm leading-6 text-[var(--muted)]">
             Dataset <strong>{GB_2026_DATASET_VERSION}</strong> · Rules verified <strong>{GB_2026_VERIFIED_AT}</strong> against the official sources below.
@@ -125,7 +285,7 @@ export default function Methodology() {
           </ul>
         </section>
 
-        <section className="mt-8 rounded-3xl border border-[var(--line)] bg-white p-6 md:p-8">
+        <section className="mt-6 rounded-[14px] border border-[#E6EAF0] bg-white p-6 shadow-[0_1px_3px_rgba(15,21,36,0.05)] md:p-8">
           <h2 className="text-xl font-bold">Ireland — calendar year 2026</h2>
           <p className="mt-2 text-sm leading-6 text-[var(--muted)]">
             Dataset <strong>{IE_2026_DATASET_VERSION}</strong> · Rules verified <strong>{IE_2026_VERIFIED_AT}</strong> against the official sources below.
@@ -157,7 +317,7 @@ export default function Methodology() {
           </ul>
         </section>
 
-        <section className="mt-8 rounded-3xl border border-[var(--line)] bg-white p-6 md:p-8">
+        <section className="mt-6 rounded-[14px] border border-[#E6EAF0] bg-white p-6 shadow-[0_1px_3px_rgba(15,21,36,0.05)] md:p-8">
           <h2 className="text-xl font-bold">Australia — financial year 2025–26 (1 July 2025 – 30 June 2026)</h2>
           <p className="mt-2 text-sm leading-6 text-[var(--muted)]">
             Dataset <strong>{AU_2026_DATASET_VERSION}</strong> · Rules verified <strong>{AU_2026_VERIFIED_AT}</strong> against the official sources below.
@@ -191,7 +351,7 @@ export default function Methodology() {
           </ul>
         </section>
 
-        <section className="mt-8 rounded-3xl border border-[var(--line)] bg-white p-6 md:p-8">
+        <section className="mt-6 rounded-[14px] border border-[#E6EAF0] bg-white p-6 shadow-[0_1px_3px_rgba(15,21,36,0.05)] md:p-8">
           <h2 className="text-xl font-bold">Singapore — Year of Assessment 2026 (income year 2025)</h2>
           <p className="mt-2 text-sm leading-6 text-[var(--muted)]">
             Dataset <strong>{SG_2026_DATASET_VERSION}</strong> · Rules verified <strong>{SG_2026_VERIFIED_AT}</strong> against the official sources below.
@@ -224,7 +384,7 @@ export default function Methodology() {
           </ul>
         </section>
 
-        <section className="mt-8 rounded-3xl border border-[var(--line)] bg-white p-6 md:p-8">
+        <section className="mt-6 rounded-[14px] border border-[#E6EAF0] bg-white p-6 shadow-[0_1px_3px_rgba(15,21,36,0.05)] md:p-8">
           <h2 className="text-xl font-bold">Germany — calendar year 2026</h2>
           <p className="mt-2 text-sm leading-6 text-[var(--muted)]">
             Dataset <strong>{DE_2026_DATASET_VERSION}</strong> · Rules verified <strong>{DE_2026_VERIFIED_AT}</strong> against the official sources below.
@@ -255,7 +415,7 @@ export default function Methodology() {
           </ul>
         </section>
 
-        <section className="mt-8 rounded-3xl border border-[var(--line)] bg-white p-6 md:p-8">
+        <section className="mt-6 rounded-[14px] border border-[#E6EAF0] bg-white p-6 shadow-[0_1px_3px_rgba(15,21,36,0.05)] md:p-8">
           <h2 className="text-xl font-bold">France — calendar year 2026</h2>
           <p className="mt-2 text-sm leading-6 text-[var(--muted)]">
             Dataset <strong>{FR_2026_DATASET_VERSION}</strong> · Rules verified <strong>{FR_2026_VERIFIED_AT}</strong> against the official sources below.
@@ -288,7 +448,7 @@ export default function Methodology() {
           </ul>
         </section>
 
-        <section className="mt-8 rounded-3xl border border-[var(--line)] bg-white p-6 md:p-8">
+        <section className="mt-6 rounded-[14px] border border-[#E6EAF0] bg-white p-6 shadow-[0_1px_3px_rgba(15,21,36,0.05)] md:p-8">
           <h2 className="text-xl font-bold">Netherlands — calendar year 2026</h2>
           <p className="mt-2 text-sm leading-6 text-[var(--muted)]">
             Dataset <strong>{NL_2026_DATASET_VERSION}</strong> · Rules verified <strong>{NL_2026_VERIFIED_AT}</strong> against the official sources below.
@@ -320,7 +480,7 @@ export default function Methodology() {
           </ul>
         </section>
 
-        <section className="mt-8 rounded-3xl border border-[var(--line)] bg-white p-6 md:p-8">
+        <section className="mt-6 rounded-[14px] border border-[#E6EAF0] bg-white p-6 shadow-[0_1px_3px_rgba(15,21,36,0.05)] md:p-8">
           <h2 className="text-xl font-bold">Italy — calendar year 2026</h2>
           <p className="mt-2 text-sm leading-6 text-[var(--muted)]">
             Dataset <strong>{IT_2026_DATASET_VERSION}</strong> · Rules verified <strong>{IT_2026_VERIFIED_AT}</strong> against the official sources below.
@@ -355,7 +515,7 @@ export default function Methodology() {
           </ul>
         </section>
 
-        <section className="mt-8 rounded-3xl border border-[var(--line)] bg-white p-6 md:p-8">
+        <section className="mt-6 rounded-[14px] border border-[#E6EAF0] bg-white p-6 shadow-[0_1px_3px_rgba(15,21,36,0.05)] md:p-8">
           <h2 className="text-xl font-bold">Spain — calendar year 2026</h2>
           <p className="mt-2 text-sm leading-6 text-[var(--muted)]">
             Dataset <strong>{ES_2026_DATASET_VERSION}</strong> · Rules verified <strong>{ES_2026_VERIFIED_AT}</strong> against the official sources below.
@@ -391,7 +551,7 @@ export default function Methodology() {
           </ul>
         </section>
 
-        <section className="mt-8 rounded-3xl border border-[var(--line)] bg-white p-6 md:p-8">
+        <section className="mt-6 rounded-[14px] border border-[#E6EAF0] bg-white p-6 shadow-[0_1px_3px_rgba(15,21,36,0.05)] md:p-8">
           <h2 className="text-xl font-bold">India — FY 2025–26 (Assessment Year 2026–27)</h2>
           <p className="mt-2 text-sm leading-6 text-[var(--muted)]">
             Dataset <strong>{IN_2026_DATASET_VERSION}</strong> · Rules verified <strong>{IN_2026_VERIFIED_AT}</strong> against the official sources below.
@@ -426,7 +586,7 @@ export default function Methodology() {
           </ul>
         </section>
 
-        <section className="mt-8 rounded-3xl border border-[var(--line)] bg-white p-6 md:p-8">
+        <section className="mt-6 rounded-[14px] border border-[#E6EAF0] bg-white p-6 shadow-[0_1px_3px_rgba(15,21,36,0.05)] md:p-8">
           <h2 className="text-xl font-bold">Japan — calendar 2026 (Reiwa 8)</h2>
           <p className="mt-2 text-sm leading-6 text-[var(--muted)]">
             Dataset <strong>{JP_2026_DATASET_VERSION}</strong> · Rules verified <strong>{JP_2026_VERIFIED_AT}</strong> against the official sources below.
@@ -461,7 +621,7 @@ export default function Methodology() {
           </ul>
         </section>
 
-        <section className="mt-8 rounded-3xl border border-[var(--line)] bg-white p-6 md:p-8">
+        <section className="mt-6 rounded-[14px] border border-[#E6EAF0] bg-white p-6 shadow-[0_1px_3px_rgba(15,21,36,0.05)] md:p-8">
           <h2 className="text-xl font-bold">Brazil — calendar 2026 (CLT employee)</h2>
           <p className="mt-2 text-sm leading-6 text-[var(--muted)]">
             Dataset <strong>{BR_2026_DATASET_VERSION}</strong> · Rules verified <strong>{BR_2026_VERIFIED_AT}</strong> against the official sources below.
@@ -495,7 +655,7 @@ export default function Methodology() {
           </ul>
         </section>
 
-        <section className="mt-8 rounded-3xl border border-[var(--line)] bg-white p-6 md:p-8">
+        <section className="mt-6 rounded-[14px] border border-[#E6EAF0] bg-white p-6 shadow-[0_1px_3px_rgba(15,21,36,0.05)] md:p-8">
           <h2 className="text-xl font-bold">Mexico — calendar 2026 (asalariado, régimen general)</h2>
           <p className="mt-2 text-sm leading-6 text-[var(--muted)]">
             Dataset <strong>{MX_2026_DATASET_VERSION}</strong> · Rules verified <strong>{MX_2026_VERIFIED_AT}</strong> against the official sources below.
@@ -528,7 +688,7 @@ export default function Methodology() {
           </ul>
         </section>
 
-        <section className="mt-8 rounded-3xl border border-[var(--line)] bg-white p-6 md:p-8">
+        <section className="mt-6 rounded-[14px] border border-[#E6EAF0] bg-white p-6 shadow-[0_1px_3px_rgba(15,21,36,0.05)] md:p-8">
           <h2 className="text-xl font-bold">Country coverage</h2>
           <p className="mt-2 text-sm leading-6 text-[var(--muted)]">One shared engine contract, one adapter per country. A country is only listed as implemented when its rules are verified, its engine is built, and its tests pass against official worked examples.</p>
           <div className="mt-4 overflow-x-auto">
@@ -554,7 +714,7 @@ export default function Methodology() {
           <p className="mt-4 text-sm leading-6 text-[var(--muted)]">Each country is implemented as a separate adapter — no country&apos;s rules are ever applied to another country. Canada is implemented as federal + Ontario only — Quebec is unsupported and other provinces are pending. The United Kingdom is implemented for 2026/27, Ireland for calendar 2026, Australia for financial year 2025–26, Singapore for Year of Assessment 2026, Germany for calendar 2026, France for calendar 2026, the Netherlands for calendar 2026, Italy for calendar 2026, Spain for calendar 2026, India for FY 2025–26 (AY 2026–27), Japan for calendar 2026, Brazil for calendar 2026 and Mexico for calendar 2026. Research files for every country are in the project&apos;s research folder (official sources, verified 2026-12-10).</p>
         </section>
 
-        <section className="mt-8 rounded-3xl border border-[var(--line)] bg-white p-6 md:p-8">
+        <section className="mt-6 rounded-[14px] border border-[#E6EAF0] bg-white p-6 shadow-[0_1px_3px_rgba(15,21,36,0.05)] md:p-8">
           <h2 className="text-xl font-bold">Changelog</h2>
           <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-6 text-[var(--muted)]">
             <li><strong>2026-12-10 — us-2026.1:</strong> first US federal engine. Pub. 15-T withholding, 2026 brackets, standard deductions, FICA to the $184,500 wage base, Additional Medicare, FLSA overtime, qualified-overtime deduction (annual-return only), bonus flat/aggregate withholding. Tested against four IRS worked examples (see tests/us-2026.test.ts).</li>
@@ -575,6 +735,7 @@ export default function Methodology() {
             <li><strong>2026-12-10 — usa50-tier-a:</strong> first USA-50 Tier A build (19 calculators). Pub. 15-T Step-2-Checkbox withholding tables implemented in full (us-2026.1) — Step 2 results are exact lookups, not approximations. New pages: biweekly paycheck, paycheck tax, weighted-average overtime, California overtime, and state paycheck calculators for California (EDD Method B; FTB Tax Table ≤ $100,000 unverified — footnote mandatory), North Carolina, Tennessee ($0 state tax), South Carolina (Act 110 liability shown separately from WH-1603F withholding), Indiana (92/92 county rates), Ohio (flat 2.75% + $332), Virginia (Tax Table $0–$98,356, no $50,000 cutoff), Michigan, Maryland (24/24 counties), Missouri and Oklahoma. Corrections applied: &ldquo;15 countries&rdquo; marketing copy removed from the footer, homepage, directory and methodology scope text; Child Tax Credit $2,200 max / $1,700 refundable (Rev. Proc. 2025-32 §4.05); California separately-paid overtime withholding 6.6% (10.23% is bonuses/stock only); federal resolutions MFS 37% base $103,291.75, HoH 24% upper $201,750, standard deductions $16,100 / $32,200 / $24,150. Every new calculator has definition, step-by-step formula, FAQ, PNG/SVG/Print/Share/Copy Link export and ≥2 exact-to-cent test vectors (see tests/us-federal-tools.test.ts, tests/us-overtime.test.ts, tests/us-states-a.test.ts, tests/us-states-b.test.ts). Nevada, Idaho, Arizona, NYC, New York and Military Pay are NOT in this build — Nevada is still blocked (HTTP 429), Idaho/Arizona/NYC/NY tables are unpublished until January 2027, and Military Pay is a no-go on current evidence.</li>
           </ul>
         </section>
-      </main>
+      </div>
+    </main>
   );
 }

@@ -4,9 +4,10 @@ import { useMemo, useState } from "react";
 import { formatEUR, formatPct, FREQUENCY_LABELS, type Frequency } from "@/lib/money";
 import { calculatePaycheck, type PaycheckResult } from "@/lib/tax/engine";
 import { IT_MUNICIPALITY_LABELS, IT_REGION_LABELS, type ItInpsVariant, type ItMunicipality, type ItRegion } from "@/lib/tax/it-2026";
-import { CalculatorShell, Field, inputClass, selectClass } from "@/components/calculator/CalculatorShell";
+import { CalculatorShell, Field, GradientBanner, cardClass, cardTitleClass, columnTitleClass, inputClass, selectClass } from "@/components/calculator/CalculatorShell";
 import { Breakdown, FrequencyTable } from "@/components/calculator/Breakdown";
 import { AssumptionsPanel } from "@/components/calculator/AssumptionsPanel";
+import { ExportPanel } from "@/components/calculator/ExportPanel";
 
 const FREQUENCIES: Frequency[] = ["monthly", "four-weekly", "fortnightly", "weekly"];
 const REGIONS: ItRegion[] = ["lombardia", "lazio", "emilia-romagna", "campania", "puglia", "toscana", "veneto", "sicilia", "sardegna", "basilicata", "custom"];
@@ -103,8 +104,12 @@ export default function ItalyTakeHomePayCalculator() {
         { href: "/calculators/netherlands-take-home-pay", name: "Netherlands take-home pay calculator" },
       ]}
     >
-      <section className="mt-8 rounded-3xl border border-[var(--line)] bg-white p-6 md:p-8" aria-label="Take-home pay inputs">
-        <div className="grid gap-5 sm:grid-cols-2">
+      <div className="mt-8 grid items-start gap-6 lg:grid-cols-[1fr_1.1fr]">
+        <div>
+          <h2 className={columnTitleClass}>Pay &amp; Tax Inputs</h2>
+          <section className={`mt-4 ${cardClass} p-6`} aria-label="Take-home pay inputs">
+            <h3 className={cardTitleClass}>Enter Your Salary &amp; Details</h3>
+            <div className="mt-5 grid gap-5 sm:grid-cols-2">
           <Field label="RAL — retribuzione annua lorda (EUR)" htmlFor="salary" hint="Your annual gross salary, including the 13th month (tredicesima) — the RAL your employer quotes. Enter it annually, or monthly and let the calculator annualise it by the mensilità below.">
             <input id="salary" inputMode="decimal" value={salary} onChange={(e) => setSalary(e.target.value)} className={inputClass} />
           </Field>
@@ -179,30 +184,75 @@ export default function ItalyTakeHomePayCalculator() {
             </>
           )}
         </div>
-      </section>
-
-      {result ? (
-        <>
-          <section className="mt-8 rounded-3xl bg-[var(--ink)] p-6 text-white md:p-8" aria-live="polite">
-            <p className="text-sm font-semibold text-white/60">Estimated take-home pay (stipendio netto) · per {FREQUENCY_LABELS[freq].toLowerCase()} · average (annual ÷ {result.itMensilita ?? 13} mensilità)</p>
-            <p className="mt-2 text-5xl font-bold tracking-tight">{formatEUR(result.netPerPeriod)}</p>
-            <div className="mt-5 grid grid-cols-2 gap-4 border-t border-white/15 pt-5 text-sm md:grid-cols-4">
-              <div><p className="text-xs text-white/50">Gross per payday</p><p className="mt-1 font-bold">{formatEUR(result.grossPerPeriod)}</p></div>
-              <div><p className="text-xs text-white/50">Take-home, annual</p><p className="mt-1 font-bold">{formatEUR(result.netAnnual)}</p></div>
-              <div><p className="text-xs text-white/50">IRPEF netta, annual</p><p className="mt-1 font-bold">{formatEUR(result.annualFederalLiability)}</p></div>
-              <div><p className="text-xs text-white/50">Marginal rate</p><p className="mt-1 font-bold">{formatPct(result.marginalRate)}</p></div>
-            </div>
-            <p className="mt-4 text-xs leading-5 text-white/50">
-              Calendar year 2026 · Imponibile {formatEUR(result.itImponibileAnnual ?? 0)} · INPS {formatEUR(result.itInpsAnnual ?? 0)}/yr · Addizionale regionale {formatEUR(result.itRegionalAnnual ?? 0)}/yr · Addizionale comunale {formatEUR(result.itComunaleAnnual ?? 0)}/yr (withheld next year, not from this year&apos;s monthly pay) · TFR accrued {formatEUR(result.itTfrAccruedAnnual ?? 0)}/yr (not paid monthly)
-              {(result.itSommaEsenteAnnual ?? 0) > 0 ? ` · Cuneo somma esente ${formatEUR(result.itSommaEsenteAnnual ?? 0)}` : ""}
-              {(result.itTrattamentoIntegrativoAnnual ?? 0) > 0 ? ` · Trattamento integrativo ${formatEUR(result.itTrattamentoIntegrativoAnnual ?? 0)}` : ""}
-            </p>
           </section>
+        </div>
+        <div id="calculator-results">
+          <h2 className={columnTitleClass}>Calculation Results &amp; Breakdown</h2>
+          {result ? (
+        <>
+          <div className={`mt-4 ${cardClass} p-6`}>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h3 className={cardTitleClass}>Earnings Breakdown</h3>
+              <span className="rounded-full bg-[#f4f6fa] px-3 py-1 text-xs font-semibold text-[#4b5563]">Per {FREQUENCY_LABELS[freq]}</span>
+            </div>
+            <div className="mt-4">
+              <GradientBanner
+                label={`Estimated take-home pay (stipendio netto) · per ${FREQUENCY_LABELS[freq].toLowerCase()} · average (annual ÷ ${result.itMensilita ?? 13} mensilità)`}
+                value={formatEUR(result.netPerPeriod)}
+                secondary={{ label: "Take-home, annual", value: formatEUR(result.netAnnual) }}
+                stats={[
+                  { label: "Gross per payday", value: formatEUR(result.grossPerPeriod) },
+                  { label: "IRPEF netta, annual", value: formatEUR(result.annualFederalLiability) },
+                  { label: "Marginal rate", value: formatPct(result.marginalRate) },
+                  { label: "INPS, annual", value: formatEUR(result.itInpsAnnual ?? 0) },
+                ]}
+                footnote={
+                  <>
+                    Calendar year 2026 · Imponibile {formatEUR(result.itImponibileAnnual ?? 0)} · INPS {formatEUR(result.itInpsAnnual ?? 0)}/yr · Addizionale regionale {formatEUR(result.itRegionalAnnual ?? 0)}/yr · Addizionale comunale {formatEUR(result.itComunaleAnnual ?? 0)}/yr (withheld next year, not from this year&apos;s monthly pay) · TFR accrued {formatEUR(result.itTfrAccruedAnnual ?? 0)}/yr (not paid monthly)
+                    {(result.itSommaEsenteAnnual ?? 0) > 0 ? ` · Cuneo somma esente ${formatEUR(result.itSommaEsenteAnnual ?? 0)}` : ""}
+                    {(result.itTrattamentoIntegrativoAnnual ?? 0) > 0 ? ` · Trattamento integrativo ${formatEUR(result.itTrattamentoIntegrativoAnnual ?? 0)}` : ""}
+                  </>
+                }
+              />
+            </div>
+            <Breakdown lines={result.lines} netAnnual={result.netAnnual} netPerPeriod={result.netPerPeriod} periodLabel={FREQUENCY_LABELS[freq].toLowerCase()} format={formatEUR} plain />
+            <div className="mt-6 border-t border-[#e6eaf0] pt-5">
+              <ExportPanel
+                bare
+                hideLines
+                title="Italy Take-Home Pay Calculator"
+                filename="ceruv-italy-take-home-pay-result"
+                lines={[
+                  { label: "Annual gross salary (EUR)", value: formatEUR(num(salary)) },
+                  { label: "Pay frequency", value: FREQUENCY_LABELS[freq] },
+                  { label: "Mensilità", value: String(result.itMensilita ?? 13) },
+                  { label: "Gross per payday", value: formatEUR(result.grossPerPeriod) },
+                  { label: "Net per payday", value: formatEUR(result.netPerPeriod) },
+                  { label: "Net, annual", value: formatEUR(result.netAnnual) },
+                  { label: "IRPEF netta, annual", value: formatEUR(result.annualFederalLiability) },
+                  { label: "INPS, annual", value: formatEUR(result.itInpsAnnual ?? 0) },
+                  { label: "Regional surcharge, annual", value: formatEUR(result.itRegionalAnnual ?? 0) },
+                  { label: "Municipal surcharge, annual", value: formatEUR(result.itComunaleAnnual ?? 0) },
+                  { label: "Marginal rate", value: formatPct(result.marginalRate) },
+                ]}
+                url="https://ceruv.com/calculators/italy-take-home-pay"
+              />
+            </div>
+          </div>
 
-          <Breakdown lines={result.lines} netAnnual={result.netAnnual} netPerPeriod={result.netPerPeriod} periodLabel={FREQUENCY_LABELS[freq].toLowerCase()} format={formatEUR} />
+        </>
+      ) : (
+        <p role="alert" className="mt-4 text-sm leading-6 text-red-700">
+          {error ?? "Enter a valid salary above €0 to see your estimated take-home pay."}
+        </p>
+      )}
+        </div>
+      </div>
 
-          <h2 className="mt-10 text-lg font-bold">Same salary, every pay frequency</h2>
-          <p className="mt-1 text-sm text-[var(--muted)]">Monthly figures are the annual net divided by the mensilità (13 or 14) — an average. The 13th month is paid in December, so your regular monthly pay is lower and the December payslip is higher. The surcharges are withheld the following year (January to November), so your 2026 monthly cash pay is higher than the average shown here by roughly the surcharges ÷ 13 — next year the 2026 surcharges will be withheld from your 2027 pay.</p>
+      {result && (
+        <>
+          <h2 className="mt-10 text-2xl font-bold text-[#0f1524]">Same salary, every pay frequency</h2>
+          <p className="mt-1 text-sm text-[#4b5563]">Monthly figures are the annual net divided by the mensilità (13 or 14) — an average. The 13th month is paid in December, so your regular monthly pay is lower and the December payslip is higher. The surcharges are withheld the following year (January to November), so your 2026 monthly cash pay is higher than the average shown here by roughly the surcharges ÷ 13 — next year the 2026 surcharges will be withheld from your 2027 pay.</p>
           <FrequencyTable rows={freqRows} format={formatEUR} />
 
           <AssumptionsPanel
@@ -216,17 +266,23 @@ export default function ItalyTakeHomePayCalculator() {
             footerNote="This is an estimate based on the rules above, not tax advice and not a guarantee of your actual pay. Your employer's payroll system, CCNL, pension fund and benefits can change the result. For an authoritative check, compare against your payslip (busta paga) or the Agenzia delle Entrate guidance."
           />
         </>
-      ) : (
-        <p role="alert" className="mt-6 text-sm leading-6 text-red-700">
-          {error ?? "Enter a valid salary above €0 to see your estimated take-home pay."}
-        </p>
       )}
 
-      <section className="mt-10 text-sm leading-7 text-[var(--muted)]">
-        <h2 className="text-lg font-bold text-[var(--ink)]">How it works</h2>
-        <p className="mt-2">Italian take-home pay is built in eight steps. First, INPS employee contributions on the RAL: 9.19% standard (9.49% in CIGS firms, 5.84% for apprentices), plus 1% IVS on the part above €56,224 a year, capped at the €122,295 massimale for workers first insured after 31 December 1995. Second, the imponibile IRPEF: the RAL minus INPS — for a single-income employee this is also the reddito complessivo the detrazioni are computed on. Third, the IRPEF lorda by bands: 23% to €28,000, 33% to €50,000 (cut from 35% by Budget Law 2026), 43% above. Fourth, the detrazioni: the detrazione per lavoro dipendente (€1,955 to €15,000, then tapering to €0 at €50,000, plus €65 for reddito €25,000–€35,000) and the cuneo fiscale — either a tax-free somma esente added to the net (7.1% / 5.3% / 4.8% of the employment income to €20,000) or a further detrazione of €1,000, phased out to €40,000. Fifth, the trattamento integrativo (ex Bonus Renzi): up to €1,200 a year, tax-free — but only when the conditions are met, never a flat €100 a month. Sixth, the IRPEF netta: lorda minus detrazioni, floored at €0.</p>
+      <section className="mt-10" aria-label="How the Italy take-home pay calculator works">
+        <h2 className="text-2xl font-bold text-[#0f1524]">How it works</h2>
+        <p className="mt-3 text-sm leading-7 text-[#4b5563]">Italian take-home pay is built in eight steps. First, INPS employee contributions on the RAL: 9.19% standard (9.49% in CIGS firms, 5.84% for apprentices), plus 1% IVS on the part above €56,224 a year, capped at the €122,295 massimale for workers first insured after 31 December 1995. Second, the imponibile IRPEF: the RAL minus INPS — for a single-income employee this is also the reddito complessivo the detrazioni are computed on. Third, the IRPEF lorda by bands: 23% to €28,000, 33% to €50,000 (cut from 35% by Budget Law 2026), 43% above. Fourth, the detrazioni: the detrazione per lavoro dipendente (€1,955 to €15,000, then tapering to €0 at €50,000, plus €65 for reddito €25,000–€35,000) and the cuneo fiscale — either a tax-free somma esente added to the net (7.1% / 5.3% / 4.8% of the employment income to €20,000) or a further detrazione of €1,000, phased out to €40,000. Fifth, the trattamento integrativo (ex Bonus Renzi): up to €1,200 a year, tax-free — but only when the conditions are met, never a flat €100 a month. Sixth, the IRPEF netta: lorda minus detrazioni, floored at €0.</p>
         <p className="mt-3">Seventh, the addizionali — and this is the step most calculators get wrong. The regional and municipal surcharges are charged on the same imponibile as IRPEF, with no detrazioni of their own, and they are withheld the FOLLOWING year, in 11 instalments from January to November (plus a 30% comunale acconto). So the monthly cash pay in 2026 does not include the 2026 surcharges at all: a €40,000 RAL in Lombardy/Milan carries €533.07 of regional and €290.59 of municipal surcharge for the year, but those €823.66 are withheld from your 2027 pay, not your 2026 pay. Presenting them as a current-month deduction — as most rivals do — understates the current year&apos;s monthly pay by about €63. And they are not due at all when the IRPEF netta of the year is zero. Eighth, the TFR: about 6.91% of gross accrues as severance, paid on termination — never in your monthly pay, so it is shown as an info line, not a deduction.</p>
         <p className="mt-3">Three Italian traps this calculator handles explicitly. The trattamento integrativo: many rivals apply €100 a month flat up to €28,000, but the law only pays it when the gross tax exceeds the detrazioni (up to €15,000) or the detrazioni exceed the gross tax (€15,001–€28,000) — at a €30,000 RAL it is €0, not €1,200. The Lazio cliff: an imponibile up to €28,000 is charged 1.73% on the whole income (€484.40 at €28,000), but at €28,001 the ordinary scale applies from the first euro (€692.43, softened only by a €60 detrazione to €632.43) — one euro of extra income costs about €148 of extra regional surcharge. And the Milano exemption: the 0.8% comunale is €0 up to €23,000 of imponibile, but above it the 0.8% applies to the whole imponibile — at €23,001 the surcharge is €184.01, not €0.01.</p>
+      </section>
+
+      <section className="mt-10" aria-label="Frequently asked questions">
+        <h2 className="text-2xl font-bold text-[#0f1524]">Frequently asked questions</h2>
+        <div className="mt-4 space-y-5 text-sm leading-7 text-[#4b5563]">
+          <div><h3 className="font-bold text-[#0f1524]">What is IRPEF?</h3><p>Italy&apos;s personal income tax: 23% up to €28,000, 33% to €50,000, 43% above — after the detrazione per lavoro dipendente (employment tax credit).</p></div>
+          <div><h3 className="font-bold text-[#0f1524]">What is the cuneo fiscale?</h3><p>The tax-wedge reduction: a somma esente for low incomes and a trattamento integrativo (extra payment) of up to €1,000 a year.</p></div>
+          <div><h3 className="font-bold text-[#0f1524]">What are the regional and municipal surcharges?</h3><p>The addizionale regionale and comunale are withheld the FOLLOWING year (January to November) — so this year&apos;s monthly cash pay is higher than the average shown here.</p></div>
+          <div><h3 className="font-bold text-[#0f1524]">What is the TFR?</h3><p>The trattamento di fine rapporto: 6.91% of your salary accrued each year, paid when you leave — not monthly.</p></div>
+        </div>
       </section>
     </CalculatorShell>
   );

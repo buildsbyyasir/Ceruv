@@ -1,10 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import type { ReactNode } from "react";
 
 export interface FaqItem {
   q: string;
-  a: string;
+  /** Plain text or rich content (links preserved). */
+  a: ReactNode;
 }
 
 /** Accessible FAQ accordion — one open at a time, keyboard-friendly buttons. */

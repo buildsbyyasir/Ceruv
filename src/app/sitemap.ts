@@ -23,6 +23,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/calculators/overtime",
     "/calculators/salary-to-hourly",
     "/calculators/pay-raise",
+    "/calculators/compare",
+    "/tax-rates",
     "/calculators/bonus",
     "/calculators/biweekly-paycheck",
     "/calculators/paycheck-tax",
