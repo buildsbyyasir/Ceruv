@@ -11,7 +11,7 @@ import { AssumptionsPanel } from "@/components/calculator/AssumptionsPanel";
 import { ExportPanel } from "@/components/calculator/ExportPanel";
 
 /**
- * Tier A state paycheck pages (USA-50 build). Choosing one of these states
+ * State paycheck pages (USA-50 build, Tiers A+B). Choosing one of these states
  * opens that state's own calculator, which adds state tax to the federal +
  * FICA result shown here. Any other taxed state is not modelled yet:
  * no-income-tax states are $0, other states show as "not modelled yet".
@@ -28,6 +28,15 @@ const TIER_A_STATE_PAGES: Record<string, string> = {
   SC: "south-carolina-paycheck",
   TN: "tennessee-paycheck",
   VA: "virginia-paycheck",
+  TX: "texas-paycheck",
+  FL: "florida-paycheck",
+  IL: "illinois-paycheck",
+  GA: "georgia-paycheck",
+  CO: "colorado-paycheck",
+  OR: "oregon-paycheck",
+  MN: "minnesota-paycheck",
+  PA: "pennsylvania-paycheck",
+  NJ: "new-jersey-paycheck",
 };
 
 const FREQUENCIES: Frequency[] = ["weekly", "biweekly", "semimonthly", "monthly"];

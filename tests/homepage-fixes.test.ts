@@ -14,7 +14,7 @@ import {
  * Regression tests for the four issues found in the live-preview check of
  * ceruv/homepage-v2 @ 4e4f8cc2:
  * 1. gradient buttons must have white text,
- * 2. all 35 "See More" calculators need distinct icons,
+ * 2. all 44 "See More" calculators need distinct icons,
  * 3. brackets must be the verified 2026 figures (not 2025),
  * 4. job-compare defaults must be the engine values.
  *
@@ -93,14 +93,14 @@ describe("gradient buttons always have white text", () => {
   });
 });
 
-describe("all 35 directory calculators have distinct icons", () => {
-  it("every directory entry has its own icon key — 35 distinct, no fallback", () => {
+describe("all 44 directory calculators have distinct icons", () => {
+  it("every directory entry has its own icon key — 44 distinct, no fallback", () => {
     const entries = DIRECTORY_GROUPS.flatMap((g) => g.entries);
-    expect(entries).toHaveLength(35);
-    expect(DIRECTORY_TOTAL).toBe(35);
+    expect(entries).toHaveLength(44);
+    expect(DIRECTORY_TOTAL).toBe(44);
     const keys = entries.map((e) => directoryIconKey(e.name));
     expect(keys).not.toContain(FALLBACK_DIRECTORY_ICON_KEY);
-    expect(new Set(keys).size).toBe(35);
-    expect(Object.keys(DIRECTORY_ICON_KEYS)).toHaveLength(35);
+    expect(new Set(keys).size).toBe(44);
+    expect(Object.keys(DIRECTORY_ICON_KEYS)).toHaveLength(44);
   });
 });

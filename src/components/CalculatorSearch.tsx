@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { searchCalculators } from "@/lib/directory-search";
 
-/** Working search: filters the 35 calculators by name, description or tag. */
+/** Working search: filters the 44 calculators by name, description or tag. */
 export function CalculatorSearch({ id, className }: { id: string; className?: string }) {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
@@ -67,7 +67,7 @@ export function CalculatorSearch({ id, className }: { id: string; className?: st
                 <li className="border-t border-[var(--line)] px-4 py-2 text-xs text-[var(--muted)]">
                   {results.length - 8} more —{" "}
                   <Link href="/calculators" className="font-semibold text-[var(--ink)] underline underline-offset-2">
-                    see all 35 calculators
+                    see all 44 calculators
                   </Link>
                 </li>
               )}

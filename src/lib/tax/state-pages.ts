@@ -1,7 +1,8 @@
 /**
  * US states with their own verified Ceruv paycheck calculator page.
- * 11 state pages: the 10 taxed states with a Tier A engine plus
- * Tennessee, which has its own page but is a no-income-tax ($0) state.
+ * 20 state pages: the 17 taxed states with a Tier A/B engine plus
+ * Tennessee, Texas and Florida, which have their own pages but are
+ * no-income-tax ($0) states.
  */
 
 /** States with their own verified Ceruv paycheck calculator (slug, no leading slash). */
@@ -17,7 +18,16 @@ export const STATE_CALCULATOR_PAGES: Record<string, string> = {
   MO: "missouri-paycheck",
   OK: "oklahoma-paycheck",
   TN: "tennessee-paycheck",
+  TX: "texas-paycheck",
+  FL: "florida-paycheck",
+  IL: "illinois-paycheck",
+  GA: "georgia-paycheck",
+  CO: "colorado-paycheck",
+  OR: "oregon-paycheck",
+  MN: "minnesota-paycheck",
+  PA: "pennsylvania-paycheck",
+  NJ: "new-jersey-paycheck",
 };
 
-/** The 10 taxed states with a verified state calculator. */
-export const TAXED_STATE_CODES = ["CA", "NC", "SC", "IN", "OH", "VA", "MI", "MD", "MO", "OK"];
+/** The 17 taxed states with a verified state calculator. */
+export const TAXED_STATE_CODES = ["CA", "NC", "SC", "IN", "OH", "VA", "MI", "MD", "MO", "OK", "IL", "GA", "CO", "OR", "MN", "PA", "NJ"];

@@ -21,9 +21,10 @@ const num = (raw: string, fallback = 0): number => {
 /**
  * Tier A state paycheck pages (USA-50 build). This page itself does not
  * model state tax — it says so and points at the state's own calculator
- * where one exists. The ten taxed states with a Ceruv state page are
+ * where one exists. The seventeen taxed states with a Ceruv state page are
  * California, North Carolina, South Carolina, Indiana, Ohio, Virginia,
- * Michigan, Maryland, Missouri and Oklahoma.
+ * Michigan, Maryland, Missouri, Oklahoma, Illinois, Georgia, Colorado,
+ * Oregon, Minnesota, Pennsylvania and New Jersey.
  */
 const TIER_A_STATE_PAGES: Record<string, string> = {
   CA: "california-paycheck",
@@ -36,6 +37,13 @@ const TIER_A_STATE_PAGES: Record<string, string> = {
   OK: "oklahoma-paycheck",
   SC: "south-carolina-paycheck",
   VA: "virginia-paycheck",
+  IL: "illinois-paycheck",
+  GA: "georgia-paycheck",
+  CO: "colorado-paycheck",
+  OR: "oregon-paycheck",
+  MN: "minnesota-paycheck",
+  PA: "pennsylvania-paycheck",
+  NJ: "new-jersey-paycheck",
 };
 
 interface BiweeklyResult {

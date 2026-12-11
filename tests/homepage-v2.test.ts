@@ -47,8 +47,8 @@ describe("breakdown widget defaults", () => {
 });
 
 describe("header search", () => {
-  it("the directory still lists 35 calculators", () => {
-    expect(DIRECTORY_TOTAL).toBe(35);
+  it("the directory still lists 44 calculators", () => {
+    expect(DIRECTORY_TOTAL).toBe(44);
   });
 
   it("finds the overtime calculators by keyword", () => {
@@ -65,7 +65,7 @@ describe("header search", () => {
   });
 
   it("returns nothing for a calculator that does not exist — no fake results", () => {
-    expect(searchCalculators("texas")).toEqual([]);
+    expect(searchCalculators("new york")).toEqual([]);
     expect(searchCalculators("")).toEqual([]);
   });
 });
