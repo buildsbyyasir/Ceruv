@@ -705,16 +705,17 @@ export default function CompareCalculator() {
     bVal: number;
     goodWhenPositive: boolean;
     money: boolean;
+    unit: string;
   }[] = valid
     ? [
-        { label: "Base Salary", aVal: a.baseAnnual, bVal: b.baseAnnual, goodWhenPositive: true, money: true },
-        { label: "Total Cash Compensation", aVal: a.grossAnnual, bVal: b.grossAnnual, goodWhenPositive: true, money: true },
-        { label: "Total Taxes", aVal: a.taxesAnnual, bVal: b.taxesAnnual, goodWhenPositive: false, money: true },
-        { label: "Total Pre-Tax Deductions", aVal: a.k401Annual, bVal: b.k401Annual, goodWhenPositive: false, money: true },
-        { label: "Employer 401(k) Match", aVal: a.matchAnnual, bVal: b.matchAnnual, goodWhenPositive: true, money: true },
-        { label: "Net Annual Take-Home", aVal: a.netAnnual, bVal: b.netAnnual, goodWhenPositive: true, money: true },
-        { label: "Net Monthly Take-Home", aVal: a.netMonthly, bVal: b.netMonthly, goodWhenPositive: true, money: true },
-        { label: "Net Paycheck Take-Home", aVal: a.netPerPeriod, bVal: b.netPerPeriod, goodWhenPositive: true, money: true },
+        { label: "Base Salary", aVal: a.baseAnnual, bVal: b.baseAnnual, goodWhenPositive: true, money: true, unit: " / yr" },
+        { label: "Total Cash Compensation", aVal: a.grossAnnual, bVal: b.grossAnnual, goodWhenPositive: true, money: true, unit: " / yr" },
+        { label: "Total Taxes", aVal: a.taxesAnnual, bVal: b.taxesAnnual, goodWhenPositive: false, money: true, unit: " / yr" },
+        { label: "Total Pre-Tax Deductions", aVal: a.k401Annual, bVal: b.k401Annual, goodWhenPositive: false, money: true, unit: " / yr" },
+        { label: "Employer 401(k) Match", aVal: a.matchAnnual, bVal: b.matchAnnual, goodWhenPositive: true, money: true, unit: " / yr" },
+        { label: "Net Annual Take-Home", aVal: a.netAnnual, bVal: b.netAnnual, goodWhenPositive: true, money: true, unit: " / yr" },
+        { label: "Net Monthly Take-Home", aVal: a.netMonthly, bVal: b.netMonthly, goodWhenPositive: true, money: true, unit: " / mo" },
+        { label: "Net Paycheck Take-Home", aVal: a.netPerPeriod, bVal: b.netPerPeriod, goodWhenPositive: true, money: true, unit: " / paycheck" },
       ]
     : [];
 
@@ -963,10 +964,12 @@ export default function CompareCalculator() {
                     <tr key={r.label} className="border-b border-[#e6eaf0] last:border-b-0">
                       <td className="px-5 py-3 text-[#4b5563]">{r.label}</td>
                       <td className="px-5 py-3 text-right font-semibold tabular-nums">
-                        {formatUSD(r.aVal)} / yr
+                        {formatUSD(r.aVal)}
+                        {r.unit}
                       </td>
                       <td className="px-5 py-3 text-right font-semibold tabular-nums">
-                        {formatUSD(r.bVal)} / yr
+                        {formatUSD(r.bVal)}
+                        {r.unit}
                       </td>
                       <td
                         className={`px-5 py-3 text-right font-bold tabular-nums ${

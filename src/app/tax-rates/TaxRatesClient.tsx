@@ -39,6 +39,10 @@ const num = (raw: string, fallback = 0): number => {
   return Number.isFinite(n) && n >= 0 ? n : fallback;
 };
 
+// Render a rate (e.g. 0.0145) as a clean percent without float artefacts
+// (0.0145 * 100 renders as 1.4500000000000002 in JS, 0.009 * 100 as 0.8999…).
+const pct = (rate: number): string => String(Number((rate * 100).toFixed(2)));
+
 const STATUS_TABS: { value: FilingStatus; label: string }[] = [
   { value: "single", label: "Single Filers" },
   { value: "married-joint", label: "Married Filing Jointly" },
@@ -415,10 +419,10 @@ export default function TaxRatesClient() {
                           <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[#4f46e5]" /> Medicare
                         </span>
                         <span className="mt-0.5 block text-xs">
-                          Additional {ADDITIONAL_MEDICARE_RATE * 100}% over {formatUSD0(ADDITIONAL_MEDICARE_WITHHOLDING_THRESHOLD)}
+                          Additional {pct(ADDITIONAL_MEDICARE_RATE)}% over {formatUSD0(ADDITIONAL_MEDICARE_WITHHOLDING_THRESHOLD)}
                         </span>
                       </dt>
-                      <dd className="font-bold tabular-nums">{MEDICARE_RATE * 100}%</dd>
+                      <dd className="font-bold tabular-nums">{pct(MEDICARE_RATE)}%</dd>
                     </div>
                   </dl>
                 </div>
@@ -594,19 +598,19 @@ export default function TaxRatesClient() {
               <tbody>
                 <tr className="border-b border-[#e6eaf0]">
                   <td className="px-4 py-3 font-semibold">Social Security</td>
-                  <td className="px-4 py-3 tabular-nums">{SS_RATE * 100}%</td>
+                  <td className="px-4 py-3 tabular-nums">{pct(SS_RATE)}%</td>
                   <td className="px-4 py-3">
                     First {formatUSD0(SS_WAGE_BASE_2026)} of wages (max {formatUSD(SS_MAX_2026)} a year)
                   </td>
                 </tr>
                 <tr className="border-b border-[#e6eaf0]">
                   <td className="px-4 py-3 font-semibold">Medicare</td>
-                  <td className="px-4 py-3 tabular-nums">{MEDICARE_RATE * 100}%</td>
+                  <td className="px-4 py-3 tabular-nums">{pct(MEDICARE_RATE)}%</td>
                   <td className="px-4 py-3">All wages, no cap</td>
                 </tr>
                 <tr>
                   <td className="px-4 py-3 font-semibold">Additional Medicare Tax</td>
-                  <td className="px-4 py-3 tabular-nums">{ADDITIONAL_MEDICARE_RATE * 100}%</td>
+                  <td className="px-4 py-3 tabular-nums">{pct(ADDITIONAL_MEDICARE_RATE)}%</td>
                   <td className="px-4 py-3">
                     Withheld on wages over {formatUSD0(ADDITIONAL_MEDICARE_WITHHOLDING_THRESHOLD)} in the year,
                     any filing status. Actual liability thresholds: Single / Head of Household{" "}
