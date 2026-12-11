@@ -17,6 +17,20 @@ const TIER_A_STATES = [
   { href: "/calculators/indiana-paycheck", name: "Indiana" },
   { href: "/calculators/ohio-paycheck", name: "Ohio" },
   { href: "/calculators/virginia-paycheck", name: "Virginia" },
+  { href: "/calculators/california-paycheck", name: "California" },
+  { href: "/calculators/michigan-paycheck", name: "Michigan" },
+  { href: "/calculators/maryland-paycheck", name: "Maryland" },
+  { href: "/calculators/missouri-paycheck", name: "Missouri" },
+  { href: "/calculators/oklahoma-paycheck", name: "Oklahoma" },
+  { href: "/calculators/texas-paycheck", name: "Texas" },
+  { href: "/calculators/florida-paycheck", name: "Florida" },
+  { href: "/calculators/illinois-paycheck", name: "Illinois" },
+  { href: "/calculators/georgia-paycheck", name: "Georgia" },
+  { href: "/calculators/colorado-paycheck", name: "Colorado" },
+  { href: "/calculators/oregon-paycheck", name: "Oregon" },
+  { href: "/calculators/minnesota-paycheck", name: "Minnesota" },
+  { href: "/calculators/pennsylvania-paycheck", name: "Pennsylvania" },
+  { href: "/calculators/new-jersey-paycheck", name: "New Jersey" },
 ];
 const num = (raw: string, fallback = 0): number => {
   const n = Number(raw.replace(/[$,\s%]/g, ""));
@@ -88,7 +102,7 @@ export default function TennesseePaycheckCalculator() {
         <section className={`mt-4 ${cardClass} p-6`} aria-label="Tennessee paycheck inputs">
           <h3 className={cardTitleClass}>Enter Your Tennessee Pay Details</h3>
         <div className="mt-5 grid gap-5 sm:grid-cols-2">
-          <Field label="Change state" htmlFor="change-state" hint="Tennessee is fixed on this page — pick another Tier A state to switch.">
+          <Field label="Change state" htmlFor="change-state" hint="Tennessee is fixed on this page — pick another state to switch.">
             <select id="change-state" value="/calculators/tennessee-paycheck" onChange={(e) => { if (e.target.value) window.location.assign(e.target.value); }} className={selectClass}>
               {TIER_A_STATES.map((s) => <option key={s.href} value={s.href}>{s.name}</option>)}
             </select>

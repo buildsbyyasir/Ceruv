@@ -97,9 +97,11 @@ describe("2026 federal tax brackets (Rev. Proc. 2025-32 §4.01)", () => {
 });
 
 describe("state insights map", () => {
-  it("10 taxed states, 11 state calculator pages", () => {
-    expect(TAXED_STATE_CODES).toHaveLength(10);
-    expect(Object.keys(STATE_CALCULATOR_PAGES)).toHaveLength(11);
+  it("17 taxed states, 20 state calculator pages", () => {
+    expect(TAXED_STATE_CODES).toHaveLength(17);
+    expect(Object.keys(STATE_CALCULATOR_PAGES)).toHaveLength(20);
     expect(STATE_CALCULATOR_PAGES.TN).toBe("tennessee-paycheck");
+    expect(STATE_CALCULATOR_PAGES.TX).toBe("texas-paycheck");
+    expect(STATE_CALCULATOR_PAGES.NJ).toBe("new-jersey-paycheck");
   });
 });

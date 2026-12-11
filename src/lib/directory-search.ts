@@ -1,6 +1,6 @@
 import { DIRECTORY_GROUPS, type DirectoryEntry } from "./directory-data";
 
-/** Pure search over the 35 calculators — name, description and tag. */
+/** Pure search over the 44 calculators — name, description and tag. */
 export function searchCalculators(query: string): DirectoryEntry[] {
   const q = query.trim().toLowerCase();
   if (q === "") return [];

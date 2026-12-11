@@ -10,7 +10,7 @@ const CALCULATORS = [
   { href: "/calculators/bonus", name: "Bonus Calculator" },
   { href: "/calculators/compare", name: "Compare Job Offers" },
   { href: "/tax-rates", name: "Tax Rates & Brackets" },
-  { href: "/calculators", name: "All 35 calculators" },
+  { href: "/calculators", name: "All 44 calculators" },
 ];
 
 const RESOURCES = [

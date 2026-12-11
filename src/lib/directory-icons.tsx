@@ -1,5 +1,5 @@
 /**
- * One DISTINCT real SVG line icon per directory calculator (35 total),
+ * One DISTINCT real SVG line icon per directory calculator (44 total),
  * keyed by the exact entry name in src/lib/directory-data.ts.
  *
  * Previously every "See More" entry fell back to the same generic
@@ -23,7 +23,7 @@ export const DIRECTORY_ICON_KEYS: Record<string, string> = {
   "Paycheck tax calculator": "paycheck-tax",
   "Weighted average overtime calculator": "weighted-overtime",
   "California overtime calculator": "california-overtime",
-  // US state paycheck calculators (11)
+  // US state paycheck calculators (20)
   "California paycheck calculator": "california-paycheck",
   "North Carolina paycheck calculator": "north-carolina",
   "Tennessee paycheck calculator": "tennessee",
@@ -35,6 +35,15 @@ export const DIRECTORY_ICON_KEYS: Record<string, string> = {
   "Maryland paycheck calculator": "maryland",
   "Missouri paycheck calculator": "missouri",
   "Oklahoma paycheck calculator": "oklahoma",
+  "Texas paycheck calculator": "texas",
+  "Florida paycheck calculator": "florida",
+  "Illinois paycheck calculator": "illinois",
+  "Georgia paycheck calculator": "georgia",
+  "Colorado paycheck calculator": "colorado",
+  "Oregon paycheck calculator": "oregon",
+  "Minnesota paycheck calculator": "minnesota",
+  "Pennsylvania paycheck calculator": "pennsylvania",
+  "New Jersey paycheck calculator": "new-jersey",
   // Americas (3)
   "Canada paycheck calculator": "canada",
   "Brazil take-home pay calculator": "brazil",
@@ -54,7 +63,7 @@ export const DIRECTORY_ICON_KEYS: Record<string, string> = {
   "Japan take-home pay calculator": "japan",
 };
 
-/** Generic fallback — only used when a name has no key (never for the 35). */
+/** Generic fallback — only used when a name has no key (never for the 44). */
 export const FALLBACK_DIRECTORY_ICON_KEY = "calculator";
 
 export function directoryIconKey(name: string): string {
@@ -212,6 +221,60 @@ const PATHS: Record<string, ReactNode> = {
     <>
       <path d="M4 5h16M6.5 9.5h11M9 14h6M11 18.5h2" />
       <path d="M12 18.5V21" />
+    </>
+  ),
+  texas: (
+    <>
+      <path d="M12 3.5 14.6 9l6 .7-4.5 4.1 1.2 5.9L12 16.7l-5.3 3 1.2-5.9L3.4 9.7l6-.7z" />
+    </>
+  ),
+  florida: (
+    <>
+      <path d="M12 3.5V20M12 3.5C10 7 8 11 7 15.5M12 3.5c2 3.5 4 7.5 5 12" />
+      <path d="M12 3.5C9.5 2 6.5 2 4.5 3.5c2.5.8 5 1 7.5 0zm0 0c2.5-1.5 5.5-1.5 7.5 0-2.5.8-5 1-7.5 0z" />
+    </>
+  ),
+  illinois: (
+    <>
+      <path d="M9 21V4h6v17M9 21h6" />
+      <path d="M10.5 7.5h3M10.5 11h3M10.5 14.5h3M10.5 18h3" strokeWidth="1.3" />
+    </>
+  ),
+  georgia: (
+    <>
+      <circle cx="12" cy="13.5" r="7" />
+      <path d="M12 6.5c0-2 1-3.5 3-4.5M12 6.5C10.5 4.5 9 3.5 7 3.5" />
+    </>
+  ),
+  colorado: (
+    <>
+      <circle cx="17.5" cy="5.5" r="2.3" />
+      <path d="M2.5 20 8 10l3.5 5 2.5-3.5L21 20z" />
+    </>
+  ),
+  oregon: (
+    <>
+      <path d="M12 3.5 17 10h-3l4 6H6l4-6H7z" />
+      <path d="M12 16v5M9.5 21h5" />
+    </>
+  ),
+  minnesota: (
+    <>
+      <circle cx="12" cy="6.5" r="2.5" />
+      <path d="M3 14c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0M3 19c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0" />
+    </>
+  ),
+  pennsylvania: (
+    <>
+      <path d="M12 3.5c-4 0-6 2.5-6 6v3.5H4.5V16h15v-3H18V9.5c0-3.5-2-6-6-6z" />
+      <path d="M10 16h4M12 16v2.5M12 18.5c-1.5 0-2.5 1-2.5 2.5h5c0-1.5-1-2.5-2.5-2.5z" />
+      <path d="M13.5 7.5 12 10l1 2.5" strokeWidth="1.3" />
+    </>
+  ),
+  "new-jersey": (
+    <>
+      <path d="M3 21V9M21 21V9M3 9h18" />
+      <path d="M3 9c3 4 6 6 9 6s6-2 9-6M6.5 9v4M12 15v6M17.5 9v4" strokeWidth="1.3" />
     </>
   ),
   canada: (

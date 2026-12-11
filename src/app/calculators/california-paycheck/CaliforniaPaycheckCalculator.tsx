@@ -12,11 +12,26 @@ import { ExportPanel } from "@/components/calculator/ExportPanel";
 
 const FREQUENCIES: Frequency[] = ["weekly", "biweekly", "semimonthly", "monthly"];
 const TIER_A_STATES = [
+  { href: "/calculators/north-carolina-paycheck", name: "North Carolina" },
+  { href: "/calculators/tennessee-paycheck", name: "Tennessee" },
+  { href: "/calculators/south-carolina-paycheck", name: "South Carolina" },
+  { href: "/calculators/indiana-paycheck", name: "Indiana" },
+  { href: "/calculators/ohio-paycheck", name: "Ohio" },
+  { href: "/calculators/virginia-paycheck", name: "Virginia" },
   { href: "/calculators/california-paycheck", name: "California" },
   { href: "/calculators/michigan-paycheck", name: "Michigan" },
   { href: "/calculators/maryland-paycheck", name: "Maryland" },
   { href: "/calculators/missouri-paycheck", name: "Missouri" },
   { href: "/calculators/oklahoma-paycheck", name: "Oklahoma" },
+  { href: "/calculators/texas-paycheck", name: "Texas" },
+  { href: "/calculators/florida-paycheck", name: "Florida" },
+  { href: "/calculators/illinois-paycheck", name: "Illinois" },
+  { href: "/calculators/georgia-paycheck", name: "Georgia" },
+  { href: "/calculators/colorado-paycheck", name: "Colorado" },
+  { href: "/calculators/oregon-paycheck", name: "Oregon" },
+  { href: "/calculators/minnesota-paycheck", name: "Minnesota" },
+  { href: "/calculators/pennsylvania-paycheck", name: "Pennsylvania" },
+  { href: "/calculators/new-jersey-paycheck", name: "New Jersey" },
 ];
 const num = (raw: string, fallback = 0): number => {
   const n = Number(raw.replace(/[$,\s%]/g, ""));

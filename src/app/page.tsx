@@ -11,7 +11,7 @@ import { FaqAccordion } from "@/components/calculator/FaqAccordion";
 export const metadata: Metadata = {
   title: "Paycheck & Take-Home Pay Calculators — 2026 Rules",
   description:
-    "Work out your take-home pay with verified 2026 tax rules: US paycheck calculator with federal withholding, Social Security and Medicare, plus 35 calculators for salary, hourly pay, overtime and state take-home pay. Free, no sign-up.",
+    "Work out your take-home pay with verified 2026 tax rules: US paycheck calculator with federal withholding, Social Security and Medicare, plus 44 calculators for salary, hourly pay, overtime and state take-home pay. Free, no sign-up.",
 };
 
 const FAQS = [

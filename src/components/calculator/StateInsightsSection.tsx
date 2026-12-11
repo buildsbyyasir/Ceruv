@@ -34,7 +34,7 @@ export function StateInsightsSection() {
           </p>
           <p className="mt-6 inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-white px-4 py-2 text-xs font-bold text-[var(--ink-soft)]">
             <span className="h-1.5 w-1.5 rounded-full bg-[var(--brand-blue)]" />
-            10 US States Supported · Verified 2026 Rates
+            17 US States Supported · Verified 2026 Rates
           </p>
         </div>
         <div
@@ -72,7 +72,7 @@ export function StateInsightsSection() {
         {!code ? (
           <p className="text-sm leading-7 text-[var(--muted)]">
             Select your state for regional tax insights. Calculations adjust for state income taxes, local
-            withholdings, and payroll rules — state tax is included for the 10 taxed states with their own Ceruv
+            withholdings, and payroll rules — state tax is included for the 17 taxed states with their own Ceruv
             calculator, and $0 in the nine no-income-tax states.
           </p>
         ) : page ? (

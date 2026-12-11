@@ -8,7 +8,7 @@ import { searchCalculators } from "@/lib/directory-search";
 /**
  * /calculators directory — redesigned to the supplied screenshot
  * (image-9bc8ba66): working search, filter pills, and the four screenshot
- * groups holding the REAL 35 tools from directory-data.ts. No tool is
+ * groups holding the REAL 44 tools from directory-data.ts. No tool is
  * invented: screenshot cards with no matching route were substituted with
  * the closest real tools (see the group mapping below).
  *
