@@ -76,14 +76,6 @@ export function SiteFooter() {
           <LinkColumn title="Company" links={COMPANY} />
           <LinkColumn title="Legal" links={LEGAL} />
         </div>
-        <div className="mt-12 flex flex-col gap-3 border-t border-white/10 pt-6 text-sm md:flex-row md:items-center md:justify-between">
-          <div className="flex flex-wrap gap-x-6 gap-y-2">
-            <Link href="/calculators" className="font-semibold text-white/80 hover:text-white">All calculators</Link>
-            <Link href="/methodology" className="font-semibold text-white/80 hover:text-white">Methodology &amp; sources</Link>
-            <Link href="/guides" className="font-semibold text-white/80 hover:text-white">Guides</Link>
-          </div>
-          <p className="text-xs text-white/45">Estimates only — not tax or legal advice.</p>
-        </div>
         <div className="mt-6 flex flex-col gap-2 text-xs text-white/40 md:flex-row md:items-center md:justify-between">
           <span>© 2026 Ceruv. All rights reserved.</span>
           <span>Free to use · No sign-up · Your numbers stay in your browser</span>
